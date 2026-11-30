@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Baksa.3d"><style>[hidden]{display:none!important}body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Baksa.3d"><style>[hidden]{display:none!important}body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style></head><body>
 <title>Baksa.3d Custo de Peça</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#1d1916">
@@ -329,7 +329,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
 footer { color: var(--muted); font-size: 12px; text-align: center; }
 @media (prefers-reduced-motion: no-preference) { .bar .big { transition: color .2s; } }
 
-/* ===== Tela travada: sem zoom sem querer (pinça, duplo toque, foco em campo) ===== */
+/* ===== Sem zoom sem querer (duplo toque e foco em campo); pinça com dois dedos continua livre ===== */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { overflow-x: clip; }
 button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-baixo, .item, section { touch-action: manipulation; }
@@ -381,15 +381,6 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   .toast { left: calc(50% + var(--rail) / 2); bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 }
 </style>
-<script>
-// Trava o zoom de pinça (iPhone/iPad ignoram o "user-scalable=no" no Safari)
-(function () {
-  function bloq(e) { e.preventDefault(); }
-  document.addEventListener("gesturestart", bloq, { passive: false });
-  document.addEventListener("gesturechange", bloq, { passive: false });
-  document.addEventListener("touchmove", function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
-})();
-</script>
 
 
 <div class="wrap">
