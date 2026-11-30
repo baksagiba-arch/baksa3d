@@ -32,6 +32,9 @@
 .cad-btn small { display: block; color: var(--muted); font-size: calc(13px * var(--fz)); }
 .cad-btn .tr { color: var(--accent); font-weight: 600; white-space: nowrap; }
 #cl-novo { margin-bottom: 2px; }
+.hj > div { flex: 1 1 auto; }
+.hj .item { margin-top: 10px; }
+#tab-pedidos .acts.sec a { border: 1px solid #2e8b57; background: #2e8b57; }
 </style></head><body>
 <title>Baksa.3d Custo de Peça</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -436,7 +439,6 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     <button type="button" role="tab" id="t-custo" aria-controls="tab-custo" aria-selected="true">Nova cotação</button>
     <button type="button" role="tab" id="t-produtos" aria-controls="tab-produtos" aria-selected="false">Produtos</button>
     <button type="button" role="tab" id="t-clientes" aria-controls="tab-clientes" aria-selected="false">Clientes</button>
-    <button type="button" role="tab" id="t-fila" aria-controls="tab-fila" aria-selected="false">Fila</button>
     <button type="button" role="tab" id="t-pedidos" aria-controls="tab-pedidos" aria-selected="false">Pedidos</button>
     <button type="button" role="tab" id="t-estoque" aria-controls="tab-estoque" aria-selected="false">Estoque</button>
     <button type="button" role="tab" id="t-receber" aria-controls="tab-receber" aria-selected="false">A receber</button>
@@ -490,13 +492,6 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </div>
 
-  <div id="tab-fila" role="tabpanel" aria-labelledby="t-fila" class="panel" hidden>
-    <section id="fila-box" aria-labelledby="h-fila" hidden>
-      <h2 id="h-fila">Fila das impressoras</h2>
-      <p class="hint">Pedidos de clientes por ordem de prazo. Use ↑ para passar um pedido na frente: o app avisa se outro atrasar. Peças próprias ficam no fim e não atrasam ninguém.</p>
-      <div id="fila" class="lista"></div>
-    </section>
-  </div>
 
   <div id="tab-receber" role="tabpanel" aria-labelledby="t-receber" class="panel" hidden>
     <section id="v-rec-box" hidden>
@@ -736,7 +731,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 49</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 50</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -764,24 +759,16 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <h2 id="h-hoje">Resumo do dia</h2>
       <div id="hoje" class="hj-g"></div>
     </section>
-    <div class="seg" role="group" aria-label="Filtro de pedidos">
-      <button type="button" id="p-abertos" aria-pressed="true">Em aberto</button>
-      <button type="button" id="p-entregues" aria-pressed="false">Entregues</button>
+    <div class="seg" role="group" aria-label="Filtro de pedidos" id="p-seg" style="grid-template-columns:1fr 1fr 1fr">
+      <button type="button" data-v="fila" aria-pressed="true">Imprimindo</button>
+      <button type="button" data-v="prontos" aria-pressed="false">Prontos</button>
+      <button type="button" data-v="entregues" aria-pressed="false">Entregues</button>
     </div>
-    <div class="field">
-      <label for="p-ordem">Ordenar por</label>
-      <div class="selwrap"><select id="p-ordem">
-        <option value="chegada">Ordem de chegada</option>
-        <option value="prazo">Prazo de entrega (mais urgente primeiro)</option>
-        <option value="etapa">Etapa (aguardando, imprimindo, pronto)</option>
-        <option value="receber">A receber primeiro</option>
-        <option value="valor">Maior valor</option>
-        <option value="cliente">Cliente (A a Z)</option>
-      </select></div>
+    <div id="fila-box">
+      <div id="fila" class="lista"></div>
+      <p class="hint center">Cada impressora na ordem da fila. Use ↑ para passar um pedido na frente: o app avisa se outro atrasar. Peças próprias ficam no fim.</p>
     </div>
-    <p class="hint center" id="p-resumo"></p>
     <div id="p-lista" class="lista"></div>
-    <p class="hint center">O número no círculo é a posição na ordem de chegada.</p>
   </div>
 
   <div id="tab-estoque" role="tabpanel" aria-labelledby="t-estoque" class="panel" hidden>
@@ -1623,7 +1610,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
   /* ---------- Abas ---------- */
   // Botões de baixo = etapas do trabalho; abas de cima = o que tem dentro de cada etapa, na ordem do processo
-  var CATS = { bussola: ["sugestoes", "feitos"], vender: ["cotacoes", "custo", "produtos", "clientes"], produzir: ["fila", "pedidos", "estoque"], receber: ["receber", "vendas"] };
+  var CATS = { bussola: ["sugestoes", "feitos"], vender: ["cotacoes", "custo", "produtos", "clientes"], produzir: ["pedidos", "estoque"], receber: ["receber", "vendas"] };
   var ABAS = [].concat(CATS.bussola, CATS.vender, CATS.produzir, CATS.receber);
   var ultimaDaCat = {};
   try { ultimaDaCat = JSON.parse(localStorage.getItem("baksa3d.abasCat") || "{}") || {}; } catch (e) {}
@@ -1772,7 +1759,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     box.appendChild(el("b", { text: "Pedidos: " }));
     box.appendChild(document.createTextNode((partes.length ? partes.join(" · ") : r.abertos.length + " em andamento") + ". Toque para ver."));
   }
-  $("alerta-ped").addEventListener("click", function () { verEntregues = false; abrirAba("pedidos"); });
+  $("alerta-ped").addEventListener("click", function () { irPedidos("prontos"); });
   function renderAlerta() {
     renderAlertaPed(); renderAlertaCot();
     var baixos = listaFil().filter(function (f) { return f.gramas < minimo(f); });
@@ -2055,14 +2042,14 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     { id: "pronto", nome: "Pronto" }, { id: "entregue", nome: "Entregue" }
   ];
   function nomeStatus(id) { for (var i = 0; i < STATUS.length; i++) if (STATUS[i].id === id) return STATUS[i].nome; return id; }
-  var verEntregues = false;
-  $("p-abertos").addEventListener("click", function () { verEntregues = false; renderPedidos(); });
-  $("p-entregues").addEventListener("click", function () { verEntregues = true; renderPedidos(); });
-  try { var o = localStorage.getItem("baksa3d.ordem"); if (o) $("p-ordem").value = o; } catch (e) {}
-  $("p-ordem").addEventListener("change", function () {
-    try { localStorage.setItem("baksa3d.ordem", this.value); } catch (e) {}
-    renderPedidos();
-  });
+  var verEntregues = false, pedVista = "fila", pedAberto = null;
+  try { pedVista = localStorage.getItem("baksa3d.pedVista") || "fila"; } catch (e) {}
+  function irPedidos(v, id) {
+    pedVista = v; verEntregues = v === "entregues"; if (id !== undefined) pedAberto = id;
+    try { localStorage.setItem("baksa3d.pedVista", v); } catch (e) {}
+    abrirAba("pedidos"); renderPedidos();
+  }
+  [].forEach.call($("p-seg").children, function (b) { b.addEventListener("click", function () { irPedidos(b.dataset.v); }); });
   $("limpar").addEventListener("click", function () {
     confirmar("Começar outra cotação?", "Apaga cliente, resumo, nome da peça, quantidade, tempo, peso, embalagem e frete desta tela. O que já foi salvo em Cotações continua lá. Filamento, margem, desperdício e custos fixos continuam como estão.", [
       { texto: "Começar outra", classe: "primary", acao: function () {
@@ -2224,7 +2211,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var info = (ped ? p.nome + " × " + p.qtd + " · " : "") + (imprimindo ? "imprimindo, falta " + hm(it.resto) : hm(it.h)) + " · pronto " + diaBR(it.fim);
     var pz = ped ? textoPrazo(p) : "";
     var aviso = it.atraso ? "Atrasa " + it.atraso + (it.atraso === 1 ? " dia" : " dias") + (it.atraso24 ? ". Mesmo virando a madrugada atrasa " + it.atraso24 + (it.atraso24 === 1 ? " dia" : " dias") + "." : ". Virando a madrugada fica pronto " + diaBR(it.fim24) + " e dá no prazo.") : "";
-    return el("div", { class: "hj" + (imprimindo ? " ativo" : "") }, [
+    var aberto = ped && pedAberto === p.id;
+    return el("div", { class: "hj" + (imprimindo ? " ativo" : ""), "data-ped": ped ? p.id : "" }, [
       el("div", null, [
         el("b", { text: (imprimindo ? "▶ " : n + ". ") + titulo }),
         el("div", { class: "meta", text: info }),
@@ -2236,8 +2224,10 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
           !imprimindo && lista.indexOf(it) < lista.length - 1 ? el("button", { type: "button", "aria-label": "Passar para trás", text: "↓", onclick: function () { moverFila(it, lista, 1); } }) : null,
           el("button", { type: "button", class: "go", text: imprimindo ? "Terminou" : "Começar", onclick: function () { statusFila(it, imprimindo ? "feito" : "produzindo"); } }),
           imprimindo ? el("button", { type: "button", class: "del", text: "Falhou", onclick: function () { abrirFalha(it); } }) : null,
-          el("button", { type: "button", text: "Trocar impressora", onclick: function () { trocarImp(it); } })
-        ])
+          el("button", { type: "button", text: "Trocar impressora", onclick: function () { trocarImp(it); } }),
+          ped ? el("button", { type: "button", text: aberto ? "Fechar pedido ▲" : "Ver pedido ▼", onclick: function () { pedAberto = aberto ? null : p.id; renderFila(); } }) : null
+        ]),
+        aberto ? cartaoPedido(p) : null
       ])
     ]);
   }
@@ -2265,7 +2255,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       kids.push(el("div", { class: "acts" }, [el("button", { type: "button", text: "+ Peça própria", onclick: function () { abrirPropria(i); } })]));
       box.appendChild(el("div", { class: "item" }, kids));
     });
-    $("fila-box").hidden = !pronto;
+
   }
   function abrirPropria(i) {
     $("pr-nome").value = ""; $("pr-imp").value = i; $("pr-h").value = ""; $("pr-m").value = ""; $("pr-erro").textContent = "";
@@ -2580,7 +2570,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         btn = { t: "Terminou a impressão", f: function () { mudarStatus(p, "pronto"); } };
       } else if (a.id === "entregue") {
         txt = "Peça pronta. " + textoPrazo(p) + "."; warn = !!(p.prazo && diasAte(p.prazo) <= 0);
-        btn = { t: "Marcar entregue", f: function () { mudarStatus(p, "entregue"); } };
+        btn = falta(p) > 0.005
+          ? { t: "Entregar e receber " + brl.format(falta(p)), f: function () { mudarStatus(p, "entregue"); abrirPag(p); } }
+          : { t: "Marcar entregue", f: function () { mudarStatus(p, "entregue"); } };
       } else if (a.id === "pago") {
         txt = "Entregue. Faltam " + brl.format(falta(p)) + " para fechar."; warn = true;
         btn = { t: "Receber " + brl.format(falta(p)), f: function () { abrirPag(p); } };
@@ -2608,56 +2600,44 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       btn ? el("button", { type: "button", class: "ped-go", text: btn.t, onclick: btn.f }) : null,
       el("div", { class: "acts sec" }, [
         el("button", { type: "button", text: "Pagamentos", onclick: function () { abrirPag(p); } }),
-        el("button", { type: "button", text: "Cliente", onclick: function () { editarCliente("pedidos", p); } }),
+        a && a.id === "entregue" && waLink(p.whatsapp || p.telefone) ? el("a", { href: waLink(p.whatsapp || p.telefone, "Oi" + (p.cliente ? " " + p.cliente.split(" ")[0] : "") + "! Seu pedido nº " + p.numero + " (" + p.nome + ") está pronto. Quando fica bom para entregar ou retirar?"), target: "_blank", rel: "noopener", text: "Avisar no WhatsApp" }) : null,
+        p.cliente || p.empresa || p.whatsapp || p.telefone ? el("button", { type: "button", text: "Ver cliente", onclick: function () { verClienteDe(p); } }) : null,
         el("button", { type: "button", text: "Mais…", onclick: mais })
       ])
     ];
   }
-  function renderPedidos() {
-    $("p-abertos").setAttribute("aria-pressed", !verEntregues);
-    $("p-entregues").setAttribute("aria-pressed", verEntregues);
-    var todos = listaPed(), abertos = todos.filter(function (p) { return p.status !== "entregue"; });
-    var lista = verEntregues ? todos.filter(function (p) { return p.status === "entregue"; }).reverse() : abertos.slice();
-    var posChegada = {}; abertos.forEach(function (p, i) { posChegada[p.id] = i + 1; });
-    var ordem = $("p-ordem").value;
-    var ETAPA = { fila: 0, produzindo: 1, pronto: 2, entregue: 3 };
-    var cmp = {
-      prazo: function (a, b) { return (a.prazo || "9999") < (b.prazo || "9999") ? -1 : (a.prazo || "9999") > (b.prazo || "9999") ? 1 : 0; },
-      etapa: function (a, b) { return (ETAPA[a.status] || 0) - (ETAPA[b.status] || 0); },
-      receber: function (a, b) { return falta(b) - falta(a); },
-      valor: function (a, b) { return (b.valorTotal || 0) - (a.valorTotal || 0); },
-      cliente: function (a, b) { return (a.cliente || "~").localeCompare(b.cliente || "~", "pt-BR"); }
-    }[ordem];
-    if (cmp) lista.sort(function (a, b) { return cmp(a, b) || (a.criado || 0) - (b.criado || 0); });
-    var box = $("p-lista"); box.textContent = "";
-    var hoje = hojeISO();
-    lista.forEach(function (p, i) {
-      var atrasado = p.status !== "entregue" && p.prazo && p.prazo < hoje;
-      var idx = STATUS.findIndex(function (s) { return s.id === p.status; });
-      var prox = STATUS[idx + 1];
-      box.appendChild(el("div", { class: "item", "data-ped": p.id }, [
-        el("div", { class: "top" }, [
-          el("span", { class: "pos", text: verEntregues ? "✓" : String(posChegada[p.id]) + "º" }),
-          el("div", null, [
-            el("h4", { text: (p.cliente || "Sem cliente") + " · nº " + p.numero }),
-            el("div", { class: "meta", text: p.nome + " × " + p.qtd + (p.filamento ? " · " + p.filamento : "") }),
-            el("div", { class: "meta" + (atrasado ? " warn" : ""), text: textoPrazo(p) }),
-            textoCond(p) ? el("div", { class: "meta", text: CONDICOES[p.condicao] ? CONDICOES[p.condicao].curto : textoCond(p) }) : null,
-            (p.telefone || p.whatsapp || p.email) ? el("div", { class: "meta", text: [p.telefone ? "Tel. " + p.telefone : "", p.whatsapp && p.whatsapp !== p.telefone ? "WhatsApp " + p.whatsapp : (p.whatsapp ? "(WhatsApp)" : ""), p.email].filter(Boolean).join(" · ") }) : null
-          ]),
-          el("div", { class: "val" }, [brl.format(p.valorTotal), el("div", { class: "meta", text: p.frete ? "frete " + brl.format(p.frete) : "sem frete" })])
+  // cartão completo de um pedido (linha do tempo, próximo passo, pagamentos)
+  function cartaoPedido(p) {
+    var hoje = hojeISO(), atrasado = p.status !== "entregue" && p.prazo && p.prazo < hoje;
+    var idx = STATUS.findIndex(function (s) { return s.id === p.status; });
+    return el("div", { class: "item", "data-ped": p.id }, [
+      el("div", { class: "top" }, [
+        el("div", null, [
+          el("h4", { text: "nº " + p.numero + " · " + (p.cliente || "Sem cliente") }),
+          el("div", { class: "meta", text: p.nome + " × " + p.qtd + (p.filamento ? " · " + p.filamento : "") }),
+          el("div", { class: "meta" + (atrasado ? " warn" : ""), text: textoPrazo(p) }),
+          falta(p) > 0.005 ? el("div", { class: "meta warn", text: "Falta receber " + brl.format(falta(p)) }) : el("div", { class: "meta", text: "Pago" })
         ]),
-        p.resumo ? el("div", { class: "resumo", text: p.resumo }) : null
-      ].concat(blocoFases(p, idx, atrasado))));
-    });
-    if (!lista.length) box.appendChild(el("div", { class: "empty", text: !pronto ? "Carregando pedidos…" : verEntregues ? "Nenhum pedido entregue ainda." : "Nenhum pedido em aberto. Registre uma venda na aba Custo." }));
-    renderHoje(); renderFila();
-    var atras = abertos.filter(function (p) { return p.prazo && p.prazo < hoje; }).length;
-    var etapas = STATUS.slice(0, 3).map(function (s) {
-      var n = abertos.filter(function (p) { return (p.status || "fila") === s.id; }).length;
-      return n ? n + " " + s.nome.toLowerCase() : "";
-    }).filter(Boolean).join(" · ");
-    $("p-resumo").textContent = abertos.length ? abertos.length + (abertos.length === 1 ? " pedido em aberto" : " pedidos em aberto") + " (" + etapas + ")" + (atras ? " · " + atras + " atrasado" + (atras > 1 ? "s" : "") : "") : "";
+        el("div", { class: "val" }, [brl.format(p.valorTotal), p.frete ? el("div", { class: "meta", text: "com frete" }) : null])
+      ]),
+      p.resumo ? el("div", { class: "resumo", text: p.resumo }) : null
+    ].concat(blocoFases(p, idx, atrasado)));
+  }
+  function renderPedidos() {
+    var todos = listaPed(), abertos = todos.filter(function (p) { return p.status !== "entregue"; });
+    var prontos = abertos.filter(function (p) { return p.status === "pronto"; });
+    var naFila = abertos.length - prontos.length;
+    var ROT = { fila: "Imprimindo", prontos: "Prontos", entregues: "Entregues" }, N = { fila: naFila, prontos: prontos.length, entregues: 0 };
+    [].forEach.call($("p-seg").children, function (b) { b.setAttribute("aria-pressed", b.dataset.v === pedVista); b.textContent = ROT[b.dataset.v] + (N[b.dataset.v] ? " (" + N[b.dataset.v] + ")" : ""); });
+    $("hoje-box").hidden = true;
+    $("fila-box").hidden = pedVista !== "fila";
+    var box = $("p-lista"); box.textContent = ""; box.hidden = pedVista === "fila";
+    renderFila();
+    if (pedVista === "fila") return;
+    var lista = pedVista === "entregues" ? todos.filter(function (p) { return p.status === "entregue"; }).reverse()
+      : prontos.sort(function (a, b) { return (a.prazo || "9999") < (b.prazo || "9999") ? -1 : (a.prazo || "9999") > (b.prazo || "9999") ? 1 : (a.criado || 0) - (b.criado || 0); });
+    lista.forEach(function (p) { box.appendChild(cartaoPedido(p)); });
+    if (!lista.length) box.appendChild(el("div", { class: "empty", text: !pronto ? "Carregando pedidos…" : pedVista === "entregues" ? "Nenhum pedido entregue ainda." : "Nenhum pedido pronto esperando entrega." }));
   }
 
   /* ---------- Vendas (resumo financeiro) ---------- */
@@ -3593,12 +3573,12 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         var pp = ag.prop[0];
         add({ g: "tempo", tmp: "30 s", txt: "A " + N + " está livre. Imprimir a peça própria " + pp.x.nome + "?", sub: hm(pp.h), btn: "Começar", acao: function () { statusFila(pp, "produzindo"); } });
       } else if (!ag.prod.length) {
-        add({ g: "tempo", leve: true, txt: "A " + N + " está livre e sem nada na fila.", sub: "Bom momento para uma peça própria.", btn: "Fila", acao: function () { abrirAba("fila"); } });
+        add({ g: "tempo", leve: true, txt: "A " + N + " está livre e sem nada na fila.", sub: "Bom momento para uma peça própria.", btn: "Fila", acao: function () { irPedidos("fila"); } });
       }
       ag.cli.forEach(function (it) {
         if (!it.atraso) return;
         add({ g: "rende", urg: true, valor: it.x.valorTotal || 0, tmp: "decidir", txt: "O nº " + it.x.numero + " (" + (it.x.cliente || "sem cliente") + ") vai ficar pronto " + it.atraso + (it.atraso === 1 ? " dia" : " dias") + " depois do prazo.",
-          sub: it.atraso24 ? "Mesmo virando a madrugada atrasa. Vale avisar o cliente ou passar na frente." : "Virando a madrugada dá no prazo (" + diaBR(it.fim24) + ").", btn: "Ver fila", acao: function () { abrirAba("fila"); } });
+          sub: it.atraso24 ? "Mesmo virando a madrugada atrasa. Vale avisar o cliente ou passar na frente." : "Virando a madrugada dá no prazo (" + diaBR(it.fim24) + ").", btn: "Ver fila", acao: function () { irPedidos("fila"); } });
       });
     });
     var abertos = listaPed().filter(function (p) { return p.status !== "entregue"; });
@@ -3611,7 +3591,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       var tot = prontos.reduce(function (s, p) { return s + (p.valorTotal || 0); }, 0), fal = prontos.reduce(function (s, p) { return s + falta(p); }, 0);
       add({ g: "rende", valor: tot, urg: prontos.some(function (p) { return p.prazo && diasAte(p.prazo) <= 0; }), tmp: "1 saída",
         txt: brl.format(tot) + " em peças prontas esperando entrega" + (fal > 0.005 ? ", com " + brl.format(fal) + " para receber" : "") + ".",
-        sub: prontos.map(function (p) { return "nº " + p.numero + " " + (p.cliente || "") + (p.prazo ? " (" + prazoBR(p.prazo).slice(0, 5) + ")" : ""); }).join(" · "), btn: "Ver", acao: function () { abrirAba("pedidos"); } });
+        sub: prontos.map(function (p) { return "nº " + p.numero + " " + (p.cliente || "") + (p.prazo ? " (" + prazoBR(p.prazo).slice(0, 5) + ")" : ""); }).join(" · "), btn: "Ver", acao: function () { irPedidos("prontos"); } });
     }
     abertos.forEach(function (p) {
       var tc = textoCond(p) || "";
@@ -3809,10 +3789,18 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     cotAtual = null; neg = { tipo: "venda", desc: 0 };
     calcular(); salvar(); irPasso(1); abrirAba("custo"); toast("Cliente escolhido. Agora é só lançar a peça.");
   }
+  // abre a ficha do cliente de um pedido em Clientes
+  function verClienteDe(x) {
+    var ch = chavesCli(x, x.cliente), cs = clientes(), c = null;
+    for (var i = 0; i < cs.length; i++) if (cs[i].chaves.some(function (k) { return ch.indexOf(k) > -1; })) { c = cs[i]; break; }
+    cliFiltro = ""; $("cl-busca").value = ""; cliAberto = c ? c.id : null;
+    abrirAba("clientes"); renderClientes();
+    var it = c && [].filter.call(document.querySelectorAll("#cl-lista .item"), function (e) { return e.querySelector(".cad-btn"); })[0];
+    if (it) it.scrollIntoView({ block: "start" });
+  }
   function abrirPedido(p) {
-    verEntregues = p.status === "entregue";
-    abrirAba("pedidos"); renderPedidos();
-    var it = document.querySelector('#p-lista [data-ped="' + p.id + '"]');
+    irPedidos(p.status === "entregue" ? "entregues" : p.status === "pronto" ? "prontos" : "fila", p.id);
+    var it = document.querySelector('#tab-pedidos [data-ped="' + p.id + '"]');
     if (it) { it.scrollIntoView({ block: "center" }); it.classList.add("realce"); setTimeout(function () { it.classList.remove("realce"); }, 2500); }
   }
   function enderecoTxt(cd) {
