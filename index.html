@@ -336,8 +336,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 /* iPhone/iPad dão zoom ao tocar num campo com letra menor que 16px */
 .selwrap select, select, textarea { font-size: 16px; }
 
-/* ===== iPad (e telas a partir de 700px): aproveita a largura ===== */
-@media (min-width: 700px) {
+/* ===== iPad (telas a partir de 700px de largura e 600px de altura; celular deitado fica com o layout de celular) ===== */
+@media (min-width: 700px) and (min-height: 600px) {
   .wrap { max-width: 1040px; gap: 20px; padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)); }
   .bar .in, .nav-baixo .in { max-width: 1040px; }
   .bar { padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: max(28px, env(safe-area-inset-right, 0px)); }
@@ -368,7 +368,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 }
 
 /* ===== iPad deitado: botões das etapas viram uma coluna à esquerda ===== */
-@media (min-width: 1000px) and (orientation: landscape) {
+@media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
   :root { --rail: 96px; }
   body { padding-left: var(--rail); }
   .nav-baixo { top: 0; right: auto; width: var(--rail); border-top: 0; border-right: 1px solid var(--line); padding: calc(84px + env(safe-area-inset-top, 0px)) 6px calc(12px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); }
