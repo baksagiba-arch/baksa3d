@@ -1,41 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Baksa.3d"><style>[hidden]{display:none!important}body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}/* ===== Nova cotação em 3 passos ===== */
-.wz-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.wz-steps { flex: 1; display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: start; max-width: 340px; }
-.wz-steps button { border: 0; background: none; display: grid; justify-items: center; gap: 3px; font: 500 calc(13px * var(--fz)) var(--f-body); color: var(--muted); cursor: pointer; padding: 2px 4px; }
-.wz-steps button b { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; font: 600 13px var(--f-body); color: var(--muted); }
-.wz-steps button[aria-current="step"] { color: var(--ink); font-weight: 600; }
-.wz-steps button[aria-current="step"] b { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.wz-steps button.ok b { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-.wz-steps i { height: 2px; background: var(--line); margin-top: 15px; }
-.wz-steps i.ok { background: var(--accent); }
-.wz-cli { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 10px; padding: 10px 12px; color: var(--ink); font: inherit; cursor: pointer; }
-.wz-cli .k2 { display: block; font: 600 calc(11px * var(--fz)) var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.wz-cli b { font-size: calc(16px * var(--fz)); }
-.wz-cli .tr { color: var(--accent); font-weight: 600; font-size: calc(13px * var(--fz)); white-space: nowrap; }
-.wz-lista { display: grid; gap: 8px; }
-.wz-lista button { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 12px; font: inherit; cursor: pointer; }
-.wz-lista small { color: var(--muted); font-size: calc(13px * var(--fz)); }
-.wz-novo { display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
-.wz-mais > summary, .wz-aj > summary { color: var(--accent); font-weight: 600; font-size: calc(14px * var(--fz)); padding: 4px 0; }
-.wz-aj > summary small { color: var(--muted); font-weight: 400; margin-left: 4px; }
-.link-btn { border: 0; background: none; color: var(--accent); font: 600 calc(14px * var(--fz)) var(--f-body); cursor: pointer; padding: 8px; justify-self: center; }
-.wz-comprou { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--accent-soft); border-radius: 10px; padding: 8px 10px; font-size: calc(13px * var(--fz)); }
-.wz-comprou button { border: 1px solid var(--accent); background: var(--surface); color: var(--accent); border-radius: 999px; padding: 4px 10px; font: 600 calc(13px * var(--fz)) var(--f-body); cursor: pointer; }
-.acts.acts-grandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
-.acts.acts-grandes > * { text-align: center; justify-content: center; }
-.sv-cli { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 10px 12px; font: inherit; cursor: pointer; }
-.sv-cli small { color: var(--accent); font-weight: 600; }
-#q-nova { margin-bottom: 2px; }
-
-.cl-filtros { margin-top: -2px; }
-.cad-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 12px; font: inherit; cursor: pointer; }
-.cad-btn small { display: block; color: var(--muted); font-size: calc(13px * var(--fz)); }
-.cad-btn .tr { color: var(--accent); font-weight: 600; white-space: nowrap; }
-#cl-novo { margin-bottom: 2px; }
-.hj > div { flex: 1 1 auto; }
-.hj .item { margin-top: 10px; }
-#tab-pedidos .acts.sec a { border: 1px solid #2e8b57; background: #2e8b57; }
-</style></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Baksa.3d"><style>[hidden]{display:none!important}body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style></head><body>
 <title>Baksa.3d Custo de Peça</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#1d1916">
@@ -420,6 +383,56 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   .wrap { padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px)); }
   .toast { left: calc(50% + var(--rail) / 2); bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 }
+/* ===== Nova cotação em 3 passos ===== */
+.wz-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.wz-steps { flex: 1; display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: start; max-width: 340px; }
+.wz-steps button { border: 0; background: none; display: grid; justify-items: center; gap: 3px; font: 500 calc(13px * var(--fz)) var(--f-body); color: var(--muted); cursor: pointer; padding: 2px 4px; }
+.wz-steps button b { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; font: 600 13px var(--f-body); color: var(--muted); }
+.wz-steps button[aria-current="step"] { color: var(--ink); font-weight: 600; }
+.wz-steps button[aria-current="step"] b { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.wz-steps button.ok b { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.wz-steps i { height: 2px; background: var(--line); margin-top: 15px; }
+.wz-steps i.ok { background: var(--accent); }
+.wz-cli { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 10px; padding: 10px 12px; color: var(--ink); font: inherit; cursor: pointer; }
+.wz-cli .k2 { display: block; font: 600 calc(11px * var(--fz)) var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.wz-cli b { font-size: calc(16px * var(--fz)); }
+.wz-cli .tr { color: var(--accent); font-weight: 600; font-size: calc(13px * var(--fz)); white-space: nowrap; }
+.wz-lista { display: grid; gap: 8px; }
+.wz-lista button { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 12px; font: inherit; cursor: pointer; }
+.wz-lista small { color: var(--muted); font-size: calc(13px * var(--fz)); }
+.wz-novo { display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.wz-mais > summary, .wz-aj > summary { color: var(--accent); font-weight: 600; font-size: calc(14px * var(--fz)); padding: 4px 0; }
+.wz-aj > summary small { color: var(--muted); font-weight: 400; margin-left: 4px; }
+.link-btn { border: 0; background: none; color: var(--accent); font: 600 calc(14px * var(--fz)) var(--f-body); cursor: pointer; padding: 8px; justify-self: center; }
+.wz-comprou { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--accent-soft); border-radius: 10px; padding: 8px 10px; font-size: calc(13px * var(--fz)); }
+.wz-comprou button { border: 1px solid var(--accent); background: var(--surface); color: var(--accent); border-radius: 999px; padding: 4px 10px; font: 600 calc(13px * var(--fz)) var(--f-body); cursor: pointer; }
+.acts.acts-grandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.acts.acts-grandes > * { text-align: center; justify-content: center; }
+.sv-cli { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 10px 12px; font: inherit; cursor: pointer; }
+.sv-cli small { color: var(--accent); font-weight: 600; }
+#q-nova { margin-bottom: 2px; }
+
+.cl-filtros { margin-top: -2px; }
+.cad-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 12px; font: inherit; cursor: pointer; }
+.cad-btn small { display: block; color: var(--muted); font-size: calc(13px * var(--fz)); }
+.cad-btn .tr { color: var(--accent); font-weight: 600; white-space: nowrap; }
+#cl-novo { margin-bottom: 2px; }
+.hj > div { flex: 1 1 auto; }
+.hj .item { margin-top: 10px; }
+#tab-pedidos .acts.sec a { border: 1px solid #2e8b57; background: #2e8b57; }
+.feito-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; background: var(--bar); color: var(--bar-ink); border: 0; border-radius: 12px; padding: 12px 14px; font: inherit; cursor: pointer; }
+.feito-top b { display: block; font: 600 calc(15px * var(--fz)) var(--f-body); color: var(--bar-ink); }
+.feito-top span { display: block; font-size: calc(13px * var(--fz)); color: var(--bar-muted); }
+.feito-top .ft-n { font: 700 28px var(--f-display); color: #daaa91; font-style: normal; white-space: nowrap; }
+.imp-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.imp-strip button { display: grid; gap: 1px; text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 10px; padding: 8px 10px; font: 500 calc(12px * var(--fz)) var(--f-body); cursor: pointer; }
+.imp-strip b { font-size: calc(14px * var(--fz)); color: var(--ink); }
+.imp-strip b.ok { color: #2e8b57; }
+.imp-strip b.warn { color: var(--warn); }
+.sg-tempo { margin-top: 8px; }
+.sg-tempo > summary { color: var(--muted); font: 600 calc(12px * var(--fz)) var(--f-display); letter-spacing: .1em; text-transform: uppercase; }
+.sg-tempo[open] > summary { margin-bottom: 8px; }
+.sg-tempo .sg-i + .sg-i { margin-top: 8px; }
 </style>
 
 
@@ -434,7 +447,6 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
   <nav class="tabs" role="tablist" aria-label="Seções">
     <button type="button" role="tab" id="t-sugestoes" aria-controls="tab-sugestoes" aria-selected="false">Sugestões do dia</button>
-    <button type="button" role="tab" id="t-feitos" aria-controls="tab-feitos" aria-selected="false">O que já fiz</button>
     <button type="button" role="tab" id="t-cotacoes" aria-controls="tab-cotacoes" aria-selected="false">Cotações</button>
     <button type="button" role="tab" id="t-custo" aria-controls="tab-custo" aria-selected="true">Nova cotação</button>
     <button type="button" role="tab" id="t-produtos" aria-controls="tab-produtos" aria-selected="false">Produtos</button>
@@ -447,13 +459,13 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
   <div id="tab-sugestoes" role="tabpanel" aria-labelledby="t-sugestoes" class="panel" hidden>
     <div class="ola"><b>Como podemos desenrolar o dia hoje? Eu te ajudo!</b><span>Sugestões, não obrigações. Escolha por onde ir.</span></div>
+    <button type="button" class="feito-top" id="ft-top" aria-expanded="false"></button>
+    <div id="ft-box" hidden>
+      <div id="ft-lista" class="linha"></div>
+      <p class="hint center" id="ft-hist"></p>
+    </div>
+    <div class="imp-strip" id="imp-strip"></div>
     <div id="sg" class="sg"></div>
-  </div>
-
-  <div id="tab-feitos" role="tabpanel" aria-labelledby="t-feitos" class="panel" hidden>
-    <div class="feito-top" id="ft-top"></div>
-    <div id="ft-lista" class="linha"></div>
-    <p class="hint center" id="ft-hist"></p>
   </div>
 
   <div id="tab-produtos" role="tabpanel" aria-labelledby="t-produtos" class="panel" hidden>
@@ -731,7 +743,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 50</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 51</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -1610,7 +1622,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
   /* ---------- Abas ---------- */
   // Botões de baixo = etapas do trabalho; abas de cima = o que tem dentro de cada etapa, na ordem do processo
-  var CATS = { bussola: ["sugestoes", "feitos"], vender: ["cotacoes", "custo", "produtos", "clientes"], produzir: ["pedidos", "estoque"], receber: ["receber", "vendas"] };
+  var CATS = { bussola: ["sugestoes"], vender: ["cotacoes", "custo", "produtos", "clientes"], produzir: ["pedidos", "estoque"], receber: ["receber", "vendas"] };
   var ABAS = [].concat(CATS.bussola, CATS.vender, CATS.produzir, CATS.receber);
   var ultimaDaCat = {};
   try { ultimaDaCat = JSON.parse(localStorage.getItem("baksa3d.abasCat") || "{}") || {}; } catch (e) {}
@@ -1621,6 +1633,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     ultimaDaCat[cat] = nome;
     try { localStorage.setItem("baksa3d.abasCat", JSON.stringify(ultimaDaCat)); } catch (e) {}
     document.querySelector(".tabs").style.setProperty("--n", CATS[cat].length);
+    document.querySelector(".tabs").hidden = CATS[cat].length < 2;
     ABAS.forEach(function (a) {
       $("t-" + a).hidden = CATS[cat].indexOf(a) < 0;
       $("t-" + a).setAttribute("aria-selected", a === nome);
@@ -3636,17 +3649,33 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     L.forEach(function (s, k) { s.k = k; });
     return L.sort(function (a, b) { return (b.urg ? 1 : 0) - (a.urg ? 1 : 0) || (b.valor || 0) - (a.valor || 0) || a.k - b.k; });
   }
+  var sgTempoAberto = false;
+  // as três impressoras numa olhada: imprimindo, parada (tem fila e nada rodando) ou livre
+  function renderImpStrip() {
+    var box = $("imp-strip"); box.textContent = "";
+    ORDEM_IMPS.forEach(function (i) {
+      var ag = agenda(i), st = ag.prod.length ? ["imprimindo", "ok"] : ag.cli.length ? ["parada", "warn"] : ["livre", ""];
+      box.appendChild(el("button", { type: "button", onclick: function () { irPedidos("fila"); } }, [el("span", { text: IMPS[i].nome }), el("b", { class: st[1], text: st[0] })]));
+    });
+  }
+  $("ft-top").addEventListener("click", function () { var b = $("ft-box"); b.hidden = !b.hidden; this.setAttribute("aria-expanded", !b.hidden); });
   function renderSugestoes() {
     if (!pronto) return;
     var L = sugestoes(), box = $("sg"); box.textContent = "";
     var n = L.filter(function (s) { return s.g !== "tempo"; }).length;
     $("nb-sg").hidden = !n; $("nb-sg").textContent = n;
+    renderImpStrip();
     [["facil", "Comece pelo fácil"], ["rende", "Depois, o que mais rende"], ["tempo", "Quando sobrar um tempinho"]].forEach(function (gr) {
       var lista = L.filter(function (s) { return s.g === gr[0]; }); if (!lista.length) return;
-      box.appendChild(el("div", { class: "sg-t", text: gr[1] }));
+      var alvo = box;
+      if (gr[0] === "tempo") {
+        var d = el("details", { class: "wz-aj sg-tempo" }, [el("summary", null, [el("span", { text: gr[1] + " (" + lista.length + ")" })])]);
+        d.open = sgTempoAberto; d.addEventListener("toggle", function () { sgTempoAberto = d.open; });
+        box.appendChild(d); alvo = d;
+      } else box.appendChild(el("div", { class: "sg-t", text: gr[1] }));
       lista.forEach(function (s) {
         var b = s.href ? el("a", { href: s.href, target: "_blank", rel: "noopener", text: s.btn, onclick: s.acao }) : el("button", { type: "button", text: s.btn, onclick: s.acao });
-        box.appendChild(el("div", { class: "sg-i" + (s.leve ? " leve" : "") + (s.urg ? " urg" : "") }, [
+        alvo.appendChild(el("div", { class: "sg-i" + (s.leve ? " leve" : "") + (s.urg ? " urg" : "") }, [
           el("div", null, [s.txt, s.sub ? el("small", { text: s.sub }) : null]),
           s.tmp ? el("span", { class: "tmp", text: s.tmp }) : null, b
         ]));
@@ -3690,6 +3719,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     top.appendChild(el("span", { text: partes.length ? partes.join(" · ") : deHoje.length ? "Bom ritmo!" : "Cada coisa que você marcar no app aparece aqui." }));
     var box = $("ft-lista"); box.textContent = "";
     box.hidden = !deHoje.length;
+    top.disabled = !todos.length;
     deHoje.forEach(function (x) {
       box.appendChild(el("div", { class: "st" }, [
         el("span", { class: "c", "aria-hidden": "true", text: "✓" }),
@@ -3697,7 +3727,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         el("span", { class: "hr", text: new Date(x.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) })
       ]));
     });
-    $("t-feitos").textContent = "O que já fiz" + (deHoje.length ? " · " + deHoje.length : "");
+    top.appendChild(el("em", { class: "ft-n", text: deHoje.length ? deHoje.length + " ✓" : "" }));
     $("ft-hist").textContent = "Ontem: " + ontem + (ontem === 1 ? " coisa" : " coisas") + " · Últimos 7 dias: " + semana;
   }
   // Ponto vermelho no botão de baixo quando alguma aba daquela etapa tem aviso
