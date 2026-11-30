@@ -27,6 +27,11 @@
 .sv-cli small { color: var(--accent); font-weight: 600; }
 #q-nova { margin-bottom: 2px; }
 
+.cl-filtros { margin-top: -2px; }
+.cad-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 12px; font: inherit; cursor: pointer; }
+.cad-btn small { display: block; color: var(--muted); font-size: calc(13px * var(--fz)); }
+.cad-btn .tr { color: var(--accent); font-weight: 600; white-space: nowrap; }
+#cl-novo { margin-bottom: 2px; }
 </style></head><body>
 <title>Baksa.3d Custo de Peça</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -464,29 +469,25 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   </div>
 
   <div id="tab-clientes" role="tabpanel" aria-labelledby="t-clientes" class="panel" hidden>
-    <div class="seg" role="group" aria-label="Linha" id="cl-linha-seg" style="grid-template-columns:1fr 1fr 1fr">
-      <button type="button" data-l="" aria-pressed="true">Todos</button><button type="button" data-l="b3d" aria-pressed="false">Baksa 3D</button><button type="button" data-l="bds" aria-pressed="false">BDS</button>
-    </div>
-    <div class="kpis">
+    <button type="button" class="big-btn" id="cl-novo">+ Novo cliente</button>
+    <div class="inp"><input id="cl-busca" class="txt" type="search" autocomplete="off" placeholder="🔍 Nome, empresa ou telefone" aria-label="Buscar cliente"></div>
+    <div class="chips peq cl-filtros" id="cl-filtros" role="group" aria-label="Filtrar clientes"></div>
+    <div class="kpis" hidden>
       <div class="kpi"><span class="k2">Clientes</span><b id="cl-n">–</b></div>
       <div class="kpi"><span class="k2">Compraram mais de uma vez</span><b id="cl-volta">–</b></div>
     </div>
-    <div class="field">
-      <label for="cl-busca">Buscar</label>
-      <div class="inp"><input id="cl-busca" class="txt" type="search" autocomplete="off" placeholder="Nome, empresa ou telefone"></div>
-    </div>
-    <div class="legenda" aria-label="Legenda das bolinhas">
-      <span><i class="bol r"></i>Aniversário hoje</span><span><i class="bol o"></i>Deve</span><span><i class="bol a"></i>Orçamento esperando</span><span><i class="bol v"></i>Pedido pronto</span>
-    </div>
-    <div class="field"><span class="lbl">Filtrar por interesse</span><div class="chips peq" id="cl-filtro" role="group" aria-label="Filtrar por interesse"></div></div>
-    <div class="oferta" id="cl-oferta" hidden>
-      <b id="cl-oferta-t"></b>
-      <div class="field"><label for="cl-msg">Mensagem para mandar (o app troca {nome} pelo nome de cada um)</label><textarea id="cl-msg" rows="3"></textarea></div>
-      <p class="hint">Toque em Oferecer em cada cliente para abrir o WhatsApp com a mensagem pronta.</p>
-    </div>
-    <button type="button" class="mini" id="cl-novo" style="justify-self:start">+ Novo cliente</button>
     <div id="cl-lista" class="lista"></div>
-    <p class="hint center">O app junta tudo do mesmo cliente pela empresa, pelo telefone/WhatsApp ou, sem eles, pelo nome.</p>
+    <details class="wz-aj cl-grupo" id="cl-grupo">
+      <summary><span>Oferecer para um grupo (por etiqueta)</span></summary>
+      <div class="grid">
+        <p class="hint">Escolha um interesse. Aparecem só os clientes que gostam dele, cada um com o botão Oferecer no WhatsApp.</p>
+        <div class="chips peq" id="cl-filtro" role="group" aria-label="Filtrar por interesse"></div>
+        <div class="oferta" id="cl-oferta" hidden>
+          <b id="cl-oferta-t"></b>
+          <div class="field"><label for="cl-msg">Mensagem (o app troca {nome} pelo nome de cada um)</label><textarea id="cl-msg" rows="3"></textarea></div>
+        </div>
+      </div>
+    </details>
   </div>
 
   <div id="tab-fila" role="tabpanel" aria-labelledby="t-fila" class="panel" hidden>
@@ -735,7 +736,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 48</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 49</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -1025,7 +1026,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </div>
     <div class="field"><label for="cd-email">E-mail</label><div class="inp"><input id="cd-email" class="txt" type="email" inputmode="email" autocomplete="off"></div></div>
     <div class="field"><label for="cd-doc">CPF ou CNPJ</label><div class="inp"><input id="cd-doc" class="txt" inputmode="numeric" autocomplete="off"></div></div>
-    <h2>Endereço</h2>
+    <details class="wz-aj cd-bloco" id="cd-end"><summary><span>Endereço <small>o CEP preenche o resto</small></span></summary><div class="grid">
     <div class="row2">
       <div class="field"><label for="cd-cep">CEP</label><div class="inp"><input id="cd-cep" class="txt" inputmode="numeric" autocomplete="off" placeholder="00000-000"></div></div>
       <div class="field"><label for="cd-num">Número</label><div class="inp"><input id="cd-num" class="txt" autocomplete="off"></div></div>
@@ -1038,7 +1039,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <div class="field"><label for="cd-cidade">Cidade</label><div class="inp"><input id="cd-cidade" class="txt" autocomplete="off"></div></div>
       <div class="field"><label for="cd-uf">Estado</label><div class="inp"><input id="cd-uf" class="txt" autocomplete="off" maxlength="2" placeholder="SC"></div></div>
     </div>
-    <h2>Pessoal (tudo opcional)</h2>
+    </div></details>
+    <details class="wz-aj cd-bloco" id="cd-pes"><summary><span>Pessoal <small>aniversário, pets, time… (opcional)</small></span></summary><div class="grid">
     <div class="row2">
       <div class="field"><label for="cd-aniv">Aniversário</label><div class="inp"><input id="cd-aniv" class="txt" inputmode="numeric" autocomplete="off" placeholder="dd/mm"></div></div>
       <div class="field"><label for="cd-apelido">Gosta de ser chamado</label><div class="inp"><input id="cd-apelido" class="txt" autocomplete="off"></div></div>
@@ -1048,6 +1050,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     <div class="field"><label for="cd-time">Time</label><div class="inp"><input id="cd-time" class="txt" autocomplete="off"></div></div>
     <div class="field"><label for="cd-gostos">Gostos e hobbies</label><div class="inp"><input id="cd-gostos" class="txt" autocomplete="off"></div></div>
     <div class="field"><label for="cd-obs">Observações</label><textarea id="cd-obs" rows="3" placeholder="Ex.: prefere retirar, só responde à tarde"></textarea></div>
+    </div></details>
     <p class="hint err" id="cd-erro" aria-live="polite"></p>
     <div class="d-acoes">
       <button type="submit" class="primary">Salvar</button>
@@ -3634,7 +3637,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       var n = cls.filter(function (c) { return c.tags.indexOf(dt.nome) > -1; }).length;
       var quando = dt.faltam === 0 ? "é hoje" : "em " + dt.faltam + (dt.faltam === 1 ? " dia" : " dias") + " (" + dataBR(dt.dia.getTime()).slice(0, 5) + ")";
       if (n) add({ g: "rende", tmp: "10 min", valor: 1, txt: rotTag(dt.nome) + " " + quando + ". " + n + (n === 1 ? " cliente já comprou" : " clientes já compraram") + " peça dessa data. Que tal chamar?",
-        sub: dt.faltam > 14 ? "Dá tempo de produzir com calma." : "Está chegando, melhor chamar logo.", btn: "Ver clientes", acao: function () { cliTag = dt.nome; cliLinha = ""; abrirAba("clientes"); renderClientes(); } });
+        sub: dt.faltam > 14 ? "Dá tempo de produzir com calma." : "Está chegando, melhor chamar logo.", btn: "Ver clientes", acao: function () { cliTag = dt.nome; cliFiltro = ""; $("cl-grupo").open = true; abrirAba("clientes"); renderClientes(); } });
       else add({ g: "tempo", leve: true, txt: rotTag(dt.nome) + " " + quando + ".", sub: "Bom momento para preparar uma peça temática. Ao orçar, marque a etiqueta da data na peça.", btn: "Clientes", acao: function () { abrirAba("clientes"); } });
     });
     // cotações no ritmo 2 / 5 / 10 dias
@@ -3745,7 +3748,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   // aniversário guardado como "dd/mm"
   function anivHoje(cd) { var m = /^(\d{1,2})\/(\d{1,2})/.exec(cd && cd.aniv || ""), h = new Date(); return !!m && +m[1] === h.getDate() && +m[2] === h.getMonth() + 1; }
-  var cliAberto = null, cliLinha = "";
+  var cliAberto = null, cliLinha = "", cliFiltro = "";
   function clientes() {
     var regs = [];
     listaPed().forEach(function (p) { regs.push({ tipo: "ped", x: p, t: p.criado || 0 }); });
@@ -3900,15 +3903,25 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       : "O cadastro sai da lista de clientes. Não dá para desfazer.",
       [{ texto: partes.length ? "Excluir cliente e " + partes.join(" e ") : "Excluir cliente", classe: "danger", acao: tudo }]);
   }
-  [].forEach.call($("cl-linha-seg").children, function (b) { b.setAttribute("aria-pressed", b.dataset.l === cliLinha); });
-    var daLinha = todos.filter(function (c) { return !cliLinha || c.linha === cliLinha; });
+    // filtros rápidos: um toque mostra só quem precisa de atenção
+    var FILT = [["", "Todos", function () { return true; }], ["deve", "Devem", function (c) { return c.deve > 0.005; }],
+      ["esp", "Esperando orçamento", function (c) { return c.cotsAbertas.length > 0; }], ["pronto", "Pedido pronto", function (c) { return c.prontos.length > 0; }],
+      ["aniv", "Aniversário 🎂", function (c) { return c.aniv; }], ["bds", "BDS", function (c) { return c.linha === "bds"; }]];
+    var fbx = $("cl-filtros"); fbx.textContent = "";
+    FILT.forEach(function (f) {
+      var n = f[0] ? todos.filter(f[2]).length : 0;
+      if (f[0] && !n && cliFiltro !== f[0]) return;
+      fbx.appendChild(el("button", { type: "button", "aria-pressed": cliFiltro === f[0], onclick: function () { cliFiltro = cliFiltro === f[0] ? "" : f[0]; renderClientes(); } }, [f[1], n ? el("span", { class: "n", text: String(n) }) : null]));
+    });
+    var fAtual = FILT.filter(function (f) { return f[0] === cliFiltro; })[0] || FILT[0];
+    var daLinha = todos.filter(fAtual[2]);
     // filtro por interesse: só mostra as etiquetas que algum cliente tem
     var fb = $("cl-filtro"); fb.textContent = "";
     var cont = {}; daLinha.forEach(function (c) { c.tags.forEach(function (t) { cont[t] = (cont[t] || 0) + 1; }); });
     var comTag = Object.keys(cont).sort(function (a, b) { return cont[b] - cont[a] || a.localeCompare(b, "pt-BR"); });
     if (cliTag && !cont[cliTag]) cliTag = "";
     comTag.forEach(function (t) { fb.appendChild(el("button", { type: "button", "aria-pressed": cliTag === t, onclick: function () { cliTag = cliTag === t ? "" : t; renderClientes(); } }, [rotTag(t), el("span", { class: "n", text: String(cont[t]) })])); });
-    fb.parentNode.hidden = !comTag.length;
+    $("cl-grupo").hidden = !comTag.length;
     $("cl-oferta").hidden = !cliTag;
     if (cliTag) {
       $("cl-oferta-t").textContent = rotTag(cliTag) + ": " + cont[cliTag] + (cont[cliTag] === 1 ? " cliente" : " clientes");
@@ -3931,12 +3944,10 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         el("div", { class: "top", style: "cursor:pointer", onclick: function () { cliAberto = aberto ? null : c.id; renderClientes(); } }, [
           el("div", null, [
             el("h4", null, [(c.aniv ? "🎂 " : "") + c.nome, bolinhas(c)]),
-            el("div", { class: "meta", text: [c.emp ? c.nomes.join(", ") : c.nomes.slice(1).join(", "), c.tels[0], cliLinha ? "" : c.linha === "bds" ? "BDS" : ""].filter(Boolean).join(" · ") || "Sem contato" }),
-            el("div", { class: "meta", text: c.peds.length ? c.peds.length + (c.peds.length === 1 ? " pedido" : " pedidos") + " · última compra " + dataBR(c.ultima) : "Ainda não comprou" }),
-            c.deve > 0.005 ? el("div", { class: "meta warn", text: "Deve " + brl.format(c.deve) }) : null,
-            c.tags.length ? el("div", { class: "meta", text: c.tags.map(emojiTag).join(" ") }) : null
+            el("div", { class: "meta", text: [c.emp ? c.nomes.join(", ") : "", c.linha === "bds" ? "BDS" : "",
+              c.aniv ? "aniversário hoje" : c.prontos.length ? "pedido pronto para entregar" : c.cotsAbertas.length ? "orçamento esperando" : c.peds.length ? c.peds.length + (c.peds.length === 1 ? " pedido" : " pedidos") + " · última compra " + dataBR(c.ultima) : "ainda não comprou"].filter(Boolean).join(" · ") })
           ]),
-          el("div", { class: "val" }, [brl.format(c.gasto), el("div", { class: "meta", text: aberto ? "fechar ▲" : "ver ▼" })])
+          el("div", { class: "val" }, [c.deve > 0.005 ? el("span", { class: "warn", text: "deve " + brl.format(c.deve) }) : null, el("div", { class: "meta", text: aberto ? "fechar ▲" : "abrir ▼" })])
         ])
       ];
       if (cliTag) {
@@ -3950,29 +3961,6 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
           return el("div", { class: "aviso-cli" }, [el("i", { class: "bol " + a.cor, "aria-hidden": "true" }), el("div", { text: a.txt }),
             a.href ? el("a", { class: "mini", href: a.href, target: "_blank", rel: "noopener", text: a.btn, onclick: a.acao || null }) : el("button", { type: "button", class: "mini", text: a.btn, onclick: a.acao })]);
         })));
-        // 2) interesses: toque para marcar; os que vieram das compras ficam tracejados
-        var ib = el("div", { class: "chips peq", role: "group", "aria-label": "Interesses" });
-        var ints = tagsInteresse(); c.tags.forEach(function (t) { if (ints.indexOf(t) < 0) ints.push(t); });
-        ints.forEach(function (t) {
-          var auto = c.tagsAuto.indexOf(t) > -1 && c.tagsMao.indexOf(t) < 0, on = c.tags.indexOf(t) > -1;
-          ib.appendChild(el("button", { type: "button", class: auto ? "auto" : "", "aria-pressed": on, text: rotTag(t), title: auto ? "Veio de uma compra" : "",
-            onclick: function () {
-              if (auto) { toast("Esta veio de uma compra (" + t + ")."); return; }
-              var m = c.tagsMao.slice(), i = m.indexOf(t); if (i < 0) m.push(t); else m.splice(i, 1);
-              gravarCadCli(c, { etiquetas: m }).then(function () { renderClientes(); });
-            } }));
-        });
-        ib.appendChild(el("button", { type: "button", text: "+ nova", onclick: function () { novaTag(function (t) { gravarCadCli(c, { etiquetas: c.tagsMao.concat([t]) }).then(function () { renderClientes(); }); }); } }));
-        kids.push(el("div", { class: "box cad" }, [el("div", { class: "k", text: "Interesses (toque para marcar)" }), ib]));
-        // 3) cadastro
-        if (cd) {
-          var L = [];
-          function lin(k, v) { if (v) L.push(el("div", null, [el("div", { class: "k", text: k }), el("div", { text: v, style: "white-space:pre-line" })])); }
-          lin("Contato", [cd.whatsapp && "WhatsApp " + cd.whatsapp, cd.telefone && "Tel. " + cd.telefone, cd.email].filter(Boolean).join(" · "));
-          lin("CPF/CNPJ", cd.doc); lin("Endereço", enderecoTxt(cd));
-          lin("Aniversário", cd.aniv); lin("Gosta de ser chamado", cd.apelido); lin("Família", cd.familia); lin("Pets", cd.pets); lin("Time", cd.time); lin("Gostos e hobbies", cd.gostos); lin("Observações", cd.obs);
-          kids.push(el("div", { class: "box cad" }, L.length ? L : [el("div", { class: "meta", text: "Cadastro ainda vazio." })]));
-        } else kids.push(el("p", { class: "hint", text: "Este cliente ainda não tem cadastro. Toque em Cadastro para guardar endereço, documento e as informações pessoais." }));
         // 4) histórico em bolinhas na vertical, do mais recente para o mais antigo (pedido abre no toque)
         if (c.regs.length) {
           var linha = el("div", { class: "linha" });
@@ -3988,11 +3976,31 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
           });
           kids.push(linha);
         }
+        // 3) cadastro: o único lugar para corrigir os dados do cliente
+        var resumoCad = cd ? [cd.whatsapp && "WhatsApp " + cd.whatsapp, cd.email, cd.cidade, cd.aniv && "aniversário " + cd.aniv].filter(Boolean).join(" · ") : "";
+        kids.push(el("button", { type: "button", class: "cad-btn", onclick: function () { abrirCad(c); } }, [
+          el("span", null, [el("b", { text: cd ? "Cadastro: contato, endereço, pessoal" : "Ainda sem cadastro" }), el("small", { text: resumoCad || (cd ? "Toque para completar." : "Toque para guardar contato, endereço e o pessoal.") })]),
+          el("span", { class: "tr", text: cd ? "Editar ›" : "Cadastrar ›" })
+        ]));
+        // 2) interesses: toque para marcar; os que vieram das compras ficam tracejados
+        var ib = el("div", { class: "chips peq", role: "group", "aria-label": "Interesses" });
+        var ints = tagsInteresse(); c.tags.forEach(function (t) { if (ints.indexOf(t) < 0) ints.push(t); });
+        ints.forEach(function (t) {
+          var auto = c.tagsAuto.indexOf(t) > -1 && c.tagsMao.indexOf(t) < 0, on = c.tags.indexOf(t) > -1;
+          ib.appendChild(el("button", { type: "button", class: auto ? "auto" : "", "aria-pressed": on, text: rotTag(t), title: auto ? "Veio de uma compra" : "",
+            onclick: function () {
+              if (auto) { toast("Esta veio de uma compra (" + t + ")."); return; }
+              var m = c.tagsMao.slice(), i = m.indexOf(t); if (i < 0) m.push(t); else m.splice(i, 1);
+              gravarCadCli(c, { etiquetas: m }).then(function () { renderClientes(); });
+            } }));
+        });
+        ib.appendChild(el("button", { type: "button", text: "+ nova", onclick: function () { novaTag(function (t) { gravarCadCli(c, { etiquetas: c.tagsMao.concat([t]) }).then(function () { renderClientes(); }); }); } }));
+        var dInt = el("details", { class: "wz-aj" }, [el("summary", null, [el("span", null, ["Interesses ", el("small", { text: c.tags.length ? c.tags.map(emojiTag).join(" ") : "nenhum marcado" })])]), ib]);
+        kids.push(dInt);
         var wl = waLink(c.whats);
         kids.push(el("div", { class: "acts sec" }, [
           wl ? el("a", { href: wl, target: "_blank", rel: "noopener", text: "WhatsApp" }) : null,
-          el("button", { type: "button", text: "Cadastro", onclick: function () { abrirCad(c); } }),
-          el("button", { type: "button", class: "go", text: "Novo orçamento", onclick: function () { novoOrcCliente(c); } })
+          el("button", { type: "button", class: "go", text: "Nova cotação para ele", onclick: function () { novoOrcCliente(c); } })
         ]));
         kids.push(el("div", { class: "acts sec" }, [el("button", { type: "button", text: "Excluir cliente", style: "color:var(--warn)", onclick: function () { excluirCli(c); } })]));
       }
@@ -4000,7 +4008,6 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     });
     if (!lista.length) box.appendChild(el("div", { class: "empty", text: !pronto ? "Carregando clientes…" : busca ? "Nenhum cliente encontrado." : "Os clientes aparecem aqui quando você cadastrar, salvar uma cotação ou registrar uma venda." }));
   }
-  [].forEach.call($("cl-linha-seg").children, function (b) { b.addEventListener("click", function () { cliLinha = b.dataset.l; renderClientes(); }); });
   $("cl-busca").addEventListener("input", renderClientes);
 
   /* ---------- Cadastro do cliente ---------- */
@@ -4015,6 +4022,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     CAD.forEach(function (k) { $("cd-" + k).value = base[CAD_K[k] || k] || (k === "linha" ? "b3d" : ""); });
     $("cd-titulo").textContent = cd.id ? "Cadastro do cliente" : c ? "Cadastrar cliente" : "Novo cliente";
     $("cd-erro").textContent = ""; $("cd-cep-info").textContent = "Digite o CEP que o app tenta preencher a rua, o bairro e a cidade.";
+    // endereço e pessoal ficam fechados; abrem sozinhos se já têm algo
+    $("cd-end").open = ["cep", "num", "rua", "compl", "bairro", "cidade", "uf"].some(function (k) { return $("cd-" + k).value; });
+    $("cd-pes").open = ["aniv", "apelido", "familia", "pets", "time", "gostos", "obs"].some(function (k) { return $("cd-" + k).value; });
     abrirSheet("sh-cad");
   }
   $("cl-novo").addEventListener("click", function () { abrirCad(null); });
