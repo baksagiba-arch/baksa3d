@@ -1,4 +1,33 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Baksa.3d"><style>[hidden]{display:none!important}body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Baksa.3d"><style>[hidden]{display:none!important}body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}/* ===== Nova cotação em 3 passos ===== */
+.wz-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.wz-steps { flex: 1; display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: start; max-width: 340px; }
+.wz-steps button { border: 0; background: none; display: grid; justify-items: center; gap: 3px; font: 500 calc(13px * var(--fz)) var(--f-body); color: var(--muted); cursor: pointer; padding: 2px 4px; }
+.wz-steps button b { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; font: 600 13px var(--f-body); color: var(--muted); }
+.wz-steps button[aria-current="step"] { color: var(--ink); font-weight: 600; }
+.wz-steps button[aria-current="step"] b { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.wz-steps button.ok b { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.wz-steps i { height: 2px; background: var(--line); margin-top: 15px; }
+.wz-steps i.ok { background: var(--accent); }
+.wz-cli { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 10px; padding: 10px 12px; color: var(--ink); font: inherit; cursor: pointer; }
+.wz-cli .k2 { display: block; font: 600 calc(11px * var(--fz)) var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.wz-cli b { font-size: calc(16px * var(--fz)); }
+.wz-cli .tr { color: var(--accent); font-weight: 600; font-size: calc(13px * var(--fz)); white-space: nowrap; }
+.wz-lista { display: grid; gap: 8px; }
+.wz-lista button { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 12px; font: inherit; cursor: pointer; }
+.wz-lista small { color: var(--muted); font-size: calc(13px * var(--fz)); }
+.wz-novo { display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.wz-mais > summary, .wz-aj > summary { color: var(--accent); font-weight: 600; font-size: calc(14px * var(--fz)); padding: 4px 0; }
+.wz-aj > summary small { color: var(--muted); font-weight: 400; margin-left: 4px; }
+.link-btn { border: 0; background: none; color: var(--accent); font: 600 calc(14px * var(--fz)) var(--f-body); cursor: pointer; padding: 8px; justify-self: center; }
+.wz-comprou { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--accent-soft); border-radius: 10px; padding: 8px 10px; font-size: calc(13px * var(--fz)); }
+.wz-comprou button { border: 1px solid var(--accent); background: var(--surface); color: var(--accent); border-radius: 999px; padding: 4px 10px; font: 600 calc(13px * var(--fz)) var(--f-body); cursor: pointer; }
+.acts.acts-grandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.acts.acts-grandes > * { text-align: center; justify-content: center; }
+.sv-cli { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 10px 12px; font: inherit; cursor: pointer; }
+.sv-cli small { color: var(--accent); font-weight: 600; }
+#q-nova { margin-bottom: 2px; }
+
+</style></head><body>
 <title>Baksa.3d Custo de Peça</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#1d1916">
@@ -359,13 +388,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   .kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
   .hj-g { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
   .hj-g > :not(.hj) { grid-column: 1 / -1; }
-  /* Custo: cliente e peça à esquerda, composição do custo à direita */
-  #tab-custo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-  #tab-custo > section:nth-of-type(1) { grid-column: 1; grid-row: 1; }
-  #tab-custo > section:nth-of-type(2) { grid-column: 1; grid-row: 2 / span 2; }
-  #tab-custo > section:nth-of-type(3) { grid-column: 2; grid-row: 1 / span 2; }
-  #tab-custo > section:nth-of-type(4) { grid-column: 2; grid-row: 3; }
-  #tab-custo > :not(section) { grid-column: 1 / -1; }
+  /* Nova cotação: um passo por vez, numa coluna confortável no meio */
+  #tab-custo { width: 100%; max-width: 680px; margin-inline: auto; }
   /* Resumo: quadros em duas colunas, gráfico na largura toda */
   #tab-vendas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   #tab-vendas > :not(section), #tab-vendas > section[aria-labelledby="h-graf"] { grid-column: 1 / -1; }
@@ -403,8 +427,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   <nav class="tabs" role="tablist" aria-label="Seções">
     <button type="button" role="tab" id="t-sugestoes" aria-controls="tab-sugestoes" aria-selected="false">Sugestões do dia</button>
     <button type="button" role="tab" id="t-feitos" aria-controls="tab-feitos" aria-selected="false">O que já fiz</button>
-    <button type="button" role="tab" id="t-custo" aria-controls="tab-custo" aria-selected="true">Custo</button>
     <button type="button" role="tab" id="t-cotacoes" aria-controls="tab-cotacoes" aria-selected="false">Cotações</button>
+    <button type="button" role="tab" id="t-custo" aria-controls="tab-custo" aria-selected="true">Nova cotação</button>
     <button type="button" role="tab" id="t-produtos" aria-controls="tab-produtos" aria-selected="false">Produtos</button>
     <button type="button" role="tab" id="t-clientes" aria-controls="tab-clientes" aria-selected="false">Clientes</button>
     <button type="button" role="tab" id="t-fila" aria-controls="tab-fila" aria-selected="false">Fila</button>
@@ -486,50 +510,52 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   </div>
 
   <div id="tab-custo" role="tabpanel" aria-labelledby="t-custo" class="panel">
-  <section aria-labelledby="h-cli">
-    <h2 id="h-cli">Cliente</h2>
+  <div class="wz-head">
+    <div class="wz-steps" id="wz-steps" role="list" aria-label="Passos da cotação">
+      <button type="button" role="listitem" data-p="0"><b>1</b>Cliente</button><i></i>
+      <button type="button" role="listitem" data-p="1"><b>2</b>Peça</button><i></i>
+      <button type="button" role="listitem" data-p="2"><b>3</b>Preço</button>
+    </div>
+    <button type="button" class="mini" id="limpar">Começar outra</button>
+  </div>
+  <button type="button" class="wz-cli" id="wz-cli" hidden><span><span class="k2" id="wz-cli-k">Para</span><b id="wz-cli-nome"></b></span><span class="tr">trocar</span></button>
+
+  <section id="wz-0" aria-labelledby="h-quem">
+    <h2 id="h-quem">Para quem é a cotação?</h2>
+    <div class="inp"><input id="wz-busca" class="txt" type="search" autocomplete="off" placeholder="Buscar cliente cadastrado" aria-label="Buscar cliente cadastrado"></div>
+    <span class="lbl" id="wz-ult">Últimos clientes</span>
+    <div class="wz-lista" id="wz-lista"></div>
+    <button type="button" class="big-btn sec" id="wz-novo-btn">+ Cliente novo (só nome e WhatsApp)</button>
+    <div class="wz-novo" id="wz-novo" hidden>
     <div class="field"><label for="cli-nome">Nome</label><div class="inp"><input id="cli-nome" class="txt" autocomplete="off" placeholder="Nome do cliente"></div></div>
+        <div class="field"><label for="cli-whats">WhatsApp</label><div class="inp"><input id="cli-whats" class="txt" type="tel" inputmode="tel" autocomplete="off" placeholder="(11) 99999-9999"></div></div>
+    <details class="wz-mais">
+      <summary>Mais dados (empresa, linha, telefone, e-mail)</summary>
+      <div class="grid">
     <div class="field"><label for="cli-emp">Empresa (se for)</label><div class="inp"><input id="cli-emp" class="txt" autocomplete="off" placeholder="Ex.: Oficina Dias" list="lista-emp"></div><datalist id="lista-emp"></datalist></div>
     <div class="field"><label for="cli-linha">Linha</label><div class="selwrap"><select id="cli-linha"><option value="b3d">Baksa 3D</option><option value="bds">BDS (miniaturas e displays 1:64)</option></select></div></div>
-    <div class="row2">
-      <div class="field"><label for="cli-tel">Telefone</label><div class="inp"><input id="cli-tel" class="txt" type="tel" inputmode="tel" autocomplete="off" placeholder="(11) 3333-3333"></div></div>
-      <div class="field"><label for="cli-whats">WhatsApp</label><div class="inp"><input id="cli-whats" class="txt" type="tel" inputmode="tel" autocomplete="off" placeholder="(11) 99999-9999"></div></div>
-    </div>
+        <div class="field"><label for="cli-tel">Telefone</label><div class="inp"><input id="cli-tel" class="txt" type="tel" inputmode="tel" autocomplete="off" placeholder="(11) 3333-3333"></div></div>
     <button type="button" class="mini" id="cli-mesmo" style="justify-self:start">WhatsApp é o mesmo telefone</button>
     <div class="field"><label for="cli-email">E-mail</label><div class="inp"><input id="cli-email" class="txt" type="email" inputmode="email" autocomplete="off" placeholder="cliente@email.com"></div></div>
-    <div class="field"><label for="cli-resumo">Resumo da conversa</label>
-      <textarea id="cli-resumo" rows="3" placeholder="Ex.: quer em preto, entrega no sábado, pediu desconto para 10 peças"></textarea></div>
+      </div>
+    </details>
+    <button type="button" class="big-btn" id="wz-novo-ok">Continuar ›</button>
+    </div>
+    <button type="button" class="link-btn" id="wz-sem">Só calcular, sem cliente agora ›</button>
   </section>
 
-  <section aria-labelledby="h-peca">
-    <div class="shead"><h2 id="h-peca">Dados da peça</h2><button type="button" class="mini" id="limpar">Limpar para nova peça</button></div>
+  <section id="wz-1" aria-labelledby="h-peca" hidden>
+    <h2 id="h-peca">Peça</h2>
+    <div class="wz-comprou" id="wz-comprou" hidden></div>
     <div class="linha-btn">
       <button type="button" class="mini" id="cat-abrir">Escolher produto</button>
       <button type="button" class="mini" id="cat-salvar">Salvar como produto</button>
     </div>
-
     <div class="field">
       <label for="nome">Nome da peça</label>
       <div class="inp"><input id="nome" class="txt" autocomplete="off" placeholder="Ex.: Suporte de motor" value="Suporte de motor"></div>
       <div id="nome-sug" class="nome-sug" hidden></div>
     </div>
-    <div class="field">
-      <span class="lbl">Etiquetas da peça (opcional)</span>
-      <div class="chips peq" id="pc-tags-box" role="group" aria-label="Etiquetas da peça"></div>
-      <input type="hidden" id="pc-tags">
-      <p class="hint">Quem comprar esta peça ganha a etiqueta no cadastro. Assim, depois, dá para achar todo mundo que gosta do assunto.</p>
-    </div>
-
-    <div class="field">
-      <label for="qtd">Quantidade de peças</label>
-      <div class="step">
-        <button type="button" id="q-menos" aria-label="Diminuir quantidade">−</button>
-        <div class="inp"><input id="qtd" inputmode="numeric" value="1"><span class="u">un</span></div>
-        <button type="button" id="q-mais" aria-label="Aumentar quantidade">+</button>
-      </div>
-      <p class="hint">Tempo e peso abaixo são de uma peça. O app multiplica pela quantidade.</p>
-    </div>
-
     <div class="field">
       <span class="lbl" id="lbl-imp">Impressora (a mesma escolhida no fatiador)</span>
       <div class="seg" role="group" aria-labelledby="lbl-imp" id="imp-seg">
@@ -539,7 +565,6 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       </div>
       <p class="hint" id="imp-fila"></p>
     </div>
-
     <div class="field">
       <span class="lbl" id="lbl-tempo">Tempo de impressão (por peça)</span>
       <div class="seg" role="group" aria-labelledby="lbl-tempo">
@@ -555,14 +580,12 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       </div>
       <p class="hint" id="tempo-eq">= 1,30 h</p>
     </div>
-
     <div class="field">
       <label for="fil-sel">Filamento do estoque</label>
       <div class="selwrap"><span class="sw" id="fil-sw" aria-hidden="true"></span>
         <select id="fil-sel"><option value="">Preço manual (sem baixa no estoque)</option></select></div>
       <p class="hint" id="fil-info">Escolha um filamento para usar o preço dele e dar baixa no peso quando a venda for registrada.</p>
     </div>
-
     <div class="row2">
       <div class="field">
         <label for="peso">Peso da peça</label>
@@ -573,13 +596,17 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         <div class="inp"><span class="pre">R$</span><input id="filamento" inputmode="decimal" value="280"><span class="u">/kg</span></div>
       </div>
     </div>
-
     <div class="field">
-      <label for="embalagem">Embalagem (caixa do pedido)</label>
-      <div class="inp"><span class="pre">R$</span><input id="embalagem" inputmode="decimal" placeholder="0,00"></div>
-      <p class="hint">Uma caixa para todas as peças. Entra só pelo custo, sem margem, impostos ou desperdício.</p>
+      <label for="qtd">Quantidade de peças</label>
+      <div class="step">
+        <button type="button" id="q-menos" aria-label="Diminuir quantidade">−</button>
+        <div class="inp"><input id="qtd" inputmode="numeric" value="1"><span class="u">un</span></div>
+        <button type="button" id="q-mais" aria-label="Aumentar quantidade">+</button>
+      </div>
     </div>
-
+    <details class="wz-aj" id="wz-aj">
+      <summary><span>Ajustes <small id="wz-aj-res"></small></span></summary>
+      <div class="grid">
     <div class="field">
       <label for="margem">Margem de lucro</label>
       <div class="step">
@@ -595,40 +622,32 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       </div>
       <p class="hint">Multiplica o preço de custo. Os botões − e + mudam de 0,5 em 0,5.</p>
     </div>
-
     <div class="field">
       <div class="slhead"><label for="desp">Desperdícios e perdas</label><b id="desp-v">30%</b></div>
       <input type="range" id="desp" min="0" max="60" step="1" value="30">
       <div class="scale" aria-hidden="true"><span>0%</span><span>30%</span><span>60%</span></div>
       <p class="hint">Aplicado sobre o valor de venda com impostos. A planilha usa 30%.</p>
     </div>
-  </section>
-
-  <section aria-labelledby="h-comp">
-    <h2 id="h-comp">Composição do custo (por peça)</h2>
-    <div class="lines">
-      <div class="ln"><span>Material</span><span id="r-mat"></span></div>
-      <div class="ln"><span>Energia elétrica</span><span id="r-ene"></span></div>
-      <div class="ln"><span>Depreciação + manutenção</span><span id="r-dep"></span></div>
-      <div class="ln sub"><span>Custo da impressão</span><span id="r-custo"></span></div>
-      <div class="ln"><span>Com a margem <span class="op" id="op-margem"></span></span><span id="r-margem"></span></div>
-      <div class="ln"><span>Valor de venda <span class="op" id="op-imp"></span></span><span id="r-venda"></span></div>
-      <div class="ln"><span>Desperdícios e perdas <span class="op" id="op-desp">30%</span></span><span id="r-desp"></span></div>
-      <div class="ln sub"><span>Preço da impressão</span><span id="r-imp3d"></span></div>
-      <div class="ln"><span>Embalagem, só o custo <span class="op" id="op-emb"></span></span><span id="r-emb"></span></div>
-      <div class="ln total"><span>Preço de venda por peça</span><span id="r-final"></span></div>
-      <div class="ln total"><span>Total <span class="op" id="op-qtd"></span></span><span id="r-total"></span></div>
+    <div class="field">
+      <label for="embalagem">Embalagem (caixa do pedido)</label>
+      <div class="inp"><span class="pre">R$</span><input id="embalagem" inputmode="decimal" placeholder="0,00"></div>
+      <p class="hint">Uma caixa para todas as peças. Entra só pelo custo, sem margem, impostos ou desperdício.</p>
     </div>
     <div class="field">
-      <label for="frete">Frete</label>
-      <div class="inp"><span class="pre">R$</span><input id="frete" inputmode="decimal" placeholder="0,00"></div>
-      <p class="hint">Somado ao total sem margem e sem impostos. Vai junto para a cotação e para a venda.</p>
+      <span class="lbl">Etiquetas da peça (opcional)</span>
+      <div class="chips peq" id="pc-tags-box" role="group" aria-label="Etiquetas da peça"></div>
+      <input type="hidden" id="pc-tags">
+      <p class="hint">Quem comprar esta peça ganha a etiqueta no cadastro. Assim, depois, dá para achar todo mundo que gosta do assunto.</p>
     </div>
-    <div class="lines" id="box-tfrete" hidden>
-      <div class="ln total"><span>Total com frete</span><span id="r-tfrete"></span></div>
-    </div>
+      </div>
+    </details>
+    <button type="button" class="big-btn" data-ir="2">Próximo: preço ›</button>
+  </section>
+
+  <section id="wz-2" aria-labelledby="h-preco" hidden>
+    <h2 id="h-preco">Preço</h2>
     <div class="lucro" id="box-lucro">
-      <span class="lbl">Preço combinado com o cliente</span>
+      <span class="lbl">Qual preço vai passar?</span>
       <div class="opcoes" id="l-opcoes" role="radiogroup" aria-label="Preço combinado">
         <button type="button" role="radio" data-neg="venda"><span class="k2">Preço cheio</span><b id="o-venda"></b><small id="o-venda-s"></small></button>
         <button type="button" role="radio" data-neg="favoravel"><span class="k2">Favorável</span><b id="o-favoravel"></b><small id="o-favoravel-s"></small></button>
@@ -644,13 +663,35 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <div class="medidor" aria-hidden="true"><i id="l-bar"></i><span class="marca" id="l-marca" title="Lucro no preço mínimo"></span></div>
       <p class="hint" id="l-info"></p>
       <div class="lines"><div class="ln sub"><span>Desconto máximo seguro</span><span id="l-max"></span></div></div>
-      <p class="hint">O preço escolhido aqui é o que vai para a cotação, o orçamento em PDF e a venda. Lucro = valor das peças − custo − impostos (frete fora).</p>
     </div>
-    <div class="row2">
-      <button type="button" class="big-btn sec" id="salvar-cot">Salvar cotação</button>
-      <button type="button" class="big-btn" id="abrir-venda">Registrar venda</button>
+    <div class="field">
+      <label for="frete">Frete</label>
+      <div class="inp"><span class="pre">R$</span><input id="frete" inputmode="decimal" placeholder="0,00"></div>
     </div>
-    <button type="button" class="big-btn sec" id="orc-custo">Orçamento para o cliente (PDF + WhatsApp)</button>
+    <div class="lines" id="box-tfrete" hidden>
+      <div class="ln total"><span>Total com frete</span><span id="r-tfrete"></span></div>
+    </div>
+    <div class="field"><label for="cli-resumo">Resumo da conversa (opcional)</label>
+      <textarea id="cli-resumo" rows="3" placeholder="Ex.: quer em preto, entrega no sábado, pediu desconto para 10 peças"></textarea></div>
+    <button type="button" class="big-btn" id="orc-custo">Enviar orçamento no WhatsApp (PDF)</button>
+    <button type="button" class="big-btn sec" id="salvar-cot">Só salvar a cotação</button>
+    <button type="button" class="big-btn sec" id="abrir-venda">Cliente já fechou: registrar venda</button>
+    <details class="wz-aj">
+      <summary><span>Ver composição do custo (por peça)</span></summary>
+    <div class="lines">
+      <div class="ln"><span>Material</span><span id="r-mat"></span></div>
+      <div class="ln"><span>Energia elétrica</span><span id="r-ene"></span></div>
+      <div class="ln"><span>Depreciação + manutenção</span><span id="r-dep"></span></div>
+      <div class="ln sub"><span>Custo da impressão</span><span id="r-custo"></span></div>
+      <div class="ln"><span>Com a margem <span class="op" id="op-margem"></span></span><span id="r-margem"></span></div>
+      <div class="ln"><span>Valor de venda <span class="op" id="op-imp"></span></span><span id="r-venda"></span></div>
+      <div class="ln"><span>Desperdícios e perdas <span class="op" id="op-desp">30%</span></span><span id="r-desp"></span></div>
+      <div class="ln sub"><span>Preço da impressão</span><span id="r-imp3d"></span></div>
+      <div class="ln"><span>Embalagem, só o custo <span class="op" id="op-emb"></span></span><span id="r-emb"></span></div>
+      <div class="ln total"><span>Preço de venda por peça</span><span id="r-final"></span></div>
+      <div class="ln total"><span>Total <span class="op" id="op-qtd"></span></span><span id="r-total"></span></div>
+    </div>
+    </details>
   </section>
 
   <section>
@@ -694,11 +735,12 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 47</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 48</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
-    <div class="kpis">
+    <button type="button" class="big-btn" id="q-nova">+ Nova cotação</button>
+    <div class="kpis" hidden>
       <div class="kpi"><span class="k2">Cotações no mês</span><b id="q-mes">–</b></div>
       <div class="kpi"><span class="k2">Viraram pedido</span><b id="q-conv">–</b></div>
     </div>
@@ -707,16 +749,13 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <p class="hint">Cotações com nome ou telefone do cliente que ainda não viraram venda. Dê um retorno e marque o que aconteceu.</p>
       <div id="q-ret" class="hj-g"></div>
     </section>
-    <div class="field">
-      <label for="q-busca">Buscar</label>
-      <div class="inp"><input id="q-busca" class="txt" type="search" autocomplete="off" placeholder="Nome da peça ou cliente"></div>
+    <div class="seg" role="group" aria-label="Filtro de cotações" id="q-seg" style="grid-template-columns:1fr 1fr 1fr">
+      <button type="button" data-f="aberta" aria-pressed="true">Esperando</button>
+      <button type="button" data-f="pedido" aria-pressed="false">Fechadas</button>
+      <button type="button" data-f="perdida" aria-pressed="false">Perdidas</button>
     </div>
-    <div class="seg" role="group" aria-label="Filtro de cotações">
-      <button type="button" id="q-abertas" aria-pressed="true">Em aberto</button>
-      <button type="button" id="q-todas" aria-pressed="false">Todas</button>
-    </div>
+    <div class="inp"><input id="q-busca" class="txt" type="search" autocomplete="off" placeholder="Buscar peça ou cliente" aria-label="Buscar cotação"></div>
     <div id="q-lista" class="lista"></div>
-    <p class="hint center">Cada cálculo é salvo ao tocar em Salvar cotação, ao abrir o Demonstrativo ou ao registrar a venda.</p>
   </div>
 
   <div id="tab-pedidos" role="tabpanel" aria-labelledby="t-pedidos" class="panel" hidden>
@@ -1581,7 +1620,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
   /* ---------- Abas ---------- */
   // Botões de baixo = etapas do trabalho; abas de cima = o que tem dentro de cada etapa, na ordem do processo
-  var CATS = { bussola: ["sugestoes", "feitos"], vender: ["custo", "cotacoes", "produtos", "clientes"], produzir: ["fila", "pedidos", "estoque"], receber: ["receber", "vendas"] };
+  var CATS = { bussola: ["sugestoes", "feitos"], vender: ["cotacoes", "custo", "produtos", "clientes"], produzir: ["fila", "pedidos", "estoque"], receber: ["receber", "vendas"] };
   var ABAS = [].concat(CATS.bussola, CATS.vender, CATS.produzir, CATS.receber);
   var ultimaDaCat = {};
   try { ultimaDaCat = JSON.parse(localStorage.getItem("baksa3d.abasCat") || "{}") || {}; } catch (e) {}
@@ -1598,8 +1637,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       $("tab-" + a).hidden = a !== nome;
     });
     [].forEach.call($("nav-baixo").querySelectorAll("button"), function (b) { b.setAttribute("aria-current", b.dataset.cat === cat); });
-    $("bar").hidden = nome !== "custo";
-    document.querySelector(".wrap").classList.toggle("sem-bar", nome !== "custo");
+    var semBar = nome !== "custo" || passo === 0;
+    $("bar").hidden = semBar;
+    document.querySelector(".wrap").classList.toggle("sem-bar", semBar);
     // na bússola os avisos já viram sugestões
     document.querySelector(".wrap").classList.toggle("na-bussola", cat === "bussola");
     try { localStorage.setItem("baksa3d.aba", nome); } catch (e) {}
@@ -1939,7 +1979,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var cc = cotAtual && cache.cotacoes[cotAtual], oc = cc && cc.orc && cc.orc.cond;
     $("sv-cond").value = CONDICOES[oc] ? oc : "pf"; condVenda();
     if (CONDICOES[oc]) $("sv-cond-info").textContent = "Definida no orçamento " + (cc.orcNumero || "") + ". " + $("sv-cond-info").textContent;
-    $("sv-cliente").value = $("cli-nome").value.trim(); $("sv-tel").value = $("cli-tel").value.trim() || $("cli-whats").value.trim(); $("sv-frete").value = $("frete").value; $("sv-receb").value = "";
+    $("sv-cliente").value = $("cli-nome").value.trim() || $("cli-emp").value.trim(); $("sv-tel").value = $("cli-tel").value.trim() || $("cli-whats").value.trim(); $("sv-frete").value = $("frete").value; $("sv-receb").value = "";
+    cliNaVenda(!!$("sv-cliente").value);
     // prazo: o combinado no orçamento ou, sem ele, quando a fila da impressora deixa a peça pronta
     var sug = sugestaoPrazo(imp, ultimo.tempo);
     $("sv-prazo").value = cc && cc.orc && cc.orc.prazo || sug.data;
@@ -2020,16 +2061,16 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     renderPedidos();
   });
   $("limpar").addEventListener("click", function () {
-    confirmar("Limpar para nova peça?", "Apaga cliente, resumo, nome da peça, quantidade, tempo, peso, embalagem e frete. Filamento, margem, desperdício e custos fixos continuam como estão.", [
-      { texto: "Limpar", classe: "primary", acao: function () {
+    confirmar("Começar outra cotação?", "Apaga cliente, resumo, nome da peça, quantidade, tempo, peso, embalagem e frete desta tela. O que já foi salvo em Cotações continua lá. Filamento, margem, desperdício e custos fixos continuam como estão.", [
+      { texto: "Começar outra", classe: "primary", acao: function () {
         ["cli-nome", "cli-emp", "cli-tel", "cli-email", "cli-whats", "cli-resumo"].forEach(function (k) { $(k).value = ""; }); $("cli-linha").value = "b3d"; $("pc-tags").value = ""; renderTagsPeca();
         $("nome").value = ""; $("qtd").value = "1";
         $("horas").value = ""; $("minutos").value = ""; $("decimal").value = "";
         $("peso").value = ""; $("embalagem").value = ""; $("frete").value = "";
         cotAtual = null; neg = { tipo: "venda", desc: 0 };
         calcular(); salvar(); aplicarFil(false);
-        window.scrollTo(0, 0); $("cli-nome").focus();
-        toast("Pronto para uma nova peça.");
+        irPasso(0);
+        toast("Pronto para uma nova cotação.");
       } }
     ]);
   });
@@ -2933,51 +2974,64 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     calcular(); salvar();
     cotAtual = c.id;
   }
-  var cotTodas = false;
-  $("q-abertas").addEventListener("click", function () { cotTodas = false; renderCotacoes(); });
-  $("q-todas").addEventListener("click", function () { cotTodas = true; renderCotacoes(); });
+  var cotFiltro = "aberta";
+  [].forEach.call($("q-seg").children, function (b) { b.addEventListener("click", function () { cotFiltro = b.dataset.f; renderCotacoes(); }); });
   $("q-busca").addEventListener("input", function () { renderCotacoes(); });
+  $("q-nova").addEventListener("click", function () { novaCotacaoDoZero(); });
+  // Fechou: a cotação vira pedido com o cliente, o preço e o frete que já estão nela
+  function fechouCot(c) { carregarCotacao(c); irPasso(2); abrirAba("custo"); $("abrir-venda").click(); }
   function renderCotacoes() {
-    renderRetorno();
-    $("q-abertas").setAttribute("aria-pressed", !cotTodas);
-    $("q-todas").setAttribute("aria-pressed", cotTodas);
+    $("q-ret-box").hidden = true;
     var todas = Object.keys(cache.cotacoes).map(function (k) { return cache.cotacoes[k]; })
       .sort(function (a, b) { return (b.criado || 0) - (a.criado || 0); });
     var mes = chaveMes(Date.now()), doMes = todas.filter(function (c) { return chaveMes(c.criado) === mes; });
     var conv = doMes.filter(function (c) { return c.status === "pedido"; }).length;
     $("q-mes").textContent = doMes.length;
     $("q-conv").textContent = doMes.length ? conv + " (" + Math.round(conv / doMes.length * 100) + "%)" : "0";
+    var nSt = { aberta: 0, pedido: 0, perdida: 0 };
+    todas.forEach(function (c) { var st = c.status || "aberta"; if (nSt[st] != null) nSt[st]++; });
+    var ROT = { aberta: "Esperando", pedido: "Fechadas", perdida: "Perdidas" };
+    [].forEach.call($("q-seg").children, function (b) { b.setAttribute("aria-pressed", b.dataset.f === cotFiltro); b.textContent = ROT[b.dataset.f] + (nSt[b.dataset.f] ? " (" + nSt[b.dataset.f] + ")" : ""); });
     var busca = $("q-busca").value.trim().toLowerCase();
     var lista = todas.filter(function (c) {
-      if (!cotTodas && (c.status === "pedido" || c.status === "perdida")) return false;
-      if (busca && ((c.nome || "") + " " + (c.cliente || "")).toLowerCase().indexOf(busca) < 0) return false;
+      if ((c.status || "aberta") !== cotFiltro) return false;
+      if (busca && ((c.nome || "") + " " + (c.cliente || "") + " " + (c.empresa || "")).toLowerCase().indexOf(busca) < 0) return false;
       return true;
     });
+    // esperando: as que já passaram da hora do alô primeiro
+    if (cotFiltro === "aberta") lista.sort(function (a, b) { return etapaCot(b) - etapaCot(a) || (b.criado || 0) - (a.criado || 0); });
     var box = $("q-lista"); box.textContent = "";
     lista.forEach(function (c) {
-      var virou = c.status === "pedido", perdida = c.status === "perdida";
+      var virou = c.status === "pedido", perdida = c.status === "perdida", aberta = !virou && !perdida;
       var r = !virou && precoCot(c);
       var vTotal = r ? r.total : c.valorTotal || 0, vUnit = r ? r.final : c.valorUnit || 0;
       var vFrete = c.entradas ? parse(c.entradas.frete) : c.frete || 0;
+      var temCli = !!(c.cliente || c.empresa || c.telefone || c.whatsapp), et = aberta && temCli ? etapaCot(c) : 0;
+      var wa = aberta && temCli ? linkWhats(c, vTotal + vFrete) : "";
+      var quem = c.cliente || c.empresa || c.whatsapp || c.telefone || "Sem cliente";
       box.appendChild(el("div", { class: "item" }, [
         el("div", { class: "top" }, [
           c.hex ? el("span", { class: "spool", style: "--sw:" + c.hex, "aria-hidden": "true" }) : null,
           el("div", null, [
-            el("h4", { text: c.nome + " × " + c.qtd }),
-            el("div", { class: "meta", text: dataBR(c.criado) + " " + new Date(c.criado).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + (c.cliente ? " · " + c.cliente : "") }),
-            el("div", { class: "meta", text: (c.filamento || "Preço manual") + " · " + kg(c.pesoTotal || 0) + " · " + hm(c.tempoTotal || 0) + " · margem ×" + numN.format(c.margem || 0) })
+            el("h4", { text: quem }),
+            el("div", { class: "meta", text: c.nome + " × " + c.qtd + (c.orcNumero ? " · " + c.orcNumero : "") + " · " + kg(c.pesoTotal || 0) + " · " + hm(c.tempoTotal || 0) })
           ]),
-          el("div", { class: "val" }, [brl.format(vTotal + vFrete), el("div", { class: "meta", text: brl.format(vUnit) + " cada" + (vFrete > 0 ? " · frete " + brl.format(vFrete) : "") })])
+          el("div", { class: "val" }, [brl.format(vTotal + vFrete), vFrete > 0 ? el("div", { class: "meta", text: "com frete" }) : null])
         ]),
-        el("div", { class: "acts" }, [el("span", { class: "pill" + (perdida ? " warn" : ""), text: virou ? "Virou pedido nº " + c.pedidoNumero : perdida ? "Não fechou" : "Em aberto" })]),
+        el("div", { class: "acts" }, [el("span", { class: "pill" + (perdida || et ? " warn" : ""), text: virou ? "Virou pedido nº " + c.pedidoNumero : perdida ? "Não fechou" : temCli ? textoEtapa(c) : "Cotado em " + dataBR(c.criado) + " · sem cliente" })]),
+        aberta ? el("div", { class: "acts acts-grandes" }, [
+          wa ? el("a", { href: wa, target: "_blank", rel: "noopener", class: "go", text: alosCot(c) >= 1 ? "Mandar 2º alô" : "Mandar alô", onclick: function () { deuAlo(c); } }) : null,
+          el("button", { type: "button", class: wa ? "" : "go", text: "Fechou", onclick: function () { fechouCot(c); } }),
+          el("button", { type: "button", class: "del", text: "Perdeu", onclick: function () {
+            confirmar("O cliente não fechou?", quem + " · " + c.nome + ". A cotação vai para Perdidas, com a opção Reabrir.", [
+              { texto: "Não fechou", classe: "primary", acao: function () { naoFechou(c); } }
+            ]);
+          } })
+        ]) : null,
         el("div", { class: "acts" }, [
           perdida ? el("button", { type: "button", text: "Reabrir", onclick: function () { marcarCot(c, { status: "aberta", retorno: Date.now(), enviado: Date.now(), alos: 0 }, "Cotação reaberta."); } }) : null,
-          !virou && !perdida ? el("button", { type: "button", class: "go", text: "Transformar em pedido", onclick: function () {
-            carregarCotacao(c); abrirAba("custo"); $("abrir-venda").click();
-          } }) : null,
-          el("button", { type: "button", text: c.cliente ? "Editar cliente" : "Pôr cliente", onclick: function () { editarCliente("cotacoes", c); } }),
-          el("button", { type: "button", text: c.orcNumero ? "Nova versão do PDF (último " + c.orcNumero + ")" : "Orçamento PDF", onclick: function () { abrirOrc(c.id); } }),
-          el("button", { type: "button", text: "Abrir no custo", onclick: function () { carregarCotacao(c); abrirAba("custo"); toast("Cotação carregada na aba Custo."); } }),
+          el("button", { type: "button", text: "Abrir", onclick: function () { carregarCotacao(c); irPasso(2); abrirAba("custo"); } }),
+          el("button", { type: "button", text: c.orcNumero ? "PDF de novo (nova versão)" : "Orçamento PDF", onclick: function () { abrirOrc(c.id); } }),
           el("button", { type: "button", class: "del", text: "Excluir", onclick: function () {
             confirmar("Excluir cotação?", c.nome + " × " + c.qtd + " · " + brl.format(vTotal + vFrete), [
               { texto: "Excluir", classe: "danger", acao: function () { apagar("cotacoes", c.id).then(function () { toast("Cotação excluída."); }); } }
@@ -2986,9 +3040,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         ])
       ]));
     });
-    if (!lista.length) box.appendChild(el("div", { class: "empty", text: !pronto ? "Carregando cotações…" : busca ? "Nenhuma cotação encontrada." : cotTodas ? "Nenhuma cotação salva ainda. Na aba Custo, toque em Salvar cotação." : "Nenhuma cotação em aberto." }));
+    if (!lista.length) box.appendChild(el("div", { class: "empty", text: !pronto ? "Carregando cotações…" : busca ? "Nenhuma cotação encontrada." : cotFiltro === "aberta" ? "Nenhuma cotação esperando resposta. Toque em + Nova cotação para começar." : cotFiltro === "pedido" ? "Nenhuma cotação virou pedido ainda." : "Nenhuma cotação perdida." }));
   }
-
   /* ---------- Retorno das cotações: quem ainda não respondeu ---------- */
   function chaveCot(c) { return ((c.cliente || c.telefone || c.whatsapp || "") + "|" + (c.nome || "")).toLowerCase().trim(); }
   function isoDe(ms) { var d = new Date(ms); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
@@ -3055,7 +3108,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         el("div", { class: "acts", style: "flex:1 1 100%" }, [
           wa ? el("a", { href: wa, target: "_blank", rel: "noopener", text: alosCot(c) === 1 ? "2º alô no WhatsApp" : "Chamar no WhatsApp", onclick: function () { deuAlo(c); } }) : null,
           el("button", { type: "button", text: "Já falei", onclick: function () { deuAlo(c, "Contato anotado."); } }),
-          el("button", { type: "button", text: "Virou venda", onclick: function () { carregarCotacao(c); abrirAba("custo"); $("abrir-venda").click(); } }),
+          el("button", { type: "button", text: "Virou venda", onclick: function () { fechouCot(c); } }),
           el("button", { type: "button", class: "del", text: "Não fechou", onclick: function () {
             confirmar("O cliente não fechou?", (c.cliente || "Cliente") + " · " + c.nome + ". A cotação sai da lista de espera (fica em Todas, com a opção Reabrir).", [
               { texto: "Não fechou", classe: "primary", acao: function () { naoFechou(c); } }
@@ -3392,7 +3445,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     $("cli-linha").value = linha;
     $("nome").value = c.nome; prodUsado = normTxt(c.nome);
     cotAtual = null; salvar(); sugNome();
-    abrirAba("custo");
+    irPasso(1); abrirAba("custo");
     toast("“" + c.nome + "” carregado. Escolha a cor e confira a quantidade.");
   }
   // Ao escrever o nome da peça, sugere produtos que já existem
@@ -3751,7 +3804,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     $("cli-tel").value = cd.telefone || x.telefone || ""; $("cli-whats").value = cd.whatsapp || x.whatsapp || ""; $("cli-email").value = c.email; $("cli-resumo").value = "";
     $("cli-linha").value = c.linha;
     cotAtual = null; neg = { tipo: "venda", desc: 0 };
-    calcular(); salvar(); abrirAba("custo"); toast("Cliente pronto na aba Custo. Agora é só lançar a peça.");
+    calcular(); salvar(); irPasso(1); abrirAba("custo"); toast("Cliente escolhido. Agora é só lançar a peça.");
   }
   function abrirPedido(p) {
     verEntregues = p.status === "entregue";
@@ -3986,7 +4039,134 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     d.liga = (velho.liga || []).concat(ed.liga || []).filter(function (k, i, a) { return a.indexOf(k) === i; });
     gravar("clientes", id, Object.assign({}, velho, d)).then(function () { cliAberto = "id:" + id; fecharSheet("sh-cad"); renderClientes(); toast("Cadastro salvo."); });
   });
-  function renderTudo() { renderCatalogo(); sugNome(); if (!$("sh-pag").hidden) renderPag(false); renderSelect(); renderEstoque(); renderCotacoes(); renderPedidos(); renderAlerta(); renderVendas(); renderImpFila(); renderSugestoes(); renderFeitos(); renderClientes(); renderTagsPeca(); pontosNav(); }
+  /* ---------- Nova cotação em 3 passos: Cliente → Peça → Preço ---------- */
+  var passo = 0, passoSalvo = null;
+  try { passoSalvo = localStorage.getItem("baksa3d.passo"); } catch (e) {}
+  // primeira vez nesta versão: se a tela já tem uma conta, abre direto na peça
+  passo = passoSalvo == null ? (nomeCliForm() || $("peso").value ? 1 : 0) : Number(passoSalvo);
+  if (!(passo >= 0 && passo <= 2)) passo = 0;
+  function nomeCliForm() { return $("cli-nome").value.trim() || $("cli-emp").value.trim(); }
+  function irPasso(n) {
+    passo = n;
+    try { localStorage.setItem("baksa3d.passo", String(n)); } catch (e) {}
+    [0, 1, 2].forEach(function (i) { $("wz-" + i).hidden = i !== n; });
+    var bs = $("wz-steps").querySelectorAll("button"), ls = $("wz-steps").querySelectorAll("i");
+    [].forEach.call(bs, function (b, i) {
+      if (i === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+      b.classList.toggle("ok", i < n);
+      b.querySelector("b").textContent = i < n ? "✓" : String(i + 1);
+    });
+    [].forEach.call(ls, function (x, i) { x.classList.toggle("ok", i < n); });
+    var nm = nomeCliForm();
+    $("wz-cli").hidden = n === 0;
+    $("wz-cli-k").textContent = nm ? "Para" : "Sem cliente ainda";
+    $("wz-cli-nome").textContent = nm ? nm + " ✓" : "";
+    $("wz-cli").querySelector(".tr").textContent = nm ? "trocar" : "escolher";
+    if (n === 0) { $("wz-novo").hidden = true; $("wz-busca").value = ""; renderQuem(); }
+    if (n === 1) { renderComprou(); resumoAjustes(); }
+    if (!$("tab-custo").hidden) {
+      $("bar").hidden = n === 0;
+      document.querySelector(".wrap").classList.toggle("sem-bar", n === 0);
+      window.scrollTo(0, 0);
+    }
+  }
+  [].forEach.call($("wz-steps").querySelectorAll("button"), function (b) { b.addEventListener("click", function () { irPasso(Number(b.dataset.p)); }); });
+  [].forEach.call(document.querySelectorAll("[data-ir]"), function (b) { b.addEventListener("click", function () { irPasso(Number(b.dataset.ir)); }); });
+  $("wz-cli").addEventListener("click", function () { irPasso(0); });
+  function zerarCliForm() { ["cli-nome", "cli-emp", "cli-tel", "cli-email", "cli-whats", "cli-resumo"].forEach(function (k) { $(k).value = ""; }); $("cli-linha").value = "b3d"; }
+  // lista de clientes para escolher com um toque
+  function renderQuem() {
+    var box = $("wz-lista"); if (!box) return; box.textContent = "";
+    var b = normTxt($("wz-busca").value), todos = clientes();
+    var lista = todos.filter(function (c) {
+      if (!b) return true;
+      return [c.nome, c.emp].concat(c.nomes, c.tels).some(function (t) { var n = normTxt(t); return n && (n.indexOf(b) > -1 || (/\d/.test(b) && String(t).replace(/\D/g, "").indexOf(b.replace(/\D/g, "")) > -1)); });
+    }).slice(0, b ? 8 : 6);
+    $("wz-ult").textContent = b ? (lista.length ? "Clientes encontrados" : "Nenhum cliente com esse nome. Use + Cliente novo.") : todos.length ? "Últimos clientes" : "Ainda não há clientes cadastrados.";
+    lista.forEach(function (c) {
+      var info = c.deve > 0.005 ? "deve " + brl.format(c.deve) : c.cotsAbertas.length ? "orçamento esperando" : c.peds.length ? c.peds.length + (c.peds.length === 1 ? " pedido" : " pedidos") : c.tels[0] || "";
+      box.appendChild(el("button", { type: "button", onclick: function () { escolherCli(c); } }, [
+        el("span", null, [el("b", { text: c.emp && c.nomes[0] ? c.nomes[0] : c.nome }), c.emp && c.nomes[0] ? el("small", { text: " · " + c.emp }) : null]),
+        el("small", { text: info })
+      ]));
+    });
+  }
+  $("wz-busca").addEventListener("input", renderQuem);
+  function escolherCli(c) {
+    var x = c.x || {}, cd = c.cad || {};
+    $("cli-nome").value = cd.nome || (c.emp ? (c.nomes[0] || x.cliente || "") : c.nome); $("cli-emp").value = c.emp || "";
+    $("cli-tel").value = cd.telefone || x.telefone || ""; $("cli-whats").value = cd.whatsapp || x.whatsapp || c.whats || ""; $("cli-email").value = c.email || "";
+    $("cli-resumo").value = ""; $("cli-linha").value = c.linha || "b3d";
+    cotAtual = null; calcular(); salvar(); irPasso(1);
+  }
+  $("wz-novo-btn").addEventListener("click", function () {
+    zerarCliForm(); $("wz-novo").hidden = false; $("cli-nome").focus();
+  });
+  $("wz-novo-ok").addEventListener("click", function () {
+    if (!$("cli-nome").value.trim()) { toast("Escreva o nome do cliente."); $("cli-nome").focus(); return; }
+    cotAtual = null; salvar(); irPasso(1);
+  });
+  $("wz-sem").addEventListener("click", function () { zerarCliForm(); cotAtual = null; salvar(); irPasso(1); });
+  // peças que este cliente já comprou
+  function cliDoForm() {
+    var ch = chavesCli({ empresa: $("cli-emp").value.trim(), telefone: $("cli-tel").value.trim(), whatsapp: $("cli-whats").value.trim() }, $("cli-nome").value.trim());
+    if (!ch.length) return null;
+    var cs = clientes(); for (var i = 0; i < cs.length; i++) if (cs[i].chaves.some(function (k) { return ch.indexOf(k) > -1; })) return cs[i];
+    return null;
+  }
+  function renderComprou() {
+    var box = $("wz-comprou"); box.textContent = "";
+    var c = nomeCliForm() ? cliDoForm() : null, nomes = [];
+    if (c) c.peds.forEach(function (p) { if (p.nome && p.nome !== "Peça sem nome" && nomes.indexOf(p.nome) < 0) nomes.push(p.nome); });
+    nomes = nomes.slice(0, 4);
+    box.hidden = !nomes.length; if (!nomes.length) return;
+    box.appendChild(el("span", { text: "Já comprou: " }));
+    nomes.forEach(function (n) {
+      box.appendChild(el("button", { type: "button", text: n, onclick: function () {
+        var pr = produtoPorNome(n);
+        if (pr) usarCat(pr); else { $("nome").value = n; salvar(); toast("Nome da peça preenchido. Confira tempo e peso."); }
+      } }));
+    });
+  }
+  function resumoAjustes() {
+    var emb = parse($("embalagem").value);
+    $("wz-aj-res").textContent = "margem ×" + numN.format(parse($("margem").value) || 0) + " · desperdício " + $("desp").value + "%" + (emb > 0 ? " · embalagem " + brl.format(emb) : "");
+  }
+  ["margem", "desp", "embalagem"].forEach(function (id) { $(id).addEventListener("input", resumoAjustes); });
+  ["m-menos", "m-mais"].forEach(function (id) { $(id).addEventListener("click", resumoAjustes); });
+  [].forEach.call($("chips").children, function (b) { b.addEventListener("click", resumoAjustes); });
+  // + Nova cotação: se a tela tem uma conta que ainda não foi salva, pergunta antes de apagar
+  function contaSemSalvar() {
+    var c = cotAtual && cache.cotacoes[cotAtual];
+    if (c) return c.assinatura !== assinatura(fotoEntradas());
+    return !!(($("horas").value || $("minutos").value || $("decimal").value) && $("peso").value);
+  }
+  function zerarTudo() {
+    zerarCliForm(); $("pc-tags").value = ""; renderTagsPeca();
+    $("nome").value = ""; $("qtd").value = "1";
+    $("horas").value = ""; $("minutos").value = ""; $("decimal").value = "";
+    $("peso").value = ""; $("embalagem").value = ""; $("frete").value = "";
+    cotAtual = null; neg = { tipo: "venda", desc: 0 };
+    calcular(); salvar(); aplicarFil(false);
+    irPasso(0); abrirAba("custo");
+  }
+  function novaCotacaoDoZero() {
+    if (!contaSemSalvar()) { zerarTudo(); return; }
+    confirmar("Começar outra cotação?", "A conta que está aberta (" + ($("nome").value.trim() || "peça sem nome") + ") ainda não foi salva.", [
+      { texto: "Salvar e começar outra", classe: "primary", acao: function () { salvarCotacao(true).then(zerarTudo); } },
+      { texto: "Descartar e começar", acao: zerarTudo }
+    ]);
+  }
+  // Registrar venda: com o cliente já escolhido, só mostra o nome
+  function cliNaVenda(tem) {
+    var f1 = $("sv-cliente").closest(".field"), f2 = $("sv-tel").closest(".field"), t = $("sv-cli-txt");
+    if (!t) { t = el("button", { type: "button", class: "sv-cli", id: "sv-cli-txt" }); f1.parentNode.insertBefore(t, f1); t.addEventListener("click", function () { cliNaVenda(false); }); }
+    f1.hidden = tem; f2.hidden = tem; t.hidden = !tem;
+    t.textContent = ""; t.appendChild(el("span", { text: "Cliente: " })); t.appendChild(el("b", { text: $("sv-cliente").value })); t.appendChild(el("small", { text: " · trocar" }));
+  }
+  irPasso(passo);
+
+  function renderTudo() { renderCatalogo(); sugNome(); if (!$("sh-pag").hidden) renderPag(false); renderSelect(); renderEstoque(); renderCotacoes(); renderPedidos(); renderAlerta(); renderVendas(); renderImpFila(); renderSugestoes(); renderFeitos(); renderClientes(); renderTagsPeca(); if (passo === 0 && !$("wz-0").hidden) renderQuem(); pontosNav(); }
   renderTudo();
   iniciarDados();
 })();
