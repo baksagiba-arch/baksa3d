@@ -3983,8 +3983,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
             } }));
         });
         ib.appendChild(el("button", { type: "button", text: "+ nova", onclick: function () { novaTag(function (t) { gravarCadCli(c, { etiquetas: c.tagsMao.concat([t]) }).then(function () { renderClientes(); }); }); } }));
-        var dInt = el("details", { class: "wz-aj" }, [el("summary", null, [el("span", null, ["Interesses ", el("small", { text: c.tags.length ? c.tags.map(emojiTag).join(" ") : "nenhum marcado" })])]), ib]);
-        kids.push(dInt);
+        kids.push(el("div", { class: "box cad" }, [el("div", { class: "k", text: "Interesses · toque para marcar ou desmarcar" }), ib,
+          c.tagsAuto.length ? el("div", { class: "meta", text: "Os tracejados vieram das compras e ficam sozinhos." }) : null]));
         var wl = waLink(c.whats);
         kids.push(el("div", { class: "acts sec" }, [
           wl ? el("a", { href: wl, target: "_blank", rel: "noopener", text: "WhatsApp" }) : null,
