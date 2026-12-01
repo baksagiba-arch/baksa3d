@@ -262,6 +262,21 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; ma
 .vbtns button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .vbtns button.danger { background: var(--warn); border-color: var(--warn); color: #fff; }
 .item .pos { flex: none; min-width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font: 700 16px var(--f-display); }
+.fil-esc { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; cursor: pointer; }
+.fil-esc .spool, .esc-it .spool { width: 36px; height: 36px; border-radius: 50%; flex: none; background: radial-gradient(circle, var(--surface) 0 4px, var(--sw) 5px 13px, color-mix(in srgb, var(--sw) 70%, #000) 14px 17px); border: 1px solid var(--line); }
+.fil-esc .spool.vazio { background: repeating-linear-gradient(45deg, var(--line) 0 3px, transparent 3px 7px); }
+.fil-esc b, .esc-it b { display: block; font: 600 calc(16px * var(--fz)) var(--f-display); overflow-wrap: anywhere; }
+.fil-esc small, .esc-it small { display: block; color: var(--muted); font-size: calc(13px * var(--fz)); }
+.fil-esc em { font-style: normal; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.esc-card { gap: 12px; }
+#es-busca { font-family: var(--f-body); }
+.esc-card .lista { gap: 8px; }
+.esc-it { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; cursor: pointer; }
+.esc-it[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.esc-it .val { font: 500 calc(15px * var(--fz)) var(--f-num); white-space: nowrap; text-align: right; }
+.esc-it .val small { color: var(--muted); }
+.esc-it .val small.warn, .esc-it small.warn { color: var(--warn); }
+.esc-it .spool.manual { background: var(--accent-soft); display: grid; place-items: center; color: var(--accent); font: 700 15px var(--f-display); }
 .sw.inl { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; }
 .acts button.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: 400 calc(15px * var(--fz))/1.45 var(--f-body); padding: 10px 12px; resize: vertical; min-height: 80px; }
@@ -636,9 +651,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <p class="hint" id="tempo-eq">= 1,30 h</p>
     </div>
     <div class="field">
-      <label for="fil-sel">Filamento do estoque</label>
-      <div class="selwrap"><span class="sw" id="fil-sw" aria-hidden="true"></span>
-        <select id="fil-sel"><option value="">Preço manual (sem baixa no estoque)</option></select></div>
+      <label for="fil-esc">Filamento do estoque</label>
+      <button type="button" class="fil-esc" id="fil-esc"><span class="spool" id="fil-sw" aria-hidden="true"></span><span class="fe-txt"><b id="fil-esc-nome">Preço manual</b><small id="fil-esc-sub">Sem baixa no estoque</small></span><em aria-hidden="true">Trocar ›</em></button>
+      <select id="fil-sel" hidden><option value="">Preço manual (sem baixa no estoque)</option></select>
       <p class="hint" id="fil-info">Escolha um filamento para usar o preço dele e dar baixa no peso quando a venda for registrada.</p>
     </div>
     <div class="row2">
@@ -822,7 +837,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 56</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 57</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -1002,6 +1017,16 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <button type="button" class="primary" id="sv-ok">Confirmar venda</button>
       <button type="button" id="sv-cancelar">Cancelar</button>
     </div>
+  </div>
+</div>
+
+<div class="sheet" id="sh-esc" hidden role="dialog" aria-modal="true" aria-labelledby="es-titulo">
+  <div class="card esc-card">
+    <h3 id="es-titulo">Escolher filamento</h3>
+    <div class="inp"><input id="es-busca" type="search" placeholder="Buscar cor, tipo ou marca" aria-label="Buscar filamento" autocomplete="off"></div>
+    <div class="chips peq" id="es-tipos"></div>
+    <div class="lista" id="es-lista"></div>
+    <div class="vbtns"><button type="button" id="es-fechar">Fechar</button></div>
   </div>
 </div>
 
@@ -1817,11 +1842,11 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function porKg(f) { return +f.valorCarretel || 0; }
   function abrirSheet(id) { $(id).hidden = false; }
   function fecharSheet(id) { $(id).hidden = true; }
-  ["sh-fil", "sh-venda", "sh-conf", "sh-pag", "sh-foto", "sh-cli", "sh-orc", "sh-prop", "sh-falha", "sh-cad"].forEach(function (id) {
+  ["sh-fil", "sh-venda", "sh-conf", "sh-pag", "sh-foto", "sh-cli", "sh-orc", "sh-prop", "sh-falha", "sh-cad", "sh-esc"].forEach(function (id) {
     $(id).addEventListener("click", function (e) { if (e.target === this) fecharSheet(id); });
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") ["sh-fil", "sh-venda", "sh-conf", "sh-pag", "sh-foto", "sh-cli", "sh-orc", "sh-prop", "sh-falha", "sh-cad"].forEach(fecharSheet);
+    if (e.key === "Escape") ["sh-fil", "sh-venda", "sh-conf", "sh-pag", "sh-foto", "sh-cli", "sh-orc", "sh-prop", "sh-falha", "sh-cad", "sh-esc"].forEach(fecharSheet);
   });
 
   // confirmação dentro da página (o app não usa janelas do navegador)
@@ -2068,7 +2093,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function aplicarFil(trocou) {
     var f = filAtual();
     var sw = $("fil-sw");
-    sw.className = "sw" + (f ? "" : " vazio"); sw.style.setProperty("--sw", f ? f.hex || "#888" : "transparent");
+    sw.className = "spool" + (f ? "" : " vazio"); sw.style.setProperty("--sw", f ? f.hex || "#888" : "transparent");
+    $("fil-esc-nome").textContent = f ? [f.cor, f.tipo].filter(Boolean).join(" · ") || "Filamento" : "Preço manual";
+    $("fil-esc-sub").textContent = f ? (f.marca || "Sem marca") + " · " + brl.format(porKg(f)) + "/kg · " + kg(f.gramas) : "Sem baixa no estoque";
     $("filamento").readOnly = !!f;
     if (f) {
       $("filamento").value = numN.format(Math.round(porKg(f) * 100) / 100);
@@ -2083,6 +2110,44 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     if (trocou) salvar();
   }
   $("fil-sel").addEventListener("change", function () { aplicarFil(true); });
+
+  // Escolher o filamento numa tela própria, como a do Estoque: carretel com a cor, busca e filtro por tipo
+  var escTipo = "";
+  function escolherFil(id) { $("fil-sel").value = id; fecharSheet("sh-esc"); aplicarFil(true); }
+  function renderEsc() {
+    var todos = listaFil(), atual = $("fil-sel").value, q = normTxt($("es-busca").value.trim()), precisa = ultimo.peso || 0;
+    var tipos = []; todos.forEach(function (f) { var t = (f.tipo || "").trim(); if (t && tipos.indexOf(t) < 0) tipos.push(t); });
+    tipos.sort(function (a, b) { return a.localeCompare(b, "pt-BR"); });
+    if (tipos.indexOf(escTipo) < 0) escTipo = "";
+    var ch = $("es-tipos"); ch.textContent = ""; ch.hidden = tipos.length < 2;
+    [""].concat(tipos).forEach(function (t) {
+      ch.appendChild(el("button", { type: "button", "aria-pressed": t === escTipo ? "true" : "false", text: t || "Todos", onclick: function () { escTipo = t; renderEsc(); } }));
+    });
+    var lista = todos.filter(function (f) {
+      if (escTipo && (f.tipo || "").trim() !== escTipo) return false;
+      return !q || normTxt([f.cor, f.tipo, f.marca].join(" ")).indexOf(q) > -1;
+    });
+    // com estoque primeiro; os zerados vão para o fim
+    lista.sort(function (a, b) { return (b.gramas > 0) - (a.gramas > 0); });
+    var box = $("es-lista"); box.textContent = "";
+    if (!q && !escTipo) box.appendChild(el("button", { type: "button", class: "esc-it", "aria-pressed": atual ? "false" : "true", onclick: function () { escolherFil(""); } }, [
+      el("span", { class: "spool manual", "aria-hidden": "true", text: "R$" }),
+      el("span", null, [el("b", { text: "Preço manual" }), el("small", { text: "Você digita o preço do kg, sem baixa no estoque" })]), el("span")
+    ]));
+    lista.forEach(function (f) {
+      var falta = precisa > 0 && f.gramas < precisa, baixo = f.gramas < minimo(f);
+      box.appendChild(el("button", { type: "button", class: "esc-it", "aria-pressed": f.id === atual ? "true" : "false", onclick: function () { escolherFil(f.id); } }, [
+        el("span", { class: "spool", style: "--sw:" + (f.hex || "#888"), "aria-hidden": "true" }),
+        el("span", null, [el("b", { text: [f.cor, f.tipo].filter(Boolean).join(" · ") || "Filamento" }),
+          el("small", { text: (f.marca || "Sem marca") + " · " + brl.format(porKg(f)) + "/kg" })]),
+        el("span", { class: "val" }, [kg(f.gramas), el("small", { class: falta || baixo ? "warn" : "", text: f.gramas <= 0 ? "sem estoque" : falta ? "não dá p/ esta peça" : baixo ? "acabando" : "" })])
+      ]));
+    });
+    if (!lista.length) box.appendChild(el("div", { class: "empty", text: todos.length ? "Nenhum filamento com esse nome." : "Nenhum filamento no estoque ainda. Cadastre em Mais › Estoque." }));
+  }
+  $("fil-esc").addEventListener("click", function () { $("es-busca").value = ""; escTipo = ""; renderEsc(); abrirSheet("sh-esc"); $("es-lista").scrollTop = 0; });
+  $("es-busca").addEventListener("input", renderEsc);
+  $("es-fechar").addEventListener("click", function () { fecharSheet("sh-esc"); });
 
   /* ---------- Registrar venda / pedido ---------- */
   function totalPedido() { return ultimo.total + (ultimo.projeto || 0) + parse($("sv-frete").value); }
