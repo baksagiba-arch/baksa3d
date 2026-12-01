@@ -821,7 +821,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 54</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 55</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -1352,7 +1352,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var h = on ? parse(horas) + parse(min) / 60 : 0, hora = parse($("pj-hora").value), ia = parse($("pj-ia").value), iah = parse($("pj-iah").value), m = parse($("pj-margem").value);
     // imposto: o mesmo da peça (Giba, 01/12/2026), em cima do valor com margem, como na conta da peça
     var imp = parse($("impostos").value), iaH = iah > 0 ? ia / iah : 0, custo = h * (hora + iaH), comMargem = custo * (1 + m / 100);
-    var valor = Math.round(comMargem * (1 + imp / 100) * 100) / 100;
+    var valor = Math.ceil(Math.round(comMargem * (1 + imp / 100) * 100) / 100);
     return { on: on, h: h, hora: hora, iaH: iaH, m: m, imp: imp, custo: custo, valor: valor, lucro: comMargem - h * iaH };
   }
   function pjT(h) { return h < 1 ? Math.round(h * 60) + " min" : hm(h); }
@@ -1382,6 +1382,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     r.emb = v.emb / v.q;
     r.final = r.imp3d + r.emb;
     r.total = r.imp3d * v.q + v.emb;
+    // preço sem centavos, sempre arredondado para cima (Giba, 01/12/2026): facilita cobrar e conferir o depósito
+    if (r.total > 0) { r.total = Math.ceil(Math.round(r.total * 100) / 100); r.final = r.total / v.q; }
     return r;
   }
   // Custos fixos e desperdício valem os de agora, para cotações abertas acompanharem as mudanças
