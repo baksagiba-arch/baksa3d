@@ -780,7 +780,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
           <div class="field"><label for="pj-iah">Horas de projeto no mês</label>
             <div class="inp"><input id="pj-iah" inputmode="decimal" placeholder="0"><span class="u">h</span></div></div>
         </div>
-        <p class="hint">Projeto cobrado na cotação: horas × (hora de projeto + Claude Pro ÷ horas de projeto no mês), mais a margem do projeto.</p>
+        <p class="hint">Projeto cobrado na cotação: horas × (hora de projeto + Claude Pro ÷ horas de projeto no mês), mais a margem do projeto e os mesmos impostos da peça.</p>
         <div class="field"><label for="impostos">Impostos</label>
           <div class="inp"><input id="impostos" inputmode="decimal"><span class="u">%</span></div></div>
         <div class="field"><label for="margemMin">Margem mínima para desconto</label>
@@ -1320,8 +1320,10 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   function contaPj(on, horas, min) {
     var h = on ? parse(horas) + parse(min) / 60 : 0, hora = parse($("pj-hora").value), ia = parse($("pj-ia").value), iah = parse($("pj-iah").value), m = parse($("pj-margem").value);
-    var iaH = iah > 0 ? ia / iah : 0, custo = h * (hora + iaH), valor = Math.round(custo * (1 + m / 100) * 100) / 100;
-    return { on: on, h: h, hora: hora, iaH: iaH, m: m, custo: custo, valor: valor, lucro: valor - h * iaH };
+    // imposto: o mesmo da peça (Giba, 01/12/2026), em cima do valor com margem, como na conta da peça
+    var imp = parse($("impostos").value), iaH = iah > 0 ? ia / iah : 0, custo = h * (hora + iaH), comMargem = custo * (1 + m / 100);
+    var valor = Math.round(comMargem * (1 + imp / 100) * 100) / 100;
+    return { on: on, h: h, hora: hora, iaH: iaH, m: m, imp: imp, custo: custo, valor: valor, lucro: comMargem - h * iaH };
   }
   function pjT(h) { return h < 1 ? Math.round(h * 60) + " min" : hm(h); }
   function pjForm() { return contaPj($("pj-on").value === "1", $("pj-horas").value, $("pj-min").value); }
@@ -1394,7 +1396,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var frete = parse($("frete").value); // frete soma sem margem nem impostos
     var pj = pjForm(), pjv = pj.valor;
     $("pj-conta").textContent = !pj.hora ? "Falta o valor da sua hora de projeto: coloque em Custos fixos, no fim da tela." :
-      pjT(pj.h) + " × " + brl.format(pj.hora + pj.iaH) + "/h" + (pj.iaH ? " (hora " + brl.format(pj.hora) + " + Claude Pro " + brl.format(pj.iaH) + ")" : "") + (pj.m ? " + margem " + numN.format(pj.m) + "%" : "") + " = " + brl.format(pjv);
+      pjT(pj.h) + " × " + brl.format(pj.hora + pj.iaH) + "/h" + (pj.iaH ? " (hora " + brl.format(pj.hora) + " + Claude Pro " + brl.format(pj.iaH) + ")" : "") + (pj.m ? " + margem " + numN.format(pj.m) + "%" : "") + (pj.imp ? " + impostos " + numN.format(pj.imp) + "%" : "") + " = " + brl.format(pjv);
     $("box-pj").hidden = !(pjv > 0);
     $("op-pj").textContent = pjT(pj.h);
     $("r-pj").textContent = brl.format(pjv);
