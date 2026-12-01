@@ -340,6 +340,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 .selwrap { min-width: 0; }
 .selwrap select { width: 100%; text-overflow: ellipsis; }
 .bar .in { grid-template-columns: minmax(0, 1fr) auto auto; }
+/* total grande (com projeto) não encosta no tempo: o valor usa duas colunas e o tempo vai para baixo do Demonstrativo */
+.bar .big { grid-column: 1 / 3; white-space: nowrap; }
+.bar .big + .side { grid-column: 3; }
 @media (max-width: 380px) { .demo-btn { padding: 10px 8px; font-size: 13px; } .bar .in { gap: 2px 8px; } }
 /* iPhone/iPad dão zoom ao tocar num campo com letra menor que 16px */
 .selwrap select, select, textarea { font-size: max(16px, calc(15px * var(--fz))); }
@@ -620,8 +623,11 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       </div>
       <input type="hidden" id="pj-on">
       <div id="pj-box" class="field" hidden>
-        <label for="pj-horas">Horas de desenvolvimento</label>
-        <div class="inp"><input id="pj-horas" inputmode="decimal" placeholder="0"><span class="u">h</span></div>
+        <span class="lbl">Tempo de desenvolvimento</span>
+        <div class="row2">
+          <div class="inp"><input id="pj-horas" inputmode="numeric" placeholder="0" aria-label="Horas de projeto"><span class="u">h</span></div>
+          <div class="inp"><input id="pj-min" inputmode="numeric" placeholder="0" aria-label="Minutos de projeto"><span class="u">min</span></div>
+        </div>
         <p class="hint" id="pj-conta"></p>
       </div>
     </div>
@@ -1260,7 +1266,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   function ehData(t) { return DATAS.some(function (x) { return x[0] === t; }); }
   function lerTags(v) { return Array.isArray(v) ? v : String(v || "").split("|").filter(Boolean); }
-  var PECA = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "pc-tags", "qtd", "horas", "minutos", "decimal", "peso", "embalagem", "frete", "pj-on", "pj-horas"];
+  var PECA = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "pc-tags", "qtd", "horas", "minutos", "decimal", "peso", "embalagem", "frete", "pj-on", "pj-horas", "pj-min"];
   var campos = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "qtd", "horas", "minutos", "decimal", "peso", "filamento", "embalagem", "frete", "potencia", "kwh", "deprec", "potencia2", "deprec2", "potencia3", "deprec3", "horasDia", "margem", "impostos", "margemMin"];
 
   function carregar() {
@@ -1299,14 +1305,15 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var s = {}; PJ_CFG.forEach(function (k) { s[k] = $(k).value.trim() === "" ? "" : parse($(k).value); });
     try { localStorage.setItem(PJ_KEY, JSON.stringify(s)); } catch (e) {}
   }
-  function contaPj(on, horas) {
-    var h = on ? parse(horas) : 0, hora = parse($("pj-hora").value), ia = parse($("pj-ia").value), iah = parse($("pj-iah").value), m = parse($("pj-margem").value);
+  function contaPj(on, horas, min) {
+    var h = on ? parse(horas) + parse(min) / 60 : 0, hora = parse($("pj-hora").value), ia = parse($("pj-ia").value), iah = parse($("pj-iah").value), m = parse($("pj-margem").value);
     var iaH = iah > 0 ? ia / iah : 0, custo = h * (hora + iaH), valor = Math.round(custo * (1 + m / 100) * 100) / 100;
     return { on: on, h: h, hora: hora, iaH: iaH, m: m, custo: custo, valor: valor, lucro: valor - h * iaH };
   }
-  function pjForm() { return contaPj($("pj-on").value === "1", $("pj-horas").value); }
+  function pjT(h) { return h < 1 ? Math.round(h * 60) + " min" : hm(h); }
+  function pjForm() { return contaPj($("pj-on").value === "1", $("pj-horas").value, $("pj-min").value); }
   // cotação aberta acompanha os valores de agora; a que virou pedido fica com o valor salvo
-  function pjCot(c) { var e = c.entradas; if (c.status === "pedido" || !e) return c.projeto || 0; return contaPj(e["pj-on"] === "1", e["pj-horas"]).valor; }
+  function pjCot(c) { var e = c.entradas; if (c.status === "pedido" || !e) return c.projeto || 0; return contaPj(e["pj-on"] === "1", e["pj-horas"], e["pj-min"]).valor; }
   function renderPj() {
     var on = $("pj-on").value === "1";
     [].forEach.call($("pj-seg").children, function (b) { b.setAttribute("aria-pressed", (b.dataset.pj === "1") === on); });
@@ -1374,9 +1381,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var frete = parse($("frete").value); // frete soma sem margem nem impostos
     var pj = pjForm(), pjv = pj.valor;
     $("pj-conta").textContent = !pj.hora ? "Falta o valor da sua hora de projeto: coloque em Custos fixos, no fim da tela." :
-      numN.format(pj.h) + " h × " + brl.format(pj.hora + pj.iaH) + "/h" + (pj.iaH ? " (hora " + brl.format(pj.hora) + " + Claude Pro " + brl.format(pj.iaH) + ")" : "") + (pj.m ? " + margem " + numN.format(pj.m) + "%" : "") + " = " + brl.format(pjv);
+      pjT(pj.h) + " × " + brl.format(pj.hora + pj.iaH) + "/h" + (pj.iaH ? " (hora " + brl.format(pj.hora) + " + Claude Pro " + brl.format(pj.iaH) + ")" : "") + (pj.m ? " + margem " + numN.format(pj.m) + "%" : "") + " = " + brl.format(pjv);
     $("box-pj").hidden = !(pjv > 0);
-    $("op-pj").textContent = numN.format(pj.h) + " h";
+    $("op-pj").textContent = pjT(pj.h);
     $("r-pj").textContent = brl.format(pjv);
     $("box-tfrete").hidden = !(frete > 0 || pjv > 0);
     $("r-tfrete-l").textContent = "Total com " + (pjv > 0 && frete > 0 ? "projeto e frete" : pjv > 0 ? "projeto" : "frete");
@@ -1547,8 +1554,10 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
   carregar(); carregarPj(); renderPj();
   [].forEach.call($("pj-seg").children, function (b) { b.addEventListener("click", function () { $("pj-on").value = b.dataset.pj; renderPj(); calcular(); salvar(); }); });
-  $("pj-horas").addEventListener("input", function () { calcular(); salvar(); });
-  $("pj-horas").addEventListener("focus", function () { this.select(); });
+  ["pj-horas", "pj-min"].forEach(function (k) {
+    $(k).addEventListener("input", function () { calcular(); salvar(); });
+    $(k).addEventListener("focus", function () { this.select(); });
+  });
   PJ_CFG.forEach(function (k) { $(k).addEventListener("input", function () { salvarPj(); calcular(); }); });
   renderTagsPeca();
   calcular();
@@ -2022,7 +2031,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function resumoVenda() {
     var u = ultimo, f = filAtual(), box = $("sv-resumo"); box.textContent = "";
     [["Peça", ($("nome").value.trim() || "Peça sem nome") + " × " + u.q],
-     ["Valor das peças", brl.format(u.total)]].concat(u.projeto > 0 ? [["Projeto (" + numN.format(u.pjHoras) + " h)", brl.format(u.projeto)]] : []).concat([
+     ["Valor das peças", brl.format(u.total)]].concat(u.projeto > 0 ? [["Projeto (" + pjT(u.pjHoras) + ")", brl.format(u.projeto)]] : []).concat([
      ["Filamento", f ? filLabel(f) : "Manual (sem baixa)"],
      ["Consumo", kg(u.peso) + " · " + hm(u.tempo)],
      ["Impressora", IMPS[imp].nome]
@@ -2136,7 +2145,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         ["cli-nome", "cli-emp", "cli-tel", "cli-email", "cli-whats", "cli-resumo"].forEach(function (k) { $(k).value = ""; }); $("cli-linha").value = "b3d"; $("pc-tags").value = ""; renderTagsPeca();
         $("nome").value = ""; $("qtd").value = "1";
         $("horas").value = ""; $("minutos").value = ""; $("decimal").value = "";
-        $("peso").value = ""; $("embalagem").value = ""; $("frete").value = ""; $("pj-on").value = ""; $("pj-horas").value = ""; renderPj();
+        $("peso").value = ""; $("embalagem").value = ""; $("frete").value = ""; $("pj-on").value = ""; $("pj-horas").value = ""; $("pj-min").value = ""; renderPj();
         cotAtual = null; neg = { tipo: "venda", desc: 0 };
         calcular(); salvar(); aplicarFil(false);
         irPasso(0);
@@ -2957,7 +2966,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
 
   /* ---------- Cotações ---------- */
-  var CAMPOS_COT = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "pc-tags", "qtd", "horas", "minutos", "decimal", "peso", "filamento", "embalagem", "frete", "margem", "potencia", "kwh", "deprec", "impostos", "pj-on", "pj-horas"];
+  var CAMPOS_COT = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "pc-tags", "qtd", "horas", "minutos", "decimal", "peso", "filamento", "embalagem", "frete", "margem", "potencia", "kwh", "deprec", "impostos", "pj-on", "pj-horas", "pj-min"];
   var cotAtual = null; // id da cotação aberta/salva por último
   function fotoEntradas() {
     var o = { modo: modo, imp: imp, desp: Number($("desp").value), filSel: $("fil-sel").value, negTipo: neg.tipo, negDesc: neg.desc };
@@ -3034,7 +3043,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     aplicarFil(false);
     if (!$("fil-sel").value) $("filamento").value = e.filamento;
     neg = { tipo: NOMES_NEG[e.negTipo] ? e.negTipo : "venda", desc: +e.negDesc || 0 };
-    $("pj-on").value = e["pj-on"] || ""; $("pj-horas").value = e["pj-horas"] || ""; renderPj();
+    $("pj-on").value = e["pj-on"] || ""; $("pj-horas").value = e["pj-horas"] || ""; $("pj-min").value = e["pj-min"] || ""; renderPj();
     calcular(); salvar();
     cotAtual = c.id;
   }
@@ -4245,7 +4254,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     zerarCliForm(); $("pc-tags").value = ""; renderTagsPeca();
     $("nome").value = ""; $("qtd").value = "1";
     $("horas").value = ""; $("minutos").value = ""; $("decimal").value = "";
-    $("peso").value = ""; $("embalagem").value = ""; $("frete").value = ""; $("pj-on").value = ""; $("pj-horas").value = ""; renderPj();
+    $("peso").value = ""; $("embalagem").value = ""; $("frete").value = ""; $("pj-on").value = ""; $("pj-horas").value = ""; $("pj-min").value = ""; renderPj();
     cotAtual = null; neg = { tipo: "venda", desc: 0 };
     calcular(); salvar(); aplicarFil(false);
     irPasso(0); abrirAba("custo");
