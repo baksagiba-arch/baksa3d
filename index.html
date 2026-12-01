@@ -821,7 +821,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 54</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 55</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -1015,8 +1015,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     <div class="lines" id="pg-resumo"></div>
     <div class="lines" id="pg-lista"></div>
     <div id="pg-form" class="grid" style="display:grid;gap:12px">
-      <div class="field"><label for="pg-valor">Valor recebido</label><div class="inp"><span class="pre">R$</span><input id="pg-valor" inputmode="decimal"></div>
-        <div class="chips" id="pg-chips"><button type="button" data-f="1">Tudo que falta</button><button type="button" data-f="0.5">Metade do que falta</button></div></div>
+      <div class="field"><label for="pg-valor">Valor do depósito</label><div class="inp"><span class="pre">R$</span><input id="pg-valor" inputmode="decimal"></div>
+        <div class="chips" id="pg-chips"><button type="button" data-f="1">Tudo que falta</button><button type="button" data-f="0.5">Metade do que falta</button></div>
+        <p class="hint">Confira o que caiu na conta e coloque o valor exato. Se o cliente arredondou para mais, a diferença fica registrada.</p></div>
       <div class="field"><label for="pg-forma">Forma de pagamento</label><div class="selwrap"><select id="pg-forma"><option>Pix</option><option>Dinheiro</option><option>Cartão de crédito</option><option>Cartão de débito</option><option>Transferência</option><option>Outro</option></select></div></div>
       <p class="hint err" id="pg-erro" aria-live="polite"></p>
     </div>
@@ -2631,7 +2632,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   function salvarPag(p, lista) {
     var r = lista.reduce(function (s, x) { return s + x.valor; }, 0);
-    return gravar("pedidos", p.id, Object.assign({}, p, { pagamentos: lista, pago: r >= (p.valorTotal || 0) - 0.005 }));
+    return gravar("pedidos", p.id, Object.assign({}, p, { pagamentos: lista, pago: r >= (p.valorTotal || 0) - 0.005, sobra: centavos(Math.max(0, r - (p.valorTotal || 0))) }));
   }
   [].forEach.call($("pg-chips").children, function (b) {
     b.addEventListener("click", function () { var p = cache.pedidos[pagAtual]; if (p) $("pg-valor").value = num2.format(centavos(falta(p) * parse(b.dataset.f))); });
@@ -2640,12 +2641,22 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var p = cache.pedidos[pagAtual]; if (!p) return;
     var v = centavos(parse($("pg-valor").value));
     if (v <= 0) { $("pg-erro").textContent = "Informe o valor recebido."; return; }
-    if (v > falta(p) + 0.005) { $("pg-erro").textContent = "O valor passa do que falta (" + brl.format(falta(p)) + ")."; return; }
-    salvarPag(p, pagamentos(p).concat([{ valor: v, forma: $("pg-forma").value, data: Date.now() }])).then(function () {
-      var q = cache.pedidos[pagAtual];
-      toast(q && !falta(q) ? "Pagamento registrado. Pedido pago." : "Pagamento registrado.");
-      if (q && !falta(q)) fecharSheet("sh-pag"); else renderPag(true);
-    });
+    var fl = falta(p), forma = $("pg-forma").value;
+    function registrar() {
+      salvarPag(p, pagamentos(p).concat([{ valor: v, forma: forma, data: Date.now() }])).then(function () {
+        var q = cache.pedidos[pagAtual];
+        toast(q && !falta(q) ? "Pagamento registrado. Pedido pago." : "Pagamento registrado.");
+        if (q && !falta(q)) fecharSheet("sh-pag"); else renderPag(true);
+      });
+    }
+    // o cliente às vezes arredonda o depósito para cima (Giba, 01/12/2026): registra o valor real e guarda a diferença
+    if (v > fl + 0.005) {
+      confirmar("O depósito passou do que faltava", "Faltava " + brl.format(fl) + " e caiu " + brl.format(v) + ". A diferença de " + brl.format(centavos(v - fl)) + " fica registrada como arredondamento do cliente.", [
+        { texto: "Registrar " + brl.format(v), classe: "primary", acao: registrar }
+      ]);
+      return;
+    }
+    registrar();
   });
   $("pg-fechar").addEventListener("click", function () { fecharSheet("sh-pag"); });
   function excluirPed(p) {
@@ -2824,7 +2835,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var fat = 0, lucro = 0, receber = 0, g = 0, pecas = 0, horas = 0, porFil = {};
     lista.forEach(function (p) {
       fat += p.valorTotal || 0;
-      lucro += (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0);
+      lucro += (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0) + (p.sobra || 0);
       receber += falta(p);
       g += p.pesoTotal || 0; pecas += p.qtd || 0; horas += p.tempoTotal || 0;
       var k = p.filamento || "Preço manual";
@@ -2914,7 +2925,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     $("v-top-box").hidden = !tops.length;
     var box = $("v-lista"); box.textContent = "";
     lista.slice().reverse().forEach(function (p) {
-      var l = (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0);
+      var l = (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0) + (p.sobra || 0);
       box.appendChild(el("div", { class: "item" }, [
         el("div", { class: "top" }, [
           el("div", null, [
@@ -2934,7 +2945,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function renderNegociacoes(lista, atual) {
     var t = { cheio: 0, vend: 0, luc: 0, lucC: 0, semDados: 0 }, tipos = {}, clis = {};
     lista.forEach(function (p) {
-      var vend = p.valorPecas || 0, luc = vend - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0);
+      var vend = p.valorPecas || 0, luc = vend - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0) + (p.sobra || 0);
       var tem = p.valorCheio > 0, cheio = tem ? p.valorCheio : vend, lucC = tem && p.lucroCheio != null ? p.lucroCheio : luc;
       var tipo = tem ? (NOMES_NEG[p.negTipo] ? p.negTipo : "venda") : "antes";
       if (!tem) t.semDados++;
@@ -2995,7 +3006,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var dados = {}; meses.forEach(function (k) { dados[k] = { ent: 0, luc: 0, n: 0 }; });
     todos.forEach(function (p) {
       var d = dados[chaveMes(p.criado)]; if (!d) return;
-      d.ent += p.valorTotal || 0; d.luc += (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0); d.n++;
+      d.ent += (p.valorTotal || 0) + (p.sobra || 0); d.luc += (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0) + (p.sobra || 0); d.n++;
     });
     var max = 0; meses.forEach(function (k) { max = Math.max(max, dados[k].ent); });
     var box = $("v-graf"), eixo = $("v-graf-x"); box.textContent = ""; eixo.textContent = "";
