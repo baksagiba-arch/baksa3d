@@ -186,7 +186,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; ma
 .ped-go { width: 100%; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font: 700 calc(15px * var(--fz)) var(--f-body); padding: 13px; cursor: pointer; }
 .ped-ok { text-align: center; color: var(--accent); font-weight: 600; font-size: calc(14px * var(--fz)); }
 .acts.sec button { flex: 1; }
-.nav-baixo .in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+.nav-baixo .in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
 .nav-baixo button { position: relative; border: 0; background: transparent; color: var(--muted); font: 600 calc(12px * var(--fz)) var(--f-body); padding: 4px 2px 2px; cursor: pointer; display: grid; justify-items: center; gap: 1px; }
 .nav-baixo button i { font-style: normal; font-size: 20px; line-height: 26px; }
 .nav-baixo button[aria-current="true"] { color: var(--accent); }
@@ -309,6 +309,14 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
 .foto { flex: none; width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid var(--line); background: var(--bg); padding: 0; cursor: zoom-in; overflow: hidden; }
 .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pc-foto-row { display: flex; gap: 12px; align-items: center; }
+.mais-lista { display: grid; gap: 12px; }
+.mais-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; text-align: left; width: 100%; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 16px; cursor: pointer; font: inherit; }
+.mais-card i { font-style: normal; font-size: 26px; }
+.mais-card b { display: block; font: 600 calc(18px * var(--fz)) var(--f-display); }
+.mais-card small { display: block; color: var(--muted); font-size: calc(13.5px * var(--fz)); margin-top: 2px; }
+.mais-card small.warn { color: var(--warn); }
+.mais-card em { font-style: normal; color: var(--muted); font-size: 22px; }
+.mais-volta { display: block; text-align: left; justify-self: start; border: 0; background: transparent; color: var(--accent); font: 600 calc(16px * var(--fz)) var(--f-body); padding: 4px 0 12px; cursor: pointer; }
 .foto-g { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 10px; background: var(--bg); }
 .lucro { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
 .lucro .slhead b.warn { color: var(--warn); }
@@ -449,6 +457,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   <button type="button" class="alerta info" id="alerta-ped" hidden><span class="ic" aria-hidden="true">✓</span><span id="alerta-ped-txt"></span></button>
   <button type="button" class="alerta" id="alerta-est" hidden><span class="ic" aria-hidden="true">!</span><span id="alerta-txt"></span></button>
 
+  <button type="button" class="mais-volta" id="mais-volta" hidden>‹ Mais</button>
   <nav class="tabs" role="tablist" aria-label="Seções">
     <button type="button" role="tab" id="t-sugestoes" aria-controls="tab-sugestoes" aria-selected="false">Sugestões do dia</button>
     <button type="button" role="tab" id="t-cotacoes" aria-controls="tab-cotacoes" aria-selected="false">Cotações</button>
@@ -459,7 +468,27 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     <button type="button" role="tab" id="t-estoque" aria-controls="tab-estoque" aria-selected="false">Estoque</button>
     <button type="button" role="tab" id="t-receber" aria-controls="tab-receber" aria-selected="false">A receber</button>
     <button type="button" role="tab" id="t-vendas" aria-controls="tab-vendas" aria-selected="false">Resumo</button>
+    <button type="button" role="tab" id="t-mais" aria-controls="tab-mais" aria-selected="false" hidden>Mais</button>
+    <button type="button" role="tab" id="t-ajustes" aria-controls="tab-ajustes" aria-selected="false" hidden>Ajustes</button>
   </nav>
+
+  <div id="tab-mais" role="tabpanel" aria-labelledby="t-mais" class="panel" hidden>
+    <div class="mais-lista">
+      <button type="button" class="mais-card" data-aba="estoque"><i aria-hidden="true">🧵</i><span><b>Estoque de filamento</b><small id="mc-estoque"></small></span><em aria-hidden="true">›</em></button>
+      <button type="button" class="mais-card" data-aba="produtos"><i aria-hidden="true">📦</i><span><b>Produtos</b><small id="mc-produtos"></small></span><em aria-hidden="true">›</em></button>
+      <button type="button" class="mais-card" data-aba="receber"><i aria-hidden="true">💰</i><span><b>Dinheiro</b><small id="mc-dinheiro"></small></span><em aria-hidden="true">›</em></button>
+      <button type="button" class="mais-card" data-aba="ajustes"><i aria-hidden="true">⚙️</i><span><b>Ajustes</b><small>Máquinas, energia, impostos, projeto, backup</small></span><em aria-hidden="true">›</em></button>
+    </div>
+  </div>
+
+  <div id="tab-ajustes" role="tabpanel" aria-labelledby="t-ajustes" class="panel" hidden>
+    <div id="aj-box"></div>
+    <section>
+      <h2>Backup</h2>
+      <p class="hint">Baixa uma cópia de tudo (filamentos, cotações, pedidos, produtos e clientes) num arquivo. Guarde no Drive ou mande para você no WhatsApp.</p>
+      <button type="button" class="big-btn sec" id="aj-bk-exp">Baixar backup agora</button>
+    </section>
+  </div>
 
   <div id="tab-sugestoes" role="tabpanel" aria-labelledby="t-sugestoes" class="panel" hidden>
     <div class="ola"><b>Como podemos desenrolar o dia hoje? Eu te ajudo!</b><span>Sugestões, não obrigações. Escolha por onde ir.</span></div>
@@ -792,7 +821,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 53</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 55</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -986,8 +1015,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     <div class="lines" id="pg-resumo"></div>
     <div class="lines" id="pg-lista"></div>
     <div id="pg-form" class="grid" style="display:grid;gap:12px">
-      <div class="field"><label for="pg-valor">Valor recebido</label><div class="inp"><span class="pre">R$</span><input id="pg-valor" inputmode="decimal"></div>
-        <div class="chips" id="pg-chips"><button type="button" data-f="1">Tudo que falta</button><button type="button" data-f="0.5">Metade do que falta</button></div></div>
+      <div class="field"><label for="pg-valor">Valor do depósito</label><div class="inp"><span class="pre">R$</span><input id="pg-valor" inputmode="decimal"></div>
+        <div class="chips" id="pg-chips"><button type="button" data-f="1">Tudo que falta</button><button type="button" data-f="0.5">Metade do que falta</button></div>
+        <p class="hint">Confira o que caiu na conta e coloque o valor exato. Se o cliente arredondou para mais, a diferença fica registrada.</p></div>
       <div class="field"><label for="pg-forma">Forma de pagamento</label><div class="selwrap"><select id="pg-forma"><option>Pix</option><option>Dinheiro</option><option>Cartão de crédito</option><option>Cartão de débito</option><option>Transferência</option><option>Outro</option></select></div></div>
       <p class="hint err" id="pg-erro" aria-live="polite"></p>
     </div>
@@ -1171,10 +1201,11 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
 <nav class="nav-baixo" id="nav-baixo" aria-label="Etapas do trabalho">
   <div class="in">
-    <button type="button" data-cat="bussola"><i aria-hidden="true">🧭</i>Bússola<em class="badge" id="nb-sg" hidden></em></button>
-    <button type="button" data-cat="vender"><i aria-hidden="true">✎</i>Vender</button>
-    <button type="button" data-cat="produzir"><i aria-hidden="true">⚙</i>Produzir</button>
-    <button type="button" data-cat="receber"><i aria-hidden="true">$</i>Receber</button>
+    <button type="button" data-cat="bussola"><i aria-hidden="true">🧭</i>Hoje<em class="badge" id="nb-sg" hidden></em></button>
+    <button type="button" data-cat="vender"><i aria-hidden="true">✎</i>Cotações</button>
+    <button type="button" data-cat="produzir"><i aria-hidden="true">⚙</i>Pedidos</button>
+    <button type="button" data-cat="clientes"><i aria-hidden="true">👤</i>Clientes</button>
+    <button type="button" data-cat="mais"><i aria-hidden="true">☰</i>Mais</button>
   </div>
 </nav>
 
@@ -1395,7 +1426,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     $("r-total").textContent = brl.format(total);
     var frete = parse($("frete").value); // frete soma sem margem nem impostos
     var pj = pjForm(), pjv = pj.valor;
-    $("pj-conta").textContent = !pj.hora ? "Falta o valor da sua hora de projeto: coloque em Custos fixos, no fim da tela." :
+    $("pj-conta").textContent = !pj.hora ? "Falta o valor da sua hora de projeto: coloque em Mais › Ajustes." :
       pjT(pj.h) + " × " + brl.format(pj.hora + pj.iaH) + "/h" + (pj.iaH ? " (hora " + brl.format(pj.hora) + " + Claude Pro " + brl.format(pj.iaH) + ")" : "") + (pj.m ? " + margem " + numN.format(pj.m) + "%" : "") + (pj.imp ? " + impostos " + numN.format(pj.imp) + "%" : "") + " = " + brl.format(pjv);
     $("box-pj").hidden = !(pjv > 0);
     $("op-pj").textContent = pjT(pj.h);
@@ -1713,20 +1744,25 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
   /* ---------- Abas ---------- */
   // Botões de baixo = etapas do trabalho; abas de cima = o que tem dentro de cada etapa, na ordem do processo
-  var CATS = { bussola: ["sugestoes"], vender: ["cotacoes", "custo", "produtos", "clientes"], produzir: ["pedidos", "estoque"], receber: ["receber", "vendas"] };
-  var ABAS = [].concat(CATS.bussola, CATS.vender, CATS.produzir, CATS.receber);
+  // 5 botões: Hoje, Cotações, Pedidos, Clientes e Mais (o que se usa de vez em quando)
+  var CATS = { bussola: ["sugestoes"], vender: ["cotacoes", "custo"], produzir: ["pedidos"], clientes: ["clientes"], mais: ["mais", "estoque", "produtos", "receber", "vendas", "ajustes"] };
+  var ABAS = [].concat(CATS.bussola, CATS.vender, CATS.produzir, CATS.clientes, CATS.mais);
   var ultimaDaCat = {};
   try { ultimaDaCat = JSON.parse(localStorage.getItem("baksa3d.abasCat") || "{}") || {}; } catch (e) {}
   function catDe(aba) { for (var c in CATS) if (CATS[c].indexOf(aba) > -1) return c; return "vender"; }
-  function abrirCat(c) { var a = ultimaDaCat[c]; abrirAba(CATS[c].indexOf(a) > -1 ? a : CATS[c][0]); }
+  function abrirCat(c) { if (c === "mais") return abrirAba("mais"); var a = ultimaDaCat[c]; abrirAba(CATS[c].indexOf(a) > -1 ? a : CATS[c][0]); }
   function abrirAba(nome) {
     var cat = catDe(nome);
     ultimaDaCat[cat] = nome;
     try { localStorage.setItem("baksa3d.abasCat", JSON.stringify(ultimaDaCat)); } catch (e) {}
-    document.querySelector(".tabs").style.setProperty("--n", CATS[cat].length);
-    document.querySelector(".tabs").hidden = CATS[cat].length < 2;
+    // abas em cima só onde há duas coisas lado a lado: Cotações | Nova cotação e A receber | Resumo
+    var vis = cat === "vender" ? CATS.vender : nome === "receber" || nome === "vendas" ? ["receber", "vendas"] : [];
+    document.querySelector(".tabs").style.setProperty("--n", vis.length);
+    document.querySelector(".tabs").hidden = vis.length < 2;
+    $("mais-volta").hidden = !(cat === "mais" && nome !== "mais");
+    if (nome === "mais" && pronto) renderMais();
     ABAS.forEach(function (a) {
-      $("t-" + a).hidden = CATS[cat].indexOf(a) < 0;
+      $("t-" + a).hidden = vis.indexOf(a) < 0;
       $("t-" + a).setAttribute("aria-selected", a === nome);
       $("tab-" + a).hidden = a !== nome;
     });
@@ -1743,6 +1779,10 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     window.scrollTo(0, 0);
   }
   ABAS.forEach(function (a) { $("t-" + a).addEventListener("click", function () { abrirAba(a); }); });
+  $("mais-volta").addEventListener("click", function () { abrirAba("mais"); });
+  [].forEach.call(document.querySelectorAll(".mais-card"), function (b) { b.addEventListener("click", function () { abrirAba(b.dataset.aba); }); });
+  // Custos fixos (máquinas, energia, impostos, projeto) moram em Mais › Ajustes
+  $("aj-box").appendChild($("cfg").parentNode); $("cfg").open = true;
   [].forEach.call($("nav-baixo").querySelectorAll("button"), function (b) { b.addEventListener("click", function () { abrirCat(b.dataset.cat); }); });
   (function () {
     var h = (location.hash || "").slice(1), a = null;
@@ -2592,7 +2632,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   function salvarPag(p, lista) {
     var r = lista.reduce(function (s, x) { return s + x.valor; }, 0);
-    return gravar("pedidos", p.id, Object.assign({}, p, { pagamentos: lista, pago: r >= (p.valorTotal || 0) - 0.005 }));
+    return gravar("pedidos", p.id, Object.assign({}, p, { pagamentos: lista, pago: r >= (p.valorTotal || 0) - 0.005, sobra: centavos(Math.max(0, r - (p.valorTotal || 0))) }));
   }
   [].forEach.call($("pg-chips").children, function (b) {
     b.addEventListener("click", function () { var p = cache.pedidos[pagAtual]; if (p) $("pg-valor").value = num2.format(centavos(falta(p) * parse(b.dataset.f))); });
@@ -2601,12 +2641,22 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var p = cache.pedidos[pagAtual]; if (!p) return;
     var v = centavos(parse($("pg-valor").value));
     if (v <= 0) { $("pg-erro").textContent = "Informe o valor recebido."; return; }
-    if (v > falta(p) + 0.005) { $("pg-erro").textContent = "O valor passa do que falta (" + brl.format(falta(p)) + ")."; return; }
-    salvarPag(p, pagamentos(p).concat([{ valor: v, forma: $("pg-forma").value, data: Date.now() }])).then(function () {
-      var q = cache.pedidos[pagAtual];
-      toast(q && !falta(q) ? "Pagamento registrado. Pedido pago." : "Pagamento registrado.");
-      if (q && !falta(q)) fecharSheet("sh-pag"); else renderPag(true);
-    });
+    var fl = falta(p), forma = $("pg-forma").value;
+    function registrar() {
+      salvarPag(p, pagamentos(p).concat([{ valor: v, forma: forma, data: Date.now() }])).then(function () {
+        var q = cache.pedidos[pagAtual];
+        toast(q && !falta(q) ? "Pagamento registrado. Pedido pago." : "Pagamento registrado.");
+        if (q && !falta(q)) fecharSheet("sh-pag"); else renderPag(true);
+      });
+    }
+    // o cliente às vezes arredonda o depósito para cima (Giba, 01/12/2026): registra o valor real e guarda a diferença
+    if (v > fl + 0.005) {
+      confirmar("O depósito passou do que faltava", "Faltava " + brl.format(fl) + " e caiu " + brl.format(v) + ". A diferença de " + brl.format(centavos(v - fl)) + " fica registrada como arredondamento do cliente.", [
+        { texto: "Registrar " + brl.format(v), classe: "primary", acao: registrar }
+      ]);
+      return;
+    }
+    registrar();
   });
   $("pg-fechar").addEventListener("click", function () { fecharSheet("sh-pag"); });
   function excluirPed(p) {
@@ -2785,7 +2835,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var fat = 0, lucro = 0, receber = 0, g = 0, pecas = 0, horas = 0, porFil = {};
     lista.forEach(function (p) {
       fat += p.valorTotal || 0;
-      lucro += (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0);
+      lucro += (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0) + (p.sobra || 0);
       receber += falta(p);
       g += p.pesoTotal || 0; pecas += p.qtd || 0; horas += p.tempoTotal || 0;
       var k = p.filamento || "Preço manual";
@@ -2875,7 +2925,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     $("v-top-box").hidden = !tops.length;
     var box = $("v-lista"); box.textContent = "";
     lista.slice().reverse().forEach(function (p) {
-      var l = (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0);
+      var l = (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0) + (p.sobra || 0);
       box.appendChild(el("div", { class: "item" }, [
         el("div", { class: "top" }, [
           el("div", null, [
@@ -2895,7 +2945,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function renderNegociacoes(lista, atual) {
     var t = { cheio: 0, vend: 0, luc: 0, lucC: 0, semDados: 0 }, tipos = {}, clis = {};
     lista.forEach(function (p) {
-      var vend = p.valorPecas || 0, luc = vend - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0);
+      var vend = p.valorPecas || 0, luc = vend - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0) + (p.sobra || 0);
       var tem = p.valorCheio > 0, cheio = tem ? p.valorCheio : vend, lucC = tem && p.lucroCheio != null ? p.lucroCheio : luc;
       var tipo = tem ? (NOMES_NEG[p.negTipo] ? p.negTipo : "venda") : "antes";
       if (!tem) t.semDados++;
@@ -2956,7 +3006,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var dados = {}; meses.forEach(function (k) { dados[k] = { ent: 0, luc: 0, n: 0 }; });
     todos.forEach(function (p) {
       var d = dados[chaveMes(p.criado)]; if (!d) return;
-      d.ent += p.valorTotal || 0; d.luc += (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0); d.n++;
+      d.ent += (p.valorTotal || 0) + (p.sobra || 0); d.luc += (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0) + (p.sobra || 0); d.n++;
     });
     var max = 0; meses.forEach(function (k) { max = Math.max(max, dados[k].ent); });
     var box = $("v-graf"), eixo = $("v-graf-x"); box.textContent = ""; eixo.textContent = "";
@@ -3652,6 +3702,27 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   $("cat-abrir").addEventListener("click", function () { $("cat-busca").value = ""; renderCatalogo(); abrirAba("produtos"); });
   $("cat-busca").addEventListener("input", renderCatalogo);
 
+  /* ---------- Mais: um cartão por assunto, com o aviso que importa lá dentro ---------- */
+  function renderMais() {
+    var fs = listaFil(), baixos = fs.filter(function (f) { return f.gramas < minimo(f); });
+    $("mc-estoque").textContent = !fs.length ? "Nenhum filamento cadastrado" : baixos.length ? (baixos.length === 1 ? filLabel(baixos[0]) + " acabando (" + kg(Math.max(0, baixos[0].gramas)) + ")" : baixos.length + " filamentos acabando") : fs.length + " filamentos · tudo em dia";
+    $("mc-estoque").className = baixos.length ? "warn" : "";
+    var n = listaCat().length;
+    $("mc-produtos").textContent = n ? n + (n === 1 ? " produto" : " produtos") + " · fotos e receitas" : "Peças salvas para cotar de novo";
+    var rec = listaPed().reduce(function (t, p) { return t + falta(p); }, 0);
+    $("mc-dinheiro").textContent = (rec > 0 ? "A receber " + brl.format(rec) : "Nada a receber") + " · resumo e vendas";
+  }
+  $("aj-bk-exp").addEventListener("click", function () {
+    var dados = { app: "baksa3d", versao: 1, exportado: new Date().toISOString() };
+    COLS.forEach(function (c) { dados[c] = cache[c]; });
+    var blob = new Blob([JSON.stringify(dados)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "baksa3d-backup-" + hojeISO() + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    toast("Backup baixado.");
+  });
+
   /* ---------- Backup (versão sem login) ---------- */
   $("bk-exp").addEventListener("click", function () {
     var dados = { app: "baksa3d", versao: 1, exportado: new Date().toISOString(), filamentos: cache.filamentos, pedidos: cache.pedidos, cotacoes: cache.cotacoes, catalogo: cache.catalogo };
@@ -4312,7 +4383,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   irPasso(passo);
 
-  function renderTudo() { renderCatalogo(); sugNome(); if (!$("sh-pag").hidden) renderPag(false); renderSelect(); renderEstoque(); renderCotacoes(); renderPedidos(); renderAlerta(); renderVendas(); renderImpFila(); renderSugestoes(); renderFeitos(); renderClientes(); renderTagsPeca(); if (passo === 0 && !$("wz-0").hidden) renderQuem(); pontosNav(); }
+  function renderTudo() { if (!$("tab-mais").hidden) renderMais(); renderCatalogo(); sugNome(); if (!$("sh-pag").hidden) renderPag(false); renderSelect(); renderEstoque(); renderCotacoes(); renderPedidos(); renderAlerta(); renderVendas(); renderImpFila(); renderSugestoes(); renderFeitos(); renderClientes(); renderTagsPeca(); if (passo === 0 && !$("wz-0").hidden) renderQuem(); pontosNav(); }
   renderTudo();
   iniciarDados();
 })();
