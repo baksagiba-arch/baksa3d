@@ -612,6 +612,19 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         <button type="button" id="q-mais" aria-label="Aumentar quantidade">+</button>
       </div>
     </div>
+    <div class="field" id="pj-campo">
+      <span class="lbl">Projeto (desenho da peça)</span>
+      <div class="seg" role="group" aria-label="Cobrar projeto" id="pj-seg" style="grid-template-columns:1fr 1fr">
+        <button type="button" data-pj="">Não cobrar</button>
+        <button type="button" data-pj="1">Cobrar projeto</button>
+      </div>
+      <input type="hidden" id="pj-on">
+      <div id="pj-box" class="field" hidden>
+        <label for="pj-horas">Horas de desenvolvimento</label>
+        <div class="inp"><input id="pj-horas" inputmode="decimal" placeholder="0"><span class="u">h</span></div>
+        <p class="hint" id="pj-conta"></p>
+      </div>
+    </div>
     <details class="wz-aj" id="wz-aj">
       <summary><span>Ajustes <small id="wz-aj-res"></small></span></summary>
       <div class="grid">
@@ -672,12 +685,15 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <p class="hint" id="l-info"></p>
       <div class="lines"><div class="ln sub"><span>Desconto máximo seguro</span><span id="l-max"></span></div></div>
     </div>
+    <div class="lines" id="box-pj" hidden>
+      <div class="ln"><span>Projeto <span class="op" id="op-pj"></span></span><span id="r-pj"></span></div>
+    </div>
     <div class="field">
       <label for="frete">Frete</label>
       <div class="inp"><span class="pre">R$</span><input id="frete" inputmode="decimal" placeholder="0,00"></div>
     </div>
     <div class="lines" id="box-tfrete" hidden>
-      <div class="ln total"><span>Total com frete</span><span id="r-tfrete"></span></div>
+      <div class="ln total"><span id="r-tfrete-l">Total com frete</span><span id="r-tfrete"></span></div>
     </div>
     <div class="field"><label for="cli-resumo">Resumo da conversa (opcional)</label>
       <textarea id="cli-resumo" rows="3" placeholder="Ex.: quer em preto, entrega no sábado, pediu desconto para 10 peças"></textarea></div>
@@ -732,6 +748,19 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
             <div class="inp"><input id="horasDia" inputmode="decimal"><span class="u">h</span></div></div>
         </div>
         <p class="hint">As horas por dia servem para a fila calcular quando cada pedido fica pronto.</p>
+        <div class="row2">
+          <div class="field"><label for="pj-hora">Hora de projeto</label>
+            <div class="inp"><span class="pre">R$</span><input id="pj-hora" inputmode="decimal" placeholder="0,00"><span class="u">/h</span></div></div>
+          <div class="field"><label for="pj-margem">Margem do projeto</label>
+            <div class="inp"><input id="pj-margem" inputmode="decimal" placeholder="0"><span class="u">%</span></div></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="pj-ia">Claude Pro por mês</label>
+            <div class="inp"><span class="pre">R$</span><input id="pj-ia" inputmode="decimal" placeholder="0,00"></div></div>
+          <div class="field"><label for="pj-iah">Horas de projeto no mês</label>
+            <div class="inp"><input id="pj-iah" inputmode="decimal" placeholder="0"><span class="u">h</span></div></div>
+        </div>
+        <p class="hint">Projeto cobrado na cotação: horas × (hora de projeto + Claude Pro ÷ horas de projeto no mês), mais a margem do projeto.</p>
         <div class="field"><label for="impostos">Impostos</label>
           <div class="inp"><input id="impostos" inputmode="decimal"><span class="u">%</span></div></div>
         <div class="field"><label for="margemMin">Margem mínima para desconto</label>
@@ -743,7 +772,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 51</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 52</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -1231,7 +1260,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   function ehData(t) { return DATAS.some(function (x) { return x[0] === t; }); }
   function lerTags(v) { return Array.isArray(v) ? v : String(v || "").split("|").filter(Boolean); }
-  var PECA = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "pc-tags", "qtd", "horas", "minutos", "decimal", "peso", "embalagem", "frete"];
+  var PECA = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "pc-tags", "qtd", "horas", "minutos", "decimal", "peso", "embalagem", "frete", "pj-on", "pj-horas"];
   var campos = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "qtd", "horas", "minutos", "decimal", "peso", "filamento", "embalagem", "frete", "potencia", "kwh", "deprec", "potencia2", "deprec2", "potencia3", "deprec3", "horasDia", "margem", "impostos", "margemMin"];
 
   function carregar() {
@@ -1255,6 +1284,33 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     PECA.forEach(function (k) { s.peca[k] = $(k).value; });
     Object.keys(PADRAO).forEach(function (k) { s[k] = parse($(k).value); });
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+
+  /* ---------- Projeto (desenho da peça) ---------- */
+  // horas × (hora de projeto + Claude Pro ÷ horas de projeto no mês), mais a margem do projeto; fica fora da conta da peça
+  var PJ_KEY = "baksa3d.projeto", PJ_CFG = ["pj-hora", "pj-margem", "pj-ia", "pj-iah"];
+  function carregarPj() {
+    var s = {}; try { s = JSON.parse(localStorage.getItem(PJ_KEY) || "{}") || {}; } catch (e) {}
+    // hora de projeto: R$ 75 (Giba, 01/12/2026); o resto ele ainda vai informar
+    var PJ_PADRAO = { "pj-hora": 75 };
+    PJ_CFG.forEach(function (k) { var v = s[k] != null && s[k] !== "" ? s[k] : PJ_PADRAO[k]; $(k).value = v != null ? numN.format(v) : ""; });
+  }
+  function salvarPj() {
+    var s = {}; PJ_CFG.forEach(function (k) { s[k] = $(k).value.trim() === "" ? "" : parse($(k).value); });
+    try { localStorage.setItem(PJ_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function contaPj(on, horas) {
+    var h = on ? parse(horas) : 0, hora = parse($("pj-hora").value), ia = parse($("pj-ia").value), iah = parse($("pj-iah").value), m = parse($("pj-margem").value);
+    var iaH = iah > 0 ? ia / iah : 0, custo = h * (hora + iaH), valor = Math.round(custo * (1 + m / 100) * 100) / 100;
+    return { on: on, h: h, hora: hora, iaH: iaH, m: m, custo: custo, valor: valor, lucro: valor - h * iaH };
+  }
+  function pjForm() { return contaPj($("pj-on").value === "1", $("pj-horas").value); }
+  // cotação aberta acompanha os valores de agora; a que virou pedido fica com o valor salvo
+  function pjCot(c) { var e = c.entradas; if (c.status === "pedido" || !e) return c.projeto || 0; return contaPj(e["pj-on"] === "1", e["pj-horas"]).valor; }
+  function renderPj() {
+    var on = $("pj-on").value === "1";
+    [].forEach.call($("pj-seg").children, function (b) { b.setAttribute("aria-pressed", (b.dataset.pj === "1") === on); });
+    $("pj-box").hidden = !on;
   }
 
   function tempo() {
@@ -1316,14 +1372,21 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var total = r.total;
     $("r-total").textContent = brl.format(total);
     var frete = parse($("frete").value); // frete soma sem margem nem impostos
-    $("box-tfrete").hidden = !(frete > 0);
-    $("r-tfrete").textContent = brl.format(total + frete);
-    $("b-label").textContent = (q === 1 ? "Preço de venda" : "Total · " + q + " peças") + (frete > 0 ? " + frete" : "") + (v.m !== vBase.m ? " · " + { favoravel: "favorável", minimo: "mínimo", desconto: "com desconto" }[neg.tipo] : "");
-    $("b-final").textContent = brl.format(total + frete);
+    var pj = pjForm(), pjv = pj.valor;
+    $("pj-conta").textContent = !pj.hora ? "Falta o valor da sua hora de projeto: coloque em Custos fixos, no fim da tela." :
+      numN.format(pj.h) + " h × " + brl.format(pj.hora + pj.iaH) + "/h" + (pj.iaH ? " (hora " + brl.format(pj.hora) + " + Claude Pro " + brl.format(pj.iaH) + ")" : "") + (pj.m ? " + margem " + numN.format(pj.m) + "%" : "") + " = " + brl.format(pjv);
+    $("box-pj").hidden = !(pjv > 0);
+    $("op-pj").textContent = numN.format(pj.h) + " h";
+    $("r-pj").textContent = brl.format(pjv);
+    $("box-tfrete").hidden = !(frete > 0 || pjv > 0);
+    $("r-tfrete-l").textContent = "Total com " + (pjv > 0 && frete > 0 ? "projeto e frete" : pjv > 0 ? "projeto" : "frete");
+    $("r-tfrete").textContent = brl.format(total + frete + pjv);
+    $("b-label").textContent = (q === 1 ? "Preço de venda" : "Total · " + q + " peças") + (pjv > 0 ? " + projeto" : "") + (frete > 0 ? " + frete" : "") + (v.m !== vBase.m ? " · " + { favoravel: "favorável", minimo: "mínimo", desconto: "com desconto" }[neg.tipo] : "");
+    $("b-final").textContent = brl.format(total + frete + pjv);
     $("b-unit").textContent = brl.format(final);
     $("b-tempo").textContent = hm(t * q);
     ultimo = { unit: final, total: total, q: q, peso: peso * q, tempo: t * q,
-      custo: custo * q + embTotal, embalagem: embTotal, frete: frete, impostos: comMargem * imp / 100 * q, margem: m, desp: dp };
+      custo: custo * q + embTotal, embalagem: embTotal, frete: frete, projeto: pjv, pjHoras: pj.h, pjLucro: pj.lucro, impostos: comMargem * imp / 100 * q, margem: m, desp: dp };
     // preço cheio e escolha combinada, para o estudo das negociações
     var rCheio = conta(vBase), negou = v.m !== vBase.m;
     Object.assign(ultimo, { cheio: rCheio.total, lucroCheio: lucroDe(vBase, rCheio), margemCheia: vBase.m,
@@ -1482,7 +1545,11 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     calcular(); salvar();
   });
 
-  carregar();
+  carregar(); carregarPj(); renderPj();
+  [].forEach.call($("pj-seg").children, function (b) { b.addEventListener("click", function () { $("pj-on").value = b.dataset.pj; renderPj(); calcular(); salvar(); }); });
+  $("pj-horas").addEventListener("input", function () { calcular(); salvar(); });
+  $("pj-horas").addEventListener("focus", function () { this.select(); });
+  PJ_CFG.forEach(function (k) { $(k).addEventListener("input", function () { salvarPj(); calcular(); }); });
   renderTagsPeca();
   calcular();
 
@@ -1951,15 +2018,15 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   $("fil-sel").addEventListener("change", function () { aplicarFil(true); });
 
   /* ---------- Registrar venda / pedido ---------- */
-  function totalPedido() { return ultimo.total + parse($("sv-frete").value); }
+  function totalPedido() { return ultimo.total + (ultimo.projeto || 0) + parse($("sv-frete").value); }
   function resumoVenda() {
     var u = ultimo, f = filAtual(), box = $("sv-resumo"); box.textContent = "";
     [["Peça", ($("nome").value.trim() || "Peça sem nome") + " × " + u.q],
-     ["Valor das peças", brl.format(u.total)],
+     ["Valor das peças", brl.format(u.total)]].concat(u.projeto > 0 ? [["Projeto (" + numN.format(u.pjHoras) + " h)", brl.format(u.projeto)]] : []).concat([
      ["Filamento", f ? filLabel(f) : "Manual (sem baixa)"],
      ["Consumo", kg(u.peso) + " · " + hm(u.tempo)],
      ["Impressora", IMPS[imp].nome]
-    ].forEach(function (r) { box.appendChild(el("div", { class: "ln" }, [el("span", { text: r[0] }), el("span", { text: r[1] })])); });
+    ]).forEach(function (r) { box.appendChild(el("div", { class: "ln" }, [el("span", { text: r[0] }), el("span", { text: r[1] })])); });
     atualizaReceb();
     var av = "";
     if (!f) av = "Sem filamento do estoque escolhido: o peso não será descontado.";
@@ -2019,14 +2086,14 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   $("sv-ok").addEventListener("click", function () {
     var btn = this; if (btn.disabled) return;
-    var u = ultimo, f = filAtual(), frete = parse($("sv-frete").value);
+    var u = ultimo, f = filAtual(), frete = parse($("sv-frete").value) + (u.projeto || 0), soFrete = parse($("sv-frete").value);
     var receb = centavos(Math.min(parse($("sv-receb").value), u.total + frete));
     var p = {
       numero: proximoNumero(), criado: Date.now(),
       nome: $("nome").value.trim() || "Peça sem nome", qtd: u.q,
       cliente: $("sv-cliente").value.trim(), telefone: $("sv-tel").value.trim(), prazo: $("sv-prazo").value,
       whatsapp: $("cli-whats").value.trim(), email: $("cli-email").value.trim(), resumo: $("cli-resumo").value.trim(), empresa: $("cli-emp").value.trim(), linha: $("cli-linha").value, etiquetas: lerTags($("pc-tags").value),
-      frete: frete, valorPecas: u.total, valorUnit: u.unit, valorTotal: u.total + frete,
+      frete: soFrete, projeto: u.projeto || 0, projetoHoras: u.pjHoras || 0, projetoLucro: u.projeto ? u.pjLucro : 0, valorPecas: u.total, valorUnit: u.unit, valorTotal: u.total + frete,
       valorCheio: u.cheio, lucroCheio: u.lucroCheio, margemCheia: u.margemCheia, negTipo: u.negTipo, negDesc: u.negDesc,
       custo: u.custo, impostos: u.impostos, margem: u.margem, desperdicio: u.desp,
       pesoTotal: u.peso, tempoTotal: u.tempo,
@@ -2069,7 +2136,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         ["cli-nome", "cli-emp", "cli-tel", "cli-email", "cli-whats", "cli-resumo"].forEach(function (k) { $(k).value = ""; }); $("cli-linha").value = "b3d"; $("pc-tags").value = ""; renderTagsPeca();
         $("nome").value = ""; $("qtd").value = "1";
         $("horas").value = ""; $("minutos").value = ""; $("decimal").value = "";
-        $("peso").value = ""; $("embalagem").value = ""; $("frete").value = "";
+        $("peso").value = ""; $("embalagem").value = ""; $("frete").value = ""; $("pj-on").value = ""; $("pj-horas").value = ""; renderPj();
         cotAtual = null; neg = { tipo: "venda", desc: 0 };
         calcular(); salvar(); aplicarFil(false);
         irPasso(0);
@@ -2695,7 +2762,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var fat = 0, lucro = 0, receber = 0, g = 0, pecas = 0, horas = 0, porFil = {};
     lista.forEach(function (p) {
       fat += p.valorTotal || 0;
-      lucro += (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0);
+      lucro += (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0);
       receber += falta(p);
       g += p.pesoTotal || 0; pecas += p.qtd || 0; horas += p.tempoTotal || 0;
       var k = p.filamento || "Preço manual";
@@ -2785,7 +2852,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     $("v-top-box").hidden = !tops.length;
     var box = $("v-lista"); box.textContent = "";
     lista.slice().reverse().forEach(function (p) {
-      var l = (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0);
+      var l = (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0);
       box.appendChild(el("div", { class: "item" }, [
         el("div", { class: "top" }, [
           el("div", null, [
@@ -2805,7 +2872,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function renderNegociacoes(lista, atual) {
     var t = { cheio: 0, vend: 0, luc: 0, lucC: 0, semDados: 0 }, tipos = {}, clis = {};
     lista.forEach(function (p) {
-      var vend = p.valorPecas || 0, luc = vend - (p.custo || 0) - (p.impostos || 0);
+      var vend = p.valorPecas || 0, luc = vend - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0);
       var tem = p.valorCheio > 0, cheio = tem ? p.valorCheio : vend, lucC = tem && p.lucroCheio != null ? p.lucroCheio : luc;
       var tipo = tem ? (NOMES_NEG[p.negTipo] ? p.negTipo : "venda") : "antes";
       if (!tem) t.semDados++;
@@ -2866,7 +2933,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var dados = {}; meses.forEach(function (k) { dados[k] = { ent: 0, luc: 0, n: 0 }; });
     todos.forEach(function (p) {
       var d = dados[chaveMes(p.criado)]; if (!d) return;
-      d.ent += p.valorTotal || 0; d.luc += (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0); d.n++;
+      d.ent += p.valorTotal || 0; d.luc += (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0); d.n++;
     });
     var max = 0; meses.forEach(function (k) { max = Math.max(max, dados[k].ent); });
     var box = $("v-graf"), eixo = $("v-graf-x"); box.textContent = ""; eixo.textContent = "";
@@ -2890,7 +2957,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
 
   /* ---------- Cotações ---------- */
-  var CAMPOS_COT = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "pc-tags", "qtd", "horas", "minutos", "decimal", "peso", "filamento", "embalagem", "frete", "margem", "potencia", "kwh", "deprec", "impostos"];
+  var CAMPOS_COT = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "pc-tags", "qtd", "horas", "minutos", "decimal", "peso", "filamento", "embalagem", "frete", "margem", "potencia", "kwh", "deprec", "impostos", "pj-on", "pj-horas"];
   var cotAtual = null; // id da cotação aberta/salva por último
   function fotoEntradas() {
     var o = { modo: modo, imp: imp, desp: Number($("desp").value), filSel: $("fil-sel").value, negTipo: neg.tipo, negDesc: neg.desc };
@@ -2905,7 +2972,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       criado: Date.now(), nome: $("nome").value.trim() || "Peça sem nome", qtd: u.q,
       cliente: $("cli-nome").value.trim(), empresa: $("cli-emp").value.trim(), linha: $("cli-linha").value, etiquetas: lerTags($("pc-tags").value), telefone: $("cli-tel").value.trim(), whatsapp: $("cli-whats").value.trim(),
       email: $("cli-email").value.trim(), resumo: $("cli-resumo").value.trim(),
-      valorUnit: u.unit, valorTotal: u.total, frete: u.frete, custo: u.custo, pesoTotal: u.peso, tempoTotal: u.tempo,
+      valorUnit: u.unit, valorTotal: u.total, frete: u.frete, projeto: u.projeto, projetoHoras: u.pjHoras, custo: u.custo, pesoTotal: u.peso, tempoTotal: u.tempo,
       margem: u.margem, filamento: f ? filLabel(f) : "", hex: f ? f.hex || "" : "", impressora: imp,
       valorCheio: u.cheio, negTipo: u.negTipo, negDesc: u.negDesc,
       entradas: e, assinatura: assinatura(e), status: status || "aberta", pedidoNumero: pedidoNumero || 0
@@ -2967,6 +3034,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     aplicarFil(false);
     if (!$("fil-sel").value) $("filamento").value = e.filamento;
     neg = { tipo: NOMES_NEG[e.negTipo] ? e.negTipo : "venda", desc: +e.negDesc || 0 };
+    $("pj-on").value = e["pj-on"] || ""; $("pj-horas").value = e["pj-horas"] || ""; renderPj();
     calcular(); salvar();
     cotAtual = c.id;
   }
@@ -3001,9 +3069,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       var virou = c.status === "pedido", perdida = c.status === "perdida", aberta = !virou && !perdida;
       var r = !virou && precoCot(c);
       var vTotal = r ? r.total : c.valorTotal || 0, vUnit = r ? r.final : c.valorUnit || 0;
-      var vFrete = c.entradas ? parse(c.entradas.frete) : c.frete || 0;
+      var vFrete = c.entradas ? parse(c.entradas.frete) : c.frete || 0, vPj = pjCot(c);
       var temCli = !!(c.cliente || c.empresa || c.telefone || c.whatsapp), et = aberta && temCli ? etapaCot(c) : 0;
-      var wa = aberta && temCli ? linkWhats(c, vTotal + vFrete) : "";
+      var wa = aberta && temCli ? linkWhats(c, vTotal + vFrete + vPj) : "";
       var quem = c.cliente || c.empresa || c.whatsapp || c.telefone || "Sem cliente";
       box.appendChild(el("div", { class: "item" }, [
         el("div", { class: "top" }, [
@@ -3012,7 +3080,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
             el("h4", { text: quem }),
             el("div", { class: "meta", text: c.nome + " × " + c.qtd + (c.orcNumero ? " · " + c.orcNumero : "") + " · " + kg(c.pesoTotal || 0) + " · " + hm(c.tempoTotal || 0) })
           ]),
-          el("div", { class: "val" }, [brl.format(vTotal + vFrete), vFrete > 0 ? el("div", { class: "meta", text: "com frete" }) : null])
+          el("div", { class: "val" }, [brl.format(vTotal + vFrete + vPj), vFrete > 0 || vPj > 0 ? el("div", { class: "meta", text: "com " + (vPj > 0 && vFrete > 0 ? "projeto e frete" : vPj > 0 ? "projeto" : "frete") }) : null])
         ]),
         el("div", { class: "acts" }, [el("span", { class: "pill" + (perdida || et ? " warn" : ""), text: virou ? "Virou pedido nº " + c.pedidoNumero : perdida ? "Não fechou" : temCli ? textoEtapa(c) : "Cotado em " + dataBR(c.criado) + " · sem cliente" })]),
         aberta ? el("div", { class: "acts acts-grandes" }, [
@@ -3093,7 +3161,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var lista = cotPendentes(), box = $("q-ret"); box.textContent = "";
     $("q-ret-box").hidden = !lista.length;
     lista.forEach(function (c) {
-      var r = precoCot(c), valor = (r ? r.total : c.valorTotal || 0) + (c.entradas ? parse(c.entradas.frete) : c.frete || 0);
+      var r = precoCot(c), valor = (r ? r.total : c.valorTotal || 0) + (c.entradas ? parse(c.entradas.frete) : c.frete || 0) + pjCot(c);
       var et = etapaCot(c), wa = linkWhats(c, valor);
       box.appendChild(el("div", { class: "hj", style: "flex-wrap:wrap" }, [
         el("div", { style: "flex:1 1 200px" }, [
@@ -3174,7 +3242,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   function valoresCot(c) {
     var r = c.status !== "pedido" && precoCot(c);
-    return { unit: r ? r.final : c.valorUnit || 0, total: r ? r.total : c.valorTotal || 0, frete: c.entradas ? parse(c.entradas.frete) : c.frete || 0 };
+    return { unit: r ? r.final : c.valorUnit || 0, total: r ? r.total : c.valorTotal || 0, frete: c.entradas ? parse(c.entradas.frete) : c.frete || 0, projeto: pjCot(c) };
   }
   function descricaoPadrao(c) {
     var e = c.entradas || {}, f = e.filSel && cache.filamentos[e.filSel];
@@ -3206,7 +3274,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     [c].concat(outras).forEach(function (x) {
       var v = valoresCot(x), desc = (o.desc && o.desc[x.id]) || descricaoPadrao(x);
       box.appendChild(el("div", { class: "item", "data-id": x.id }, [
-        el("label", { class: "check" }, [el("input", { type: "checkbox", class: "or-sel" }), " " + x.nome + " × " + x.qtd + " · " + brl.format(v.total)]),
+        el("label", { class: "check" }, [el("input", { type: "checkbox", class: "or-sel" }), " " + x.nome + " × " + x.qtd + " · " + brl.format(v.total) + (v.projeto > 0 ? " + projeto " + brl.format(v.projeto) : "")]),
         el("textarea", { class: "or-desc", rows: "2", "aria-label": "Descrição de " + x.nome })
       ]));
       var it = box.lastChild;
@@ -3239,7 +3307,11 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     return [].map.call($("or-itens").children, function (it) {
       var x = cache.cotacoes[it.getAttribute("data-id")];
       return x && it.querySelector(".or-sel").checked ? { c: x, v: valoresCot(x), desc: it.querySelector(".or-desc").value.trim() } : null;
-    }).filter(Boolean);
+    }).filter(Boolean).reduce(function (l, i) {
+      l.push(i);
+      if (i.v.projeto > 0) l.push({ pj: true, c: { nome: "Projeto de " + i.c.nome, qtd: 1, tempoTotal: 0 }, v: { unit: i.v.projeto, total: i.v.projeto }, desc: "Projeto e modelagem 3D: " + i.c.nome });
+      return l;
+    }, []);
   }
   function textoPagamento(total, cond) {
     var C = CONDICOES[cond] || CONDICOES.pj;
@@ -3382,7 +3454,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       var wl = envia && waLink(d.telefone || c.whatsapp || c.telefone, msg); if (wl) window.open(wl, "_blank", "noopener");
     }
-    var desc = {}; itens.forEach(function (i) { desc[i.c.id] = i.desc; });
+    var desc = {}; itens = itens.filter(function (i) { return !i.pj; }); itens.forEach(function (i) { desc[i.c.id] = i.desc; });
     var orc = { marca: d.marca, data: d.data, empresa: d.empresa, contato: d.contato, doc: d.doc, cidade: d.cidade, telefone: d.telefone, envio: d.envio,
       frete: frete, prazo: d.prazo, cond: d.cond, pagamento: d.pagamento === textoPagamento(d.total, d.cond) ? "" : d.pagamento, itens: itens.map(function (i) { return i.c.id; }), desc: desc };
     gravar("cotacoes", c.id, Object.assign({}, c, { orcNumero: d.numero, orcHist: (c.orcHist || []).concat([d.numero]), orc: orc, retorno: Date.now() }, envia ? { enviado: Date.now(), alos: 0 } : {}));
@@ -3641,7 +3713,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     });
     cots = cots.filter(function (c) { return etapaCot(c) < 3; });
     cots.slice(0, 3).forEach(function (c) {
-      var r = precoCot(c), valor = (r ? r.total : c.valorTotal || 0) + (c.entradas ? parse(c.entradas.frete) : c.frete || 0), link = linkWhats(c, valor), d = diasEnvio(c), seg = etapaCot(c) === 2;
+      var r = precoCot(c), valor = (r ? r.total : c.valorTotal || 0) + (c.entradas ? parse(c.entradas.frete) : c.frete || 0) + pjCot(c), link = linkWhats(c, valor), d = diasEnvio(c), seg = etapaCot(c) === 2;
       add({ g: "tempo", leve: true, txt: seg ? "Segundo alô para " + (c.cliente || "o cliente") + " sobre " + c.nome + "? Já faz " + d + " dias. Vale oferecer um ajuste." : (c.cliente || "O cliente") + " não respondeu o orçamento de " + c.nome + " faz " + d + " dias. Dar um alô?", sub: brl.format(valor),
         btn: link ? "WhatsApp" : "Ver", href: link, acao: link ? function () { deuAlo(c); } : function () { abrirAba("cotacoes"); } });
     });
@@ -3854,7 +3926,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       L.push({ cor: "o", txt: "Faltam " + brl.format(falta(p)) + " do nº " + p.numero + " (" + p.nome + ").", btn: "Receber", acao: function () { abrirPag(p); } });
     });
     c.cotsAbertas.forEach(function (x) {
-      var d = diasEnvio(x), r = precoCot(x), valor = (r ? r.total : x.valorTotal || 0) + (x.entradas ? parse(x.entradas.frete) : x.frete || 0);
+      var d = diasEnvio(x), r = precoCot(x), valor = (r ? r.total : x.valorTotal || 0) + (x.entradas ? parse(x.entradas.frete) : x.frete || 0) + pjCot(x);
       var link = linkWhats(Object.assign({}, x, { whatsapp: x.whatsapp || c.whats }), valor);
       L.push({ cor: "a", txt: "Orçamento de " + x.nome + " esperando resposta" + (d > 0 ? " há " + d + (d === 1 ? " dia" : " dias") : "") + ".", btn: link ? "Dar um alô" : "Ver",
         href: link, acao: link ? function () { deuAlo(x); } : function () { abrirAba("cotacoes"); } });
@@ -3985,7 +4057,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
           c.regs.slice(0, 20).forEach(function (r) {
             var x = r.x, txt, sub, ped = r.tipo === "ped";
             if (ped) { txt = "Pedido nº " + x.numero + " · " + brl.format(x.valorTotal || 0) + " ›"; sub = x.nome + " × " + x.qtd + " · " + nomeStatus(x.status || "fila").toLowerCase() + (falta(x) > 0.005 ? " · falta " + brl.format(falta(x)) : " · pago"); }
-            else { txt = (x.orcNumero ? "Orçamento " + x.orcNumero : "Cotação") + " · " + brl.format((x.valorTotal || 0) + (x.frete || 0)); sub = x.nome + " × " + x.qtd + " · " + ({ pedido: "virou pedido", perdida: "não fechou" }[x.status] || "em aberto"); }
+            else { txt = (x.orcNumero ? "Orçamento " + x.orcNumero : "Cotação") + " · " + brl.format((x.valorTotal || 0) + (x.frete || 0) + (x.projeto || 0)); sub = x.nome + " × " + x.qtd + " · " + ({ pedido: "virou pedido", perdida: "não fechou" }[x.status] || "em aberto"); }
             linha.appendChild(el("div", { class: "st" + (ped ? " toque" : ""), onclick: ped ? function () { abrirPedido(x); } : null }, [
               el("span", { class: "c", "aria-hidden": "true", text: ped ? "✓" : "", style: ped ? "" : "background:var(--surface);border:2px solid var(--accent)" }),
               el("div", null, [txt, el("small", { text: sub })]),
@@ -4173,7 +4245,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     zerarCliForm(); $("pc-tags").value = ""; renderTagsPeca();
     $("nome").value = ""; $("qtd").value = "1";
     $("horas").value = ""; $("minutos").value = ""; $("decimal").value = "";
-    $("peso").value = ""; $("embalagem").value = ""; $("frete").value = "";
+    $("peso").value = ""; $("embalagem").value = ""; $("frete").value = ""; $("pj-on").value = ""; $("pj-horas").value = ""; renderPj();
     cotAtual = null; neg = { tipo: "venda", desc: 0 };
     calcular(); salvar(); aplicarFil(false);
     irPasso(0); abrirAba("custo");
