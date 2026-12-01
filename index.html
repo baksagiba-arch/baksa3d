@@ -308,6 +308,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
 .tabs button .ponto { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 2px var(--surface); }
 .foto { flex: none; width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid var(--line); background: var(--bg); padding: 0; cursor: zoom-in; overflow: hidden; }
 .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pc-foto-row { display: flex; gap: 12px; align-items: center; }
 .foto-g { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 10px; background: var(--bg); }
 .lucro { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
 .lucro .slhead b.warn { color: var(--warn); }
@@ -568,6 +569,19 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <div id="nome-sug" class="nome-sug" hidden></div>
     </div>
     <div class="field">
+      <span class="lbl">Foto da peça (opcional)</span>
+      <div class="pc-foto-row">
+        <button type="button" class="foto" id="pc-foto-ver" hidden aria-label="Ver a foto da peça"><img id="pc-foto-img" alt=""></button>
+        <div class="linha-btn">
+          <button type="button" class="mini" id="pc-foto-por">Pôr foto</button>
+          <button type="button" class="mini" id="pc-foto-tirar" hidden>Tirar</button>
+        </div>
+      </div>
+      <input type="file" id="pc-foto-arq" accept="image/*" hidden>
+      <input type="hidden" id="pc-foto">
+      <p class="hint">A foto que o cliente mandou (print do site de modelos, por exemplo). Fica na cotação e vai junto para o produto.</p>
+    </div>
+    <div class="field">
       <span class="lbl" id="lbl-imp">Impressora (a mesma escolhida no fatiador)</span>
       <div class="seg" role="group" aria-labelledby="lbl-imp" id="imp-seg">
         <button type="button" data-imp="p1s" aria-pressed="true">P1S</button>
@@ -778,7 +792,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 52</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 53</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -1265,7 +1279,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   function ehData(t) { return DATAS.some(function (x) { return x[0] === t; }); }
   function lerTags(v) { return Array.isArray(v) ? v : String(v || "").split("|").filter(Boolean); }
-  var PECA = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "pc-tags", "qtd", "horas", "minutos", "decimal", "peso", "embalagem", "frete", "pj-on", "pj-horas", "pj-min"];
+  var PECA = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "pc-tags", "qtd", "horas", "minutos", "decimal", "peso", "embalagem", "frete", "pj-on", "pj-horas", "pj-min", "pc-foto"];
   var campos = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "qtd", "horas", "minutos", "decimal", "peso", "filamento", "embalagem", "frete", "potencia", "kwh", "deprec", "potencia2", "deprec2", "potencia3", "deprec3", "horasDia", "margem", "impostos", "margemMin"];
 
   function carregar() {
@@ -2143,7 +2157,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         ["cli-nome", "cli-emp", "cli-tel", "cli-email", "cli-whats", "cli-resumo"].forEach(function (k) { $(k).value = ""; }); $("cli-linha").value = "b3d"; $("pc-tags").value = ""; renderTagsPeca();
         $("nome").value = ""; $("qtd").value = "1";
         $("horas").value = ""; $("minutos").value = ""; $("decimal").value = "";
-        $("peso").value = ""; $("embalagem").value = ""; $("frete").value = ""; $("pj-on").value = ""; $("pj-horas").value = ""; $("pj-min").value = ""; renderPj();
+        $("peso").value = ""; $("embalagem").value = ""; $("frete").value = ""; $("pj-on").value = ""; $("pj-horas").value = ""; $("pj-min").value = ""; renderPj(); setFotoPeca("");
         cotAtual = null; neg = { tipo: "venda", desc: 0 };
         calcular(); salvar(); aplicarFil(false);
         irPasso(0);
@@ -2969,6 +2983,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function fotoEntradas() {
     var o = { modo: modo, imp: imp, desp: Number($("desp").value), filSel: $("fil-sel").value, negTipo: neg.tipo, negDesc: neg.desc };
     CAMPOS_COT.forEach(function (k) { o[k] = $(k).value; });
+    var ft = $("pc-foto").value; o.fotoId = ft ? ft.length + ":" + ft.slice(-12) : "";
     return o;
   }
   function assinatura(e) { return JSON.stringify(e); }
@@ -2982,7 +2997,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       valorUnit: u.unit, valorTotal: u.total, frete: u.frete, projeto: u.projeto, projetoHoras: u.pjHoras, custo: u.custo, pesoTotal: u.peso, tempoTotal: u.tempo,
       margem: u.margem, filamento: f ? filLabel(f) : "", hex: f ? f.hex || "" : "", impressora: imp,
       valorCheio: u.cheio, negTipo: u.negTipo, negDesc: u.negDesc,
-      entradas: e, assinatura: assinatura(e), status: status || "aberta", pedidoNumero: pedidoNumero || 0
+      entradas: e, assinatura: assinatura(e), status: status || "aberta", pedidoNumero: pedidoNumero || 0,
+      foto: $("pc-foto").value || ""
     };
   }
   function salvarCotacao(silencioso) {
@@ -3042,6 +3058,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     if (!$("fil-sel").value) $("filamento").value = e.filamento;
     neg = { tipo: NOMES_NEG[e.negTipo] ? e.negTipo : "venda", desc: +e.negDesc || 0 };
     $("pj-on").value = e["pj-on"] || ""; $("pj-horas").value = e["pj-horas"] || ""; $("pj-min").value = e["pj-min"] || ""; renderPj();
+    setFotoPeca(c.foto || "");
     calcular(); salvar();
     cotAtual = c.id;
   }
@@ -3082,7 +3099,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       var quem = c.cliente || c.empresa || c.whatsapp || c.telefone || "Sem cliente";
       box.appendChild(el("div", { class: "item" }, [
         el("div", { class: "top" }, [
-          c.hex ? el("span", { class: "spool", style: "--sw:" + c.hex, "aria-hidden": "true" }) : null,
+          c.foto ? el("button", { type: "button", class: "foto", "aria-label": "Ver foto de " + c.nome, onclick: function () { verFoto(c); } }, [el("img", { src: c.foto, alt: "" })])
+            : c.hex ? el("span", { class: "spool", style: "--sw:" + c.hex, "aria-hidden": "true" }) : null,
           el("div", null, [
             el("h4", { text: quem }),
             el("div", { class: "meta", text: c.nome + " × " + c.qtd + (c.orcNumero ? " · " + c.orcNumero : "") + " · " + kg(c.pesoTotal || 0) + " · " + hm(c.tempoTotal || 0) })
@@ -3495,7 +3513,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var velho = id && cache.catalogo[id];
     var item = { nome: nome, criado: velho && velho.criado || Date.now(), entradas: e, qtd: u.q, pesoTotal: u.peso, tempoTotal: u.tempo,
       filamento: f ? filLabel(f) : "", hex: f ? f.hex || "" : "" };
-    if (velho && velho.foto) item.foto = velho.foto;
+    if ($("pc-foto").value) item.foto = $("pc-foto").value;
+    else if (velho && velho.foto) item.foto = velho.foto;
     return gravar("catalogo", id || novoId(), item).then(function () { if (!quieto) toast("“" + nome + "” salvo nos produtos."); });
   }
   // Virou pedido, virou produto (se ainda não existe com esse nome)
@@ -3519,6 +3538,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     carregarCotacao({ id: null, entradas: c.entradas });
     $("cli-linha").value = linha;
     $("nome").value = c.nome; prodUsado = normTxt(c.nome);
+    setFotoPeca(c.foto || "");
     cotAtual = null; salvar(); sugNome();
     irPasso(1); abrirAba("custo");
     toast("“" + c.nome + "” carregado. Escolha a cor e confira a quantidade.");
@@ -3608,6 +3628,23 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       return gravar("catalogo", c.id, Object.assign({}, cache.catalogo[c.id] || c, { foto: foto })).then(function () { toast("Foto salva."); });
     }, function () { toast("Não deu para usar esta foto. Tente outra."); });
   });
+  // Foto da peça na cotação (a mesma redução das fotos de produto)
+  function setFotoPeca(ft) {
+    $("pc-foto").value = ft || "";
+    $("pc-foto-ver").hidden = !ft; $("pc-foto-tirar").hidden = !ft;
+    if (ft) $("pc-foto-img").src = ft; else $("pc-foto-img").removeAttribute("src");
+    $("pc-foto-por").textContent = ft ? "Trocar foto" : "Pôr foto";
+  }
+  $("pc-foto-por").addEventListener("click", function () { $("pc-foto-arq").click(); });
+  $("pc-foto-arq").addEventListener("change", function () {
+    var arq = this.files && this.files[0]; this.value = ""; if (!arq) return;
+    toast("Preparando a foto…");
+    reduzirFoto(arq).then(function (ft) { setFotoPeca(ft); salvar(); toast("Foto pronta. Ela vai junto quando salvar a cotação."); },
+      function () { toast("Não deu para usar esta foto. Tente outra."); });
+  });
+  $("pc-foto-tirar").addEventListener("click", function () { setFotoPeca(""); salvar(); });
+  $("pc-foto-ver").addEventListener("click", function () { verFoto({ nome: $("nome").value.trim() || "Peça", foto: $("pc-foto").value }); });
+  setFotoPeca($("pc-foto").value);
   function verFoto(c) { $("ft-nome").textContent = c.nome; $("ft-img").src = c.foto; $("ft-img").alt = "Foto de " + c.nome; abrirSheet("sh-foto"); }
   $("ft-fechar").addEventListener("click", function () { fecharSheet("sh-foto"); });
   $("cat-abrir").addEventListener("click", function () { $("cat-busca").value = ""; renderCatalogo(); abrirAba("produtos"); });
@@ -4252,7 +4289,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     zerarCliForm(); $("pc-tags").value = ""; renderTagsPeca();
     $("nome").value = ""; $("qtd").value = "1";
     $("horas").value = ""; $("minutos").value = ""; $("decimal").value = "";
-    $("peso").value = ""; $("embalagem").value = ""; $("frete").value = ""; $("pj-on").value = ""; $("pj-horas").value = ""; $("pj-min").value = ""; renderPj();
+    $("peso").value = ""; $("embalagem").value = ""; $("frete").value = ""; $("pj-on").value = ""; $("pj-horas").value = ""; $("pj-min").value = ""; renderPj(); setFotoPeca("");
     cotAtual = null; neg = { tipo: "venda", desc: 0 };
     calcular(); salvar(); aplicarFil(false);
     irPasso(0); abrirAba("custo");
