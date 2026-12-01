@@ -309,6 +309,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
 .foto { flex: none; width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid var(--line); background: var(--bg); padding: 0; cursor: zoom-in; overflow: hidden; }
 .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pc-foto-row { display: flex; gap: 12px; align-items: center; }
+#sv-resumo .ln > span:last-child { white-space: normal; min-width: 0; overflow-wrap: anywhere; font-family: var(--f-body); }
 .mais-lista { display: grid; gap: 12px; }
 .mais-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; text-align: left; width: 100%; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 16px; cursor: pointer; font: inherit; }
 .mais-card i { font-style: normal; font-size: 26px; }
@@ -821,7 +822,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 55</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 56</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -979,16 +980,19 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     <h3 id="sv-titulo">Registrar venda</h3>
     <div class="lines" id="sv-resumo"></div>
     <div class="field"><label for="sv-cliente">Cliente</label><div class="inp"><input id="sv-cliente" class="txt" autocomplete="off" placeholder="Nome do cliente"></div></div>
-    <div class="row2">
-      <div class="field"><label for="sv-tel">Telefone</label><div class="inp"><input id="sv-tel" class="txt" type="tel" inputmode="tel" autocomplete="off" placeholder="(11) 99999-9999"></div></div>
-      <div class="field"><label for="sv-prazo">Prazo de entrega</label><div class="inp"><input id="sv-prazo" class="txt" type="date"></div></div>
-    </div>
+    <div class="field"><label for="sv-tel">Telefone</label><div class="inp"><input id="sv-tel" class="txt" type="tel" inputmode="tel" autocomplete="off" placeholder="(11) 99999-9999"></div></div>
+    <div class="field"><label for="sv-prazo">Prazo de entrega</label><div class="inp"><input id="sv-prazo" class="txt" type="date"></div></div>
+    <div class="lines"><div class="ln total"><span>Total do pedido</span><span id="sv-total"></span></div></div>
+    <details class="wz-aj" id="sv-mais">
+      <summary><span>Frete e pagamento <small id="sv-mais-res"></small></span></summary>
+      <div class="grid">
     <div class="field"><label for="sv-frete">Frete</label><div class="inp"><span class="pre">R$</span><input id="sv-frete" inputmode="decimal" placeholder="0,00"></div>
       <p class="hint">Somado ao total do pedido, sem margem nem impostos.</p></div>
-    <div class="lines"><div class="ln total"><span>Total do pedido</span><span id="sv-total"></span></div></div>
     <div class="field"><label for="sv-cond">Condição de pagamento</label><div class="selwrap"><select id="sv-cond"><option value="pf">PF: 50% de entrada + saldo na entrega</option><option value="avista">À vista antecipado</option><option value="pj">PJ: 3x (entrada / 21 DD / 42 DD)</option></select></div>
       <p class="hint" id="sv-cond-info"></p></div>
-    <div class="field"><label for="sv-receb">Recebido agora</label><div class="inp"><span class="pre">R$</span><input id="sv-receb" inputmode="decimal" placeholder="0,00"></div>
+      </div>
+    </details>
+    <div class="field"><label for="sv-receb">Quanto ele pagou agora?</label><div class="inp"><span class="pre">R$</span><input id="sv-receb" inputmode="decimal" placeholder="0,00"></div>
       <div class="chips" id="sv-receb-chips"><button type="button" data-f="0">Nada</button><button type="button" data-f="0.5">Metade (sinal)</button><button type="button" data-f="1">Tudo</button></div>
       <p class="hint" id="sv-falta"></p></div>
     <div class="field" id="sv-forma-box" hidden><label for="sv-forma">Forma de pagamento</label><div class="selwrap"><select id="sv-forma"><option>Pix</option><option>Dinheiro</option><option>Cartão de crédito</option><option>Cartão de débito</option><option>Transferência</option><option>Outro</option></select></div></div>
@@ -2086,9 +2090,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var u = ultimo, f = filAtual(), box = $("sv-resumo"); box.textContent = "";
     [["Peça", ($("nome").value.trim() || "Peça sem nome") + " × " + u.q],
      ["Valor das peças", brl.format(u.total)]].concat(u.projeto > 0 ? [["Projeto (" + pjT(u.pjHoras) + ")", brl.format(u.projeto)]] : []).concat([
-     ["Filamento", f ? filLabel(f) : "Manual (sem baixa)"],
-     ["Consumo", kg(u.peso) + " · " + hm(u.tempo)],
-     ["Impressora", IMPS[imp].nome]
+     ["Produção", IMPS[imp].nome + " · " + hm(u.tempo) + " · " + kg(u.peso) + " de " + (f ? filLabel(f) : "filamento sem baixa")]
     ]).forEach(function (r) { box.appendChild(el("div", { class: "ln" }, [el("span", { text: r[0] }), el("span", { text: r[1] })])); });
     atualizaReceb();
     var av = "";
@@ -2117,11 +2119,19 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     // prazo: o combinado no orçamento ou, sem ele, quando a fila da impressora deixa a peça pronta
     var sug = sugestaoPrazo(imp, ultimo.tempo);
     $("sv-prazo").value = cc && cc.orc && cc.orc.prazo || sug.data;
+    $("sv-mais").open = false;
     resumoVenda();
     abrirSheet("sh-venda");
   });
   function centavos(v) { return Math.round(v * 100) / 100; }
+  var COND_CURTA = { pf: "50% + saldo na entrega", avista: "à vista antecipado", pj: "PJ 3x" };
+  function resumoSvMais() {
+    var fr = parse($("sv-frete").value);
+    $("sv-mais-res").textContent = (fr > 0 ? "frete " + brl.format(fr) : "sem frete") + " · " + (COND_CURTA[$("sv-cond").value] || "");
+  }
+  $("sv-cond").addEventListener("change", resumoSvMais);
   function atualizaReceb() {
+    resumoSvMais();
     var t = totalPedido(), r = Math.min(parse($("sv-receb").value), t);
     $("sv-total").textContent = brl.format(t);
     $("sv-forma-box").hidden = !(r > 0);
