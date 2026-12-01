@@ -917,13 +917,12 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <div class="colrow"><input type="color" id="f-hex" value="#2a7fd4" aria-label="Escolher cor"><div class="inp"><input id="f-cor" class="txt" autocomplete="off" placeholder="Escolha abaixo ou digite outra" list="lista-fcor"></div></div>
       <div class="chips peq opc" id="f-cor-op"></div></div>
     <div class="row2">
-      <div class="field"><label for="f-peso">Peso no carretel</label><div class="inp"><input id="f-peso" inputmode="decimal" value="1000"><span class="u">g</span></div></div>
-      <div class="field"><label for="f-valor">Valor do carretel</label><div class="inp"><span class="pre">R$</span><input id="f-valor" inputmode="decimal"></div></div>
+      <div class="field"><label for="f-valor">Preço do kg</label><div class="inp"><span class="pre">R$</span><input id="f-valor" inputmode="decimal"><span class="u">/kg</span></div></div>
+      <div class="field"><label for="f-peso">Em estoque</label><div class="inp"><input id="f-peso" inputmode="decimal" value="1000"><span class="u">g</span></div></div>
     </div>
+    <p class="hint">O preço é sempre de 1 kg. Em estoque é quanto material você tem agora (um carretel cheio = 1000 g).</p>
     <div class="field"><label for="f-min">Avisar quando ficar abaixo de</label><div class="inp"><input id="f-min" inputmode="decimal" value="250"><span class="u">g</span></div>
       <p class="hint">O app mostra um aviso no topo quando este filamento chegar nesse peso.</p></div>
-    <div class="field" id="f-qtd-box"><label for="f-qtd">Quantidade de carretéis</label><div class="inp"><input id="f-qtd" inputmode="decimal" value="1"><span class="u">un</span></div>
-      <p class="hint" id="f-qtd-hint">Pode usar fração para carretel aberto (ex.: 1,5).</p></div>
     <p class="hint err" id="f-erro" aria-live="polite"></p>
     <div class="d-acoes">
       <button type="submit" class="primary">Salvar</button>
@@ -1753,7 +1752,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function prazoBR(s) { if (!s) return ""; var p = s.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
   function hojeISO() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
   function filLabel(f) { return [f.tipo, f.cor, f.marca].filter(Boolean).join(" · ") || "Filamento"; }
-  function porKg(f) { return f.pesoCarretel > 0 ? f.valorCarretel / f.pesoCarretel * 1000 : 0; }
+  // o preço do filamento é sempre o de 1 kg (Giba, 01/12/2026); o peso cadastrado é só o que tem em estoque
+  var KG = 1000;
+  function porKg(f) { return +f.valorCarretel || 0; }
   function abrirSheet(id) { $(id).hidden = false; }
   function fecharSheet(id) { $(id).hidden = true; }
   ["sh-fil", "sh-venda", "sh-conf", "sh-pag", "sh-foto", "sh-cli", "sh-orc", "sh-prop", "sh-falha", "sh-cad"].forEach(function (id) {
@@ -1874,11 +1875,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     $("f-tipo").value = f ? f.tipo || "" : "PLA";
     $("f-cor").value = f ? f.cor || "" : "";
     $("f-hex").value = f && f.hex ? f.hex : "#2a7fd4";
-    $("f-peso").value = numN.format(f ? f.pesoCarretel : 1000);
-    $("f-valor").value = f ? numN.format(f.valorCarretel) : "";
-    $("f-qtd").value = numN.format(f ? Math.round(f.gramas / f.pesoCarretel * 100) / 100 : 1);
+    $("f-peso").value = numN.format(f ? Math.max(0, Math.round(f.gramas)) : KG);
+    $("f-valor").value = f ? numN.format(porKg(f)) : "";
     $("f-min").value = numN.format(minimo(f || {}));
-    $("f-qtd-hint").textContent = f ? "Estoque atual em carretéis. Mudar aqui corrige o peso em estoque." : "Pode usar fração para carretel aberto (ex.: 1,5).";
     $("f-erro").textContent = "";
     montarOpcFil();
     abrirSheet("sh-fil");
@@ -1924,23 +1923,22 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   $("f-cancelar").addEventListener("click", function () { fecharSheet("sh-fil"); });
   $("f-form").addEventListener("submit", function (e) {
     e.preventDefault();
-    var peso = parse($("f-peso").value), valor = parse($("f-valor").value), qtdC = parse($("f-qtd").value);
+    var estoque = parse($("f-peso").value), valor = parse($("f-valor").value);
     if (!$("f-cor").value.trim() && !$("f-marca").value.trim()) { $("f-erro").textContent = "Informe pelo menos a marca ou a cor."; return; }
-    if (peso <= 0) { $("f-erro").textContent = "Informe o peso do carretel em gramas."; return; }
-    if (valor <= 0) { $("f-erro").textContent = "Informe o valor pago no carretel."; return; }
+    if (valor <= 0) { $("f-erro").textContent = "Informe o preço de 1 kg."; return; }
     var f = filEditando ? Object.assign({}, filEditando) : { criado: Date.now() };
     f.marca = $("f-marca").value.trim(); f.tipo = $("f-tipo").value.trim(); f.cor = $("f-cor").value.trim();
-    f.hex = $("f-hex").value; f.pesoCarretel = peso; f.valorCarretel = valor; f.minimo = Math.max(0, Math.round(parse($("f-min").value)));
-    var novoG = Math.round(qtdC * peso);
-    if (!filEditando || Math.abs(novoG - filEditando.gramas) > 1 || peso !== filEditando.pesoCarretel) f.gramas = novoG;
+    f.hex = $("f-hex").value; f.pesoCarretel = KG; f.valorCarretel = valor; f.minimo = Math.max(0, Math.round(parse($("f-min").value)));
+    var novoG = Math.max(0, Math.round(estoque));
+    if (!filEditando || Math.abs(novoG - filEditando.gramas) > 1) f.gramas = novoG;
     var id = filEditando ? filEditando.id : novoId();
     gravar("filamentos", id, f).then(function () { fecharSheet("sh-fil"); toast("Filamento salvo."); });
   });
   function entradaFil(f) {
-    confirmar("Entrada de carretéis", filLabel(f) + ". Quantos carretéis de " + kg(f.pesoCarretel) + " chegaram?", [
+    confirmar("Entrada de carretéis", filLabel(f) + ". Quantos carretéis de 1 kg chegaram?", [
       { texto: "Adicionar ao estoque", classe: "primary", acao: function (n) {
         if (n <= 0) return;
-        gravar("filamentos", f.id, Object.assign({}, f, { gramas: Math.round(f.gramas + n * f.pesoCarretel) }))
+        gravar("filamentos", f.id, Object.assign({}, f, { gramas: Math.round(f.gramas + n * KG) }))
           .then(function () { toast("Estoque atualizado."); });
       } }
     ], { label: "Carretéis", unidade: "un", valor: "1" });
@@ -1962,14 +1960,14 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var totG = 0, totV = 0;
     lista.forEach(function (f) {
       totG += Math.max(0, f.gramas); totV += Math.max(0, f.gramas) / 1000 * porKg(f);
-      var carr = f.gramas / f.pesoCarretel, baixo = f.gramas < minimo(f), sep = separado(f);
-      var pct = Math.max(0, Math.min(100, (f.gramas % f.pesoCarretel || (f.gramas > 0 ? f.pesoCarretel : 0)) / f.pesoCarretel * 100));
+      var carr = f.gramas / KG, baixo = f.gramas < minimo(f), sep = separado(f);
+      var pct = Math.max(0, Math.min(100, (f.gramas % KG || (f.gramas > 0 ? KG : 0)) / KG * 100));
       box.appendChild(el("div", { class: "item" }, [
         el("div", { class: "top" }, [
           el("span", { class: "spool", style: "--sw:" + (f.hex || "#888"), "aria-hidden": "true" }),
           el("div", null, [
             el("h4", { text: [f.cor, f.tipo].filter(Boolean).join(" · ") || "Filamento" }),
-            el("div", { class: "meta", text: (f.marca || "Sem marca") + " · " + brl.format(f.valorCarretel) + " por " + kg(f.pesoCarretel) + " (" + brl.format(porKg(f)) + "/kg)" })
+            el("div", { class: "meta", text: (f.marca || "Sem marca") + " · " + brl.format(porKg(f)) + "/kg" })
           ]),
           el("div", { class: "val" }, [kg(f.gramas), el("div", { class: "meta", text: "≈ " + num2.format(carr) + " carr." })])
         ]),
