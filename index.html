@@ -1,41 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Baksa.3d"><style>[hidden]{display:none!important}body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}/* ===== Nova cotação em 3 passos ===== */
-.wz-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.wz-steps { flex: 1; display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: start; max-width: 340px; }
-.wz-steps button { border: 0; background: none; display: grid; justify-items: center; gap: 3px; font: 500 calc(13px * var(--fz)) var(--f-body); color: var(--muted); cursor: pointer; padding: 2px 4px; }
-.wz-steps button b { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; font: 600 13px var(--f-body); color: var(--muted); }
-.wz-steps button[aria-current="step"] { color: var(--ink); font-weight: 600; }
-.wz-steps button[aria-current="step"] b { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.wz-steps button.ok b { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-.wz-steps i { height: 2px; background: var(--line); margin-top: 15px; }
-.wz-steps i.ok { background: var(--accent); }
-.wz-cli { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 10px; padding: 10px 12px; color: var(--ink); font: inherit; cursor: pointer; }
-.wz-cli .k2 { display: block; font: 600 calc(11px * var(--fz)) var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.wz-cli b { font-size: calc(16px * var(--fz)); }
-.wz-cli .tr { color: var(--accent); font-weight: 600; font-size: calc(13px * var(--fz)); white-space: nowrap; }
-.wz-lista { display: grid; gap: 8px; }
-.wz-lista button { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 12px; font: inherit; cursor: pointer; }
-.wz-lista small { color: var(--muted); font-size: calc(13px * var(--fz)); }
-.wz-novo { display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
-.wz-mais > summary, .wz-aj > summary { color: var(--accent); font-weight: 600; font-size: calc(14px * var(--fz)); padding: 4px 0; }
-.wz-aj > summary small { color: var(--muted); font-weight: 400; margin-left: 4px; }
-.link-btn { border: 0; background: none; color: var(--accent); font: 600 calc(14px * var(--fz)) var(--f-body); cursor: pointer; padding: 8px; justify-self: center; }
-.wz-comprou { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--accent-soft); border-radius: 10px; padding: 8px 10px; font-size: calc(13px * var(--fz)); }
-.wz-comprou button { border: 1px solid var(--accent); background: var(--surface); color: var(--accent); border-radius: 999px; padding: 4px 10px; font: 600 calc(13px * var(--fz)) var(--f-body); cursor: pointer; }
-.acts.acts-grandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
-.acts.acts-grandes > * { text-align: center; justify-content: center; }
-.sv-cli { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 10px 12px; font: inherit; cursor: pointer; }
-.sv-cli small { color: var(--accent); font-weight: 600; }
-#q-nova { margin-bottom: 2px; }
-
-.cl-filtros { margin-top: -2px; }
-.cad-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 12px; font: inherit; cursor: pointer; }
-.cad-btn small { display: block; color: var(--muted); font-size: calc(13px * var(--fz)); }
-.cad-btn .tr { color: var(--accent); font-weight: 600; white-space: nowrap; }
-#cl-novo { margin-bottom: 2px; }
-.hj > div { flex: 1 1 auto; }
-.hj .item { margin-top: 10px; }
-#tab-pedidos .acts.sec a { border: 1px solid #2e8b57; background: #2e8b57; }
-</style></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Baksa.3d"><style>[hidden]{display:none!important}body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style></head><body>
 <title>Baksa.3d Custo de Peça</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#1d1916">
@@ -345,6 +308,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
 .tabs button .ponto { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 2px var(--surface); }
 .foto { flex: none; width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid var(--line); background: var(--bg); padding: 0; cursor: zoom-in; overflow: hidden; }
 .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pc-foto-row { display: flex; gap: 12px; align-items: center; }
 .foto-g { width: 100%; max-height: 60vh; object-fit: contain; border-radius: 10px; background: var(--bg); }
 .lucro { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
 .lucro .slhead b.warn { color: var(--warn); }
@@ -377,6 +341,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 .selwrap { min-width: 0; }
 .selwrap select { width: 100%; text-overflow: ellipsis; }
 .bar .in { grid-template-columns: minmax(0, 1fr) auto auto; }
+/* total grande (com projeto) não encosta no tempo: o valor usa duas colunas e o tempo vai para baixo do Demonstrativo */
+.bar .big { grid-column: 1 / 3; white-space: nowrap; }
+.bar .big + .side { grid-column: 3; }
 @media (max-width: 380px) { .demo-btn { padding: 10px 8px; font-size: 13px; } .bar .in { gap: 2px 8px; } }
 /* iPhone/iPad dão zoom ao tocar num campo com letra menor que 16px */
 .selwrap select, select, textarea { font-size: max(16px, calc(15px * var(--fz))); }
@@ -420,6 +387,56 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   .wrap { padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px)); }
   .toast { left: calc(50% + var(--rail) / 2); bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
 }
+/* ===== Nova cotação em 3 passos ===== */
+.wz-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.wz-steps { flex: 1; display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: start; max-width: 340px; }
+.wz-steps button { border: 0; background: none; display: grid; justify-items: center; gap: 3px; font: 500 calc(13px * var(--fz)) var(--f-body); color: var(--muted); cursor: pointer; padding: 2px 4px; }
+.wz-steps button b { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; font: 600 13px var(--f-body); color: var(--muted); }
+.wz-steps button[aria-current="step"] { color: var(--ink); font-weight: 600; }
+.wz-steps button[aria-current="step"] b { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.wz-steps button.ok b { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.wz-steps i { height: 2px; background: var(--line); margin-top: 15px; }
+.wz-steps i.ok { background: var(--accent); }
+.wz-cli { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; background: var(--accent-soft); border: 1.5px solid var(--accent); border-radius: 10px; padding: 10px 12px; color: var(--ink); font: inherit; cursor: pointer; }
+.wz-cli .k2 { display: block; font: 600 calc(11px * var(--fz)) var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.wz-cli b { font-size: calc(16px * var(--fz)); }
+.wz-cli .tr { color: var(--accent); font-weight: 600; font-size: calc(13px * var(--fz)); white-space: nowrap; }
+.wz-lista { display: grid; gap: 8px; }
+.wz-lista button { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 12px; font: inherit; cursor: pointer; }
+.wz-lista small { color: var(--muted); font-size: calc(13px * var(--fz)); }
+.wz-novo { display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.wz-mais > summary, .wz-aj > summary { color: var(--accent); font-weight: 600; font-size: calc(14px * var(--fz)); padding: 4px 0; }
+.wz-aj > summary small { color: var(--muted); font-weight: 400; margin-left: 4px; }
+.link-btn { border: 0; background: none; color: var(--accent); font: 600 calc(14px * var(--fz)) var(--f-body); cursor: pointer; padding: 8px; justify-self: center; }
+.wz-comprou { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--accent-soft); border-radius: 10px; padding: 8px 10px; font-size: calc(13px * var(--fz)); }
+.wz-comprou button { border: 1px solid var(--accent); background: var(--surface); color: var(--accent); border-radius: 999px; padding: 4px 10px; font: 600 calc(13px * var(--fz)) var(--f-body); cursor: pointer; }
+.acts.acts-grandes { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+.acts.acts-grandes > * { text-align: center; justify-content: center; }
+.sv-cli { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 10px 12px; font: inherit; cursor: pointer; }
+.sv-cli small { color: var(--accent); font-weight: 600; }
+#q-nova { margin-bottom: 2px; }
+
+.cl-filtros { margin-top: -2px; }
+.cad-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 12px; font: inherit; cursor: pointer; }
+.cad-btn small { display: block; color: var(--muted); font-size: calc(13px * var(--fz)); }
+.cad-btn .tr { color: var(--accent); font-weight: 600; white-space: nowrap; }
+#cl-novo { margin-bottom: 2px; }
+.hj > div { flex: 1 1 auto; }
+.hj .item { margin-top: 10px; }
+#tab-pedidos .acts.sec a { border: 1px solid #2e8b57; background: #2e8b57; }
+.feito-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; background: var(--bar); color: var(--bar-ink); border: 0; border-radius: 12px; padding: 12px 14px; font: inherit; cursor: pointer; }
+.feito-top b { display: block; font: 600 calc(15px * var(--fz)) var(--f-body); color: var(--bar-ink); }
+.feito-top span { display: block; font-size: calc(13px * var(--fz)); color: var(--bar-muted); }
+.feito-top .ft-n { font: 700 28px var(--f-display); color: #daaa91; font-style: normal; white-space: nowrap; }
+.imp-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.imp-strip button { display: grid; gap: 1px; text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 10px; padding: 8px 10px; font: 500 calc(12px * var(--fz)) var(--f-body); cursor: pointer; }
+.imp-strip b { font-size: calc(14px * var(--fz)); color: var(--ink); }
+.imp-strip b.ok { color: #2e8b57; }
+.imp-strip b.warn { color: var(--warn); }
+.sg-tempo { margin-top: 8px; }
+.sg-tempo > summary { color: var(--muted); font: 600 calc(12px * var(--fz)) var(--f-display); letter-spacing: .1em; text-transform: uppercase; }
+.sg-tempo[open] > summary { margin-bottom: 8px; }
+.sg-tempo .sg-i + .sg-i { margin-top: 8px; }
 </style>
 
 
@@ -434,7 +451,6 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
   <nav class="tabs" role="tablist" aria-label="Seções">
     <button type="button" role="tab" id="t-sugestoes" aria-controls="tab-sugestoes" aria-selected="false">Sugestões do dia</button>
-    <button type="button" role="tab" id="t-feitos" aria-controls="tab-feitos" aria-selected="false">O que já fiz</button>
     <button type="button" role="tab" id="t-cotacoes" aria-controls="tab-cotacoes" aria-selected="false">Cotações</button>
     <button type="button" role="tab" id="t-custo" aria-controls="tab-custo" aria-selected="true">Nova cotação</button>
     <button type="button" role="tab" id="t-produtos" aria-controls="tab-produtos" aria-selected="false">Produtos</button>
@@ -447,13 +463,13 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
   <div id="tab-sugestoes" role="tabpanel" aria-labelledby="t-sugestoes" class="panel" hidden>
     <div class="ola"><b>Como podemos desenrolar o dia hoje? Eu te ajudo!</b><span>Sugestões, não obrigações. Escolha por onde ir.</span></div>
+    <button type="button" class="feito-top" id="ft-top" aria-expanded="false"></button>
+    <div id="ft-box" hidden>
+      <div id="ft-lista" class="linha"></div>
+      <p class="hint center" id="ft-hist"></p>
+    </div>
+    <div class="imp-strip" id="imp-strip"></div>
     <div id="sg" class="sg"></div>
-  </div>
-
-  <div id="tab-feitos" role="tabpanel" aria-labelledby="t-feitos" class="panel" hidden>
-    <div class="feito-top" id="ft-top"></div>
-    <div id="ft-lista" class="linha"></div>
-    <p class="hint center" id="ft-hist"></p>
   </div>
 
   <div id="tab-produtos" role="tabpanel" aria-labelledby="t-produtos" class="panel" hidden>
@@ -553,6 +569,19 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <div id="nome-sug" class="nome-sug" hidden></div>
     </div>
     <div class="field">
+      <span class="lbl">Foto da peça (opcional)</span>
+      <div class="pc-foto-row">
+        <button type="button" class="foto" id="pc-foto-ver" hidden aria-label="Ver a foto da peça"><img id="pc-foto-img" alt=""></button>
+        <div class="linha-btn">
+          <button type="button" class="mini" id="pc-foto-por">Pôr foto</button>
+          <button type="button" class="mini" id="pc-foto-tirar" hidden>Tirar</button>
+        </div>
+      </div>
+      <input type="file" id="pc-foto-arq" accept="image/*" hidden>
+      <input type="hidden" id="pc-foto">
+      <p class="hint">A foto que o cliente mandou (print do site de modelos, por exemplo). Fica na cotação e vai junto para o produto.</p>
+    </div>
+    <div class="field">
       <span class="lbl" id="lbl-imp">Impressora (a mesma escolhida no fatiador)</span>
       <div class="seg" role="group" aria-labelledby="lbl-imp" id="imp-seg">
         <button type="button" data-imp="p1s" aria-pressed="true">P1S</button>
@@ -598,6 +627,22 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         <button type="button" id="q-menos" aria-label="Diminuir quantidade">−</button>
         <div class="inp"><input id="qtd" inputmode="numeric" value="1"><span class="u">un</span></div>
         <button type="button" id="q-mais" aria-label="Aumentar quantidade">+</button>
+      </div>
+    </div>
+    <div class="field" id="pj-campo">
+      <span class="lbl">Projeto (desenho da peça)</span>
+      <div class="seg" role="group" aria-label="Cobrar projeto" id="pj-seg" style="grid-template-columns:1fr 1fr">
+        <button type="button" data-pj="">Não cobrar</button>
+        <button type="button" data-pj="1">Cobrar projeto</button>
+      </div>
+      <input type="hidden" id="pj-on">
+      <div id="pj-box" class="field" hidden>
+        <span class="lbl">Tempo de desenvolvimento</span>
+        <div class="row2">
+          <div class="inp"><input id="pj-horas" inputmode="numeric" placeholder="0" aria-label="Horas de projeto"><span class="u">h</span></div>
+          <div class="inp"><input id="pj-min" inputmode="numeric" placeholder="0" aria-label="Minutos de projeto"><span class="u">min</span></div>
+        </div>
+        <p class="hint" id="pj-conta"></p>
       </div>
     </div>
     <details class="wz-aj" id="wz-aj">
@@ -660,12 +705,15 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <p class="hint" id="l-info"></p>
       <div class="lines"><div class="ln sub"><span>Desconto máximo seguro</span><span id="l-max"></span></div></div>
     </div>
+    <div class="lines" id="box-pj" hidden>
+      <div class="ln"><span>Projeto <span class="op" id="op-pj"></span></span><span id="r-pj"></span></div>
+    </div>
     <div class="field">
       <label for="frete">Frete</label>
       <div class="inp"><span class="pre">R$</span><input id="frete" inputmode="decimal" placeholder="0,00"></div>
     </div>
     <div class="lines" id="box-tfrete" hidden>
-      <div class="ln total"><span>Total com frete</span><span id="r-tfrete"></span></div>
+      <div class="ln total"><span id="r-tfrete-l">Total com frete</span><span id="r-tfrete"></span></div>
     </div>
     <div class="field"><label for="cli-resumo">Resumo da conversa (opcional)</label>
       <textarea id="cli-resumo" rows="3" placeholder="Ex.: quer em preto, entrega no sábado, pediu desconto para 10 peças"></textarea></div>
@@ -720,6 +768,19 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
             <div class="inp"><input id="horasDia" inputmode="decimal"><span class="u">h</span></div></div>
         </div>
         <p class="hint">As horas por dia servem para a fila calcular quando cada pedido fica pronto.</p>
+        <div class="row2">
+          <div class="field"><label for="pj-hora">Hora de projeto</label>
+            <div class="inp"><span class="pre">R$</span><input id="pj-hora" inputmode="decimal" placeholder="0,00"><span class="u">/h</span></div></div>
+          <div class="field"><label for="pj-margem">Margem do projeto</label>
+            <div class="inp"><input id="pj-margem" inputmode="decimal" placeholder="0"><span class="u">%</span></div></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="pj-ia">Claude Pro por mês</label>
+            <div class="inp"><span class="pre">R$</span><input id="pj-ia" inputmode="decimal" placeholder="0,00"></div></div>
+          <div class="field"><label for="pj-iah">Horas de projeto no mês</label>
+            <div class="inp"><input id="pj-iah" inputmode="decimal" placeholder="0"><span class="u">h</span></div></div>
+        </div>
+        <p class="hint">Projeto cobrado na cotação: horas × (hora de projeto + Claude Pro ÷ horas de projeto no mês), mais a margem do projeto e os mesmos impostos da peça.</p>
         <div class="field"><label for="impostos">Impostos</label>
           <div class="inp"><input id="impostos" inputmode="decimal"><span class="u">%</span></div></div>
         <div class="field"><label for="margemMin">Margem mínima para desconto</label>
@@ -731,7 +792,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 50</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 53</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -870,13 +931,12 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <div class="colrow"><input type="color" id="f-hex" value="#2a7fd4" aria-label="Escolher cor"><div class="inp"><input id="f-cor" class="txt" autocomplete="off" placeholder="Escolha abaixo ou digite outra" list="lista-fcor"></div></div>
       <div class="chips peq opc" id="f-cor-op"></div></div>
     <div class="row2">
-      <div class="field"><label for="f-peso">Peso no carretel</label><div class="inp"><input id="f-peso" inputmode="decimal" value="1000"><span class="u">g</span></div></div>
-      <div class="field"><label for="f-valor">Valor do carretel</label><div class="inp"><span class="pre">R$</span><input id="f-valor" inputmode="decimal"></div></div>
+      <div class="field"><label for="f-valor">Preço do kg</label><div class="inp"><span class="pre">R$</span><input id="f-valor" inputmode="decimal"><span class="u">/kg</span></div></div>
+      <div class="field"><label for="f-peso">Em estoque</label><div class="inp"><input id="f-peso" inputmode="decimal" value="1000"><span class="u">g</span></div></div>
     </div>
+    <p class="hint">O preço é sempre de 1 kg. Em estoque é quanto material você tem agora (um carretel cheio = 1000 g).</p>
     <div class="field"><label for="f-min">Avisar quando ficar abaixo de</label><div class="inp"><input id="f-min" inputmode="decimal" value="250"><span class="u">g</span></div>
       <p class="hint">O app mostra um aviso no topo quando este filamento chegar nesse peso.</p></div>
-    <div class="field" id="f-qtd-box"><label for="f-qtd">Quantidade de carretéis</label><div class="inp"><input id="f-qtd" inputmode="decimal" value="1"><span class="u">un</span></div>
-      <p class="hint" id="f-qtd-hint">Pode usar fração para carretel aberto (ex.: 1,5).</p></div>
     <p class="hint err" id="f-erro" aria-live="polite"></p>
     <div class="d-acoes">
       <button type="submit" class="primary">Salvar</button>
@@ -1219,7 +1279,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   function ehData(t) { return DATAS.some(function (x) { return x[0] === t; }); }
   function lerTags(v) { return Array.isArray(v) ? v : String(v || "").split("|").filter(Boolean); }
-  var PECA = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "pc-tags", "qtd", "horas", "minutos", "decimal", "peso", "embalagem", "frete"];
+  var PECA = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "pc-tags", "qtd", "horas", "minutos", "decimal", "peso", "embalagem", "frete", "pj-on", "pj-horas", "pj-min", "pc-foto"];
   var campos = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "qtd", "horas", "minutos", "decimal", "peso", "filamento", "embalagem", "frete", "potencia", "kwh", "deprec", "potencia2", "deprec2", "potencia3", "deprec3", "horasDia", "margem", "impostos", "margemMin"];
 
   function carregar() {
@@ -1243,6 +1303,36 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     PECA.forEach(function (k) { s.peca[k] = $(k).value; });
     Object.keys(PADRAO).forEach(function (k) { s[k] = parse($(k).value); });
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+
+  /* ---------- Projeto (desenho da peça) ---------- */
+  // horas × (hora de projeto + Claude Pro ÷ horas de projeto no mês), mais a margem do projeto; fica fora da conta da peça
+  var PJ_KEY = "baksa3d.projeto", PJ_CFG = ["pj-hora", "pj-margem", "pj-ia", "pj-iah"];
+  function carregarPj() {
+    var s = {}; try { s = JSON.parse(localStorage.getItem(PJ_KEY) || "{}") || {}; } catch (e) {}
+    // hora de projeto R$ 75 e Claude Pro R$ 125/mês (Giba, 01/12/2026)
+    var PJ_PADRAO = { "pj-hora": 75, "pj-ia": 125 };
+    PJ_CFG.forEach(function (k) { var v = s[k] != null && s[k] !== "" ? s[k] : PJ_PADRAO[k]; $(k).value = v != null ? numN.format(v) : ""; });
+  }
+  function salvarPj() {
+    var s = {}; PJ_CFG.forEach(function (k) { s[k] = $(k).value.trim() === "" ? "" : parse($(k).value); });
+    try { localStorage.setItem(PJ_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function contaPj(on, horas, min) {
+    var h = on ? parse(horas) + parse(min) / 60 : 0, hora = parse($("pj-hora").value), ia = parse($("pj-ia").value), iah = parse($("pj-iah").value), m = parse($("pj-margem").value);
+    // imposto: o mesmo da peça (Giba, 01/12/2026), em cima do valor com margem, como na conta da peça
+    var imp = parse($("impostos").value), iaH = iah > 0 ? ia / iah : 0, custo = h * (hora + iaH), comMargem = custo * (1 + m / 100);
+    var valor = Math.round(comMargem * (1 + imp / 100) * 100) / 100;
+    return { on: on, h: h, hora: hora, iaH: iaH, m: m, imp: imp, custo: custo, valor: valor, lucro: comMargem - h * iaH };
+  }
+  function pjT(h) { return h < 1 ? Math.round(h * 60) + " min" : hm(h); }
+  function pjForm() { return contaPj($("pj-on").value === "1", $("pj-horas").value, $("pj-min").value); }
+  // cotação aberta acompanha os valores de agora; a que virou pedido fica com o valor salvo
+  function pjCot(c) { var e = c.entradas; if (c.status === "pedido" || !e) return c.projeto || 0; return contaPj(e["pj-on"] === "1", e["pj-horas"], e["pj-min"]).valor; }
+  function renderPj() {
+    var on = $("pj-on").value === "1";
+    [].forEach.call($("pj-seg").children, function (b) { b.setAttribute("aria-pressed", (b.dataset.pj === "1") === on); });
+    $("pj-box").hidden = !on;
   }
 
   function tempo() {
@@ -1304,14 +1394,21 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var total = r.total;
     $("r-total").textContent = brl.format(total);
     var frete = parse($("frete").value); // frete soma sem margem nem impostos
-    $("box-tfrete").hidden = !(frete > 0);
-    $("r-tfrete").textContent = brl.format(total + frete);
-    $("b-label").textContent = (q === 1 ? "Preço de venda" : "Total · " + q + " peças") + (frete > 0 ? " + frete" : "") + (v.m !== vBase.m ? " · " + { favoravel: "favorável", minimo: "mínimo", desconto: "com desconto" }[neg.tipo] : "");
-    $("b-final").textContent = brl.format(total + frete);
+    var pj = pjForm(), pjv = pj.valor;
+    $("pj-conta").textContent = !pj.hora ? "Falta o valor da sua hora de projeto: coloque em Custos fixos, no fim da tela." :
+      pjT(pj.h) + " × " + brl.format(pj.hora + pj.iaH) + "/h" + (pj.iaH ? " (hora " + brl.format(pj.hora) + " + Claude Pro " + brl.format(pj.iaH) + ")" : "") + (pj.m ? " + margem " + numN.format(pj.m) + "%" : "") + (pj.imp ? " + impostos " + numN.format(pj.imp) + "%" : "") + " = " + brl.format(pjv);
+    $("box-pj").hidden = !(pjv > 0);
+    $("op-pj").textContent = pjT(pj.h);
+    $("r-pj").textContent = brl.format(pjv);
+    $("box-tfrete").hidden = !(frete > 0 || pjv > 0);
+    $("r-tfrete-l").textContent = "Total com " + (pjv > 0 && frete > 0 ? "projeto e frete" : pjv > 0 ? "projeto" : "frete");
+    $("r-tfrete").textContent = brl.format(total + frete + pjv);
+    $("b-label").textContent = (q === 1 ? "Preço de venda" : "Total · " + q + " peças") + (pjv > 0 ? " + projeto" : "") + (frete > 0 ? " + frete" : "") + (v.m !== vBase.m ? " · " + { favoravel: "favorável", minimo: "mínimo", desconto: "com desconto" }[neg.tipo] : "");
+    $("b-final").textContent = brl.format(total + frete + pjv);
     $("b-unit").textContent = brl.format(final);
     $("b-tempo").textContent = hm(t * q);
     ultimo = { unit: final, total: total, q: q, peso: peso * q, tempo: t * q,
-      custo: custo * q + embTotal, embalagem: embTotal, frete: frete, impostos: comMargem * imp / 100 * q, margem: m, desp: dp };
+      custo: custo * q + embTotal, embalagem: embTotal, frete: frete, projeto: pjv, pjHoras: pj.h, pjLucro: pj.lucro, impostos: comMargem * imp / 100 * q, margem: m, desp: dp };
     // preço cheio e escolha combinada, para o estudo das negociações
     var rCheio = conta(vBase), negou = v.m !== vBase.m;
     Object.assign(ultimo, { cheio: rCheio.total, lucroCheio: lucroDe(vBase, rCheio), margemCheia: vBase.m,
@@ -1470,7 +1567,13 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     calcular(); salvar();
   });
 
-  carregar();
+  carregar(); carregarPj(); renderPj();
+  [].forEach.call($("pj-seg").children, function (b) { b.addEventListener("click", function () { $("pj-on").value = b.dataset.pj; renderPj(); calcular(); salvar(); }); });
+  ["pj-horas", "pj-min"].forEach(function (k) {
+    $(k).addEventListener("input", function () { calcular(); salvar(); });
+    $(k).addEventListener("focus", function () { this.select(); });
+  });
+  PJ_CFG.forEach(function (k) { $(k).addEventListener("input", function () { salvarPj(); calcular(); }); });
   renderTagsPeca();
   calcular();
 
@@ -1610,7 +1713,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
   /* ---------- Abas ---------- */
   // Botões de baixo = etapas do trabalho; abas de cima = o que tem dentro de cada etapa, na ordem do processo
-  var CATS = { bussola: ["sugestoes", "feitos"], vender: ["cotacoes", "custo", "produtos", "clientes"], produzir: ["pedidos", "estoque"], receber: ["receber", "vendas"] };
+  var CATS = { bussola: ["sugestoes"], vender: ["cotacoes", "custo", "produtos", "clientes"], produzir: ["pedidos", "estoque"], receber: ["receber", "vendas"] };
   var ABAS = [].concat(CATS.bussola, CATS.vender, CATS.produzir, CATS.receber);
   var ultimaDaCat = {};
   try { ultimaDaCat = JSON.parse(localStorage.getItem("baksa3d.abasCat") || "{}") || {}; } catch (e) {}
@@ -1621,6 +1724,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     ultimaDaCat[cat] = nome;
     try { localStorage.setItem("baksa3d.abasCat", JSON.stringify(ultimaDaCat)); } catch (e) {}
     document.querySelector(".tabs").style.setProperty("--n", CATS[cat].length);
+    document.querySelector(".tabs").hidden = CATS[cat].length < 2;
     ABAS.forEach(function (a) {
       $("t-" + a).hidden = CATS[cat].indexOf(a) < 0;
       $("t-" + a).setAttribute("aria-selected", a === nome);
@@ -1664,7 +1768,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function prazoBR(s) { if (!s) return ""; var p = s.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
   function hojeISO() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
   function filLabel(f) { return [f.tipo, f.cor, f.marca].filter(Boolean).join(" · ") || "Filamento"; }
-  function porKg(f) { return f.pesoCarretel > 0 ? f.valorCarretel / f.pesoCarretel * 1000 : 0; }
+  // o preço do filamento é sempre o de 1 kg (Giba, 01/12/2026); o peso cadastrado é só o que tem em estoque
+  var KG = 1000;
+  function porKg(f) { return +f.valorCarretel || 0; }
   function abrirSheet(id) { $(id).hidden = false; }
   function fecharSheet(id) { $(id).hidden = true; }
   ["sh-fil", "sh-venda", "sh-conf", "sh-pag", "sh-foto", "sh-cli", "sh-orc", "sh-prop", "sh-falha", "sh-cad"].forEach(function (id) {
@@ -1785,11 +1891,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     $("f-tipo").value = f ? f.tipo || "" : "PLA";
     $("f-cor").value = f ? f.cor || "" : "";
     $("f-hex").value = f && f.hex ? f.hex : "#2a7fd4";
-    $("f-peso").value = numN.format(f ? f.pesoCarretel : 1000);
-    $("f-valor").value = f ? numN.format(f.valorCarretel) : "";
-    $("f-qtd").value = numN.format(f ? Math.round(f.gramas / f.pesoCarretel * 100) / 100 : 1);
+    $("f-peso").value = numN.format(f ? Math.max(0, Math.round(f.gramas)) : KG);
+    $("f-valor").value = f ? numN.format(porKg(f)) : "";
     $("f-min").value = numN.format(minimo(f || {}));
-    $("f-qtd-hint").textContent = f ? "Estoque atual em carretéis. Mudar aqui corrige o peso em estoque." : "Pode usar fração para carretel aberto (ex.: 1,5).";
     $("f-erro").textContent = "";
     montarOpcFil();
     abrirSheet("sh-fil");
@@ -1835,23 +1939,22 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   $("f-cancelar").addEventListener("click", function () { fecharSheet("sh-fil"); });
   $("f-form").addEventListener("submit", function (e) {
     e.preventDefault();
-    var peso = parse($("f-peso").value), valor = parse($("f-valor").value), qtdC = parse($("f-qtd").value);
+    var estoque = parse($("f-peso").value), valor = parse($("f-valor").value);
     if (!$("f-cor").value.trim() && !$("f-marca").value.trim()) { $("f-erro").textContent = "Informe pelo menos a marca ou a cor."; return; }
-    if (peso <= 0) { $("f-erro").textContent = "Informe o peso do carretel em gramas."; return; }
-    if (valor <= 0) { $("f-erro").textContent = "Informe o valor pago no carretel."; return; }
+    if (valor <= 0) { $("f-erro").textContent = "Informe o preço de 1 kg."; return; }
     var f = filEditando ? Object.assign({}, filEditando) : { criado: Date.now() };
     f.marca = $("f-marca").value.trim(); f.tipo = $("f-tipo").value.trim(); f.cor = $("f-cor").value.trim();
-    f.hex = $("f-hex").value; f.pesoCarretel = peso; f.valorCarretel = valor; f.minimo = Math.max(0, Math.round(parse($("f-min").value)));
-    var novoG = Math.round(qtdC * peso);
-    if (!filEditando || Math.abs(novoG - filEditando.gramas) > 1 || peso !== filEditando.pesoCarretel) f.gramas = novoG;
+    f.hex = $("f-hex").value; f.pesoCarretel = KG; f.valorCarretel = valor; f.minimo = Math.max(0, Math.round(parse($("f-min").value)));
+    var novoG = Math.max(0, Math.round(estoque));
+    if (!filEditando || Math.abs(novoG - filEditando.gramas) > 1) f.gramas = novoG;
     var id = filEditando ? filEditando.id : novoId();
     gravar("filamentos", id, f).then(function () { fecharSheet("sh-fil"); toast("Filamento salvo."); });
   });
   function entradaFil(f) {
-    confirmar("Entrada de carretéis", filLabel(f) + ". Quantos carretéis de " + kg(f.pesoCarretel) + " chegaram?", [
+    confirmar("Entrada de carretéis", filLabel(f) + ". Quantos carretéis de 1 kg chegaram?", [
       { texto: "Adicionar ao estoque", classe: "primary", acao: function (n) {
         if (n <= 0) return;
-        gravar("filamentos", f.id, Object.assign({}, f, { gramas: Math.round(f.gramas + n * f.pesoCarretel) }))
+        gravar("filamentos", f.id, Object.assign({}, f, { gramas: Math.round(f.gramas + n * KG) }))
           .then(function () { toast("Estoque atualizado."); });
       } }
     ], { label: "Carretéis", unidade: "un", valor: "1" });
@@ -1873,14 +1976,14 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var totG = 0, totV = 0;
     lista.forEach(function (f) {
       totG += Math.max(0, f.gramas); totV += Math.max(0, f.gramas) / 1000 * porKg(f);
-      var carr = f.gramas / f.pesoCarretel, baixo = f.gramas < minimo(f), sep = separado(f);
-      var pct = Math.max(0, Math.min(100, (f.gramas % f.pesoCarretel || (f.gramas > 0 ? f.pesoCarretel : 0)) / f.pesoCarretel * 100));
+      var carr = f.gramas / KG, baixo = f.gramas < minimo(f), sep = separado(f);
+      var pct = Math.max(0, Math.min(100, (f.gramas % KG || (f.gramas > 0 ? KG : 0)) / KG * 100));
       box.appendChild(el("div", { class: "item" }, [
         el("div", { class: "top" }, [
           el("span", { class: "spool", style: "--sw:" + (f.hex || "#888"), "aria-hidden": "true" }),
           el("div", null, [
             el("h4", { text: [f.cor, f.tipo].filter(Boolean).join(" · ") || "Filamento" }),
-            el("div", { class: "meta", text: (f.marca || "Sem marca") + " · " + brl.format(f.valorCarretel) + " por " + kg(f.pesoCarretel) + " (" + brl.format(porKg(f)) + "/kg)" })
+            el("div", { class: "meta", text: (f.marca || "Sem marca") + " · " + brl.format(porKg(f)) + "/kg" })
           ]),
           el("div", { class: "val" }, [kg(f.gramas), el("div", { class: "meta", text: "≈ " + num2.format(carr) + " carr." })])
         ]),
@@ -1938,15 +2041,15 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   $("fil-sel").addEventListener("change", function () { aplicarFil(true); });
 
   /* ---------- Registrar venda / pedido ---------- */
-  function totalPedido() { return ultimo.total + parse($("sv-frete").value); }
+  function totalPedido() { return ultimo.total + (ultimo.projeto || 0) + parse($("sv-frete").value); }
   function resumoVenda() {
     var u = ultimo, f = filAtual(), box = $("sv-resumo"); box.textContent = "";
     [["Peça", ($("nome").value.trim() || "Peça sem nome") + " × " + u.q],
-     ["Valor das peças", brl.format(u.total)],
+     ["Valor das peças", brl.format(u.total)]].concat(u.projeto > 0 ? [["Projeto (" + pjT(u.pjHoras) + ")", brl.format(u.projeto)]] : []).concat([
      ["Filamento", f ? filLabel(f) : "Manual (sem baixa)"],
      ["Consumo", kg(u.peso) + " · " + hm(u.tempo)],
      ["Impressora", IMPS[imp].nome]
-    ].forEach(function (r) { box.appendChild(el("div", { class: "ln" }, [el("span", { text: r[0] }), el("span", { text: r[1] })])); });
+    ]).forEach(function (r) { box.appendChild(el("div", { class: "ln" }, [el("span", { text: r[0] }), el("span", { text: r[1] })])); });
     atualizaReceb();
     var av = "";
     if (!f) av = "Sem filamento do estoque escolhido: o peso não será descontado.";
@@ -2006,14 +2109,14 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   $("sv-ok").addEventListener("click", function () {
     var btn = this; if (btn.disabled) return;
-    var u = ultimo, f = filAtual(), frete = parse($("sv-frete").value);
+    var u = ultimo, f = filAtual(), frete = parse($("sv-frete").value) + (u.projeto || 0), soFrete = parse($("sv-frete").value);
     var receb = centavos(Math.min(parse($("sv-receb").value), u.total + frete));
     var p = {
       numero: proximoNumero(), criado: Date.now(),
       nome: $("nome").value.trim() || "Peça sem nome", qtd: u.q,
       cliente: $("sv-cliente").value.trim(), telefone: $("sv-tel").value.trim(), prazo: $("sv-prazo").value,
       whatsapp: $("cli-whats").value.trim(), email: $("cli-email").value.trim(), resumo: $("cli-resumo").value.trim(), empresa: $("cli-emp").value.trim(), linha: $("cli-linha").value, etiquetas: lerTags($("pc-tags").value),
-      frete: frete, valorPecas: u.total, valorUnit: u.unit, valorTotal: u.total + frete,
+      frete: soFrete, projeto: u.projeto || 0, projetoHoras: u.pjHoras || 0, projetoLucro: u.projeto ? u.pjLucro : 0, valorPecas: u.total, valorUnit: u.unit, valorTotal: u.total + frete,
       valorCheio: u.cheio, lucroCheio: u.lucroCheio, margemCheia: u.margemCheia, negTipo: u.negTipo, negDesc: u.negDesc,
       custo: u.custo, impostos: u.impostos, margem: u.margem, desperdicio: u.desp,
       pesoTotal: u.peso, tempoTotal: u.tempo,
@@ -2056,7 +2159,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         ["cli-nome", "cli-emp", "cli-tel", "cli-email", "cli-whats", "cli-resumo"].forEach(function (k) { $(k).value = ""; }); $("cli-linha").value = "b3d"; $("pc-tags").value = ""; renderTagsPeca();
         $("nome").value = ""; $("qtd").value = "1";
         $("horas").value = ""; $("minutos").value = ""; $("decimal").value = "";
-        $("peso").value = ""; $("embalagem").value = ""; $("frete").value = "";
+        $("peso").value = ""; $("embalagem").value = ""; $("frete").value = ""; $("pj-on").value = ""; $("pj-horas").value = ""; $("pj-min").value = ""; renderPj(); setFotoPeca("");
         cotAtual = null; neg = { tipo: "venda", desc: 0 };
         calcular(); salvar(); aplicarFil(false);
         irPasso(0);
@@ -2682,7 +2785,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var fat = 0, lucro = 0, receber = 0, g = 0, pecas = 0, horas = 0, porFil = {};
     lista.forEach(function (p) {
       fat += p.valorTotal || 0;
-      lucro += (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0);
+      lucro += (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0);
       receber += falta(p);
       g += p.pesoTotal || 0; pecas += p.qtd || 0; horas += p.tempoTotal || 0;
       var k = p.filamento || "Preço manual";
@@ -2772,7 +2875,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     $("v-top-box").hidden = !tops.length;
     var box = $("v-lista"); box.textContent = "";
     lista.slice().reverse().forEach(function (p) {
-      var l = (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0);
+      var l = (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0);
       box.appendChild(el("div", { class: "item" }, [
         el("div", { class: "top" }, [
           el("div", null, [
@@ -2792,7 +2895,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function renderNegociacoes(lista, atual) {
     var t = { cheio: 0, vend: 0, luc: 0, lucC: 0, semDados: 0 }, tipos = {}, clis = {};
     lista.forEach(function (p) {
-      var vend = p.valorPecas || 0, luc = vend - (p.custo || 0) - (p.impostos || 0);
+      var vend = p.valorPecas || 0, luc = vend - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0);
       var tem = p.valorCheio > 0, cheio = tem ? p.valorCheio : vend, lucC = tem && p.lucroCheio != null ? p.lucroCheio : luc;
       var tipo = tem ? (NOMES_NEG[p.negTipo] ? p.negTipo : "venda") : "antes";
       if (!tem) t.semDados++;
@@ -2853,7 +2956,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var dados = {}; meses.forEach(function (k) { dados[k] = { ent: 0, luc: 0, n: 0 }; });
     todos.forEach(function (p) {
       var d = dados[chaveMes(p.criado)]; if (!d) return;
-      d.ent += p.valorTotal || 0; d.luc += (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0); d.n++;
+      d.ent += p.valorTotal || 0; d.luc += (p.valorPecas || 0) - (p.custo || 0) - (p.impostos || 0) + (p.projetoLucro || 0); d.n++;
     });
     var max = 0; meses.forEach(function (k) { max = Math.max(max, dados[k].ent); });
     var box = $("v-graf"), eixo = $("v-graf-x"); box.textContent = ""; eixo.textContent = "";
@@ -2877,11 +2980,12 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
 
   /* ---------- Cotações ---------- */
-  var CAMPOS_COT = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "pc-tags", "qtd", "horas", "minutos", "decimal", "peso", "filamento", "embalagem", "frete", "margem", "potencia", "kwh", "deprec", "impostos"];
+  var CAMPOS_COT = ["cli-nome", "cli-emp", "cli-linha", "cli-tel", "cli-email", "cli-whats", "cli-resumo", "nome", "pc-tags", "qtd", "horas", "minutos", "decimal", "peso", "filamento", "embalagem", "frete", "margem", "potencia", "kwh", "deprec", "impostos", "pj-on", "pj-horas", "pj-min"];
   var cotAtual = null; // id da cotação aberta/salva por último
   function fotoEntradas() {
     var o = { modo: modo, imp: imp, desp: Number($("desp").value), filSel: $("fil-sel").value, negTipo: neg.tipo, negDesc: neg.desc };
     CAMPOS_COT.forEach(function (k) { o[k] = $(k).value; });
+    var ft = $("pc-foto").value; o.fotoId = ft ? ft.length + ":" + ft.slice(-12) : "";
     return o;
   }
   function assinatura(e) { return JSON.stringify(e); }
@@ -2892,10 +2996,11 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       criado: Date.now(), nome: $("nome").value.trim() || "Peça sem nome", qtd: u.q,
       cliente: $("cli-nome").value.trim(), empresa: $("cli-emp").value.trim(), linha: $("cli-linha").value, etiquetas: lerTags($("pc-tags").value), telefone: $("cli-tel").value.trim(), whatsapp: $("cli-whats").value.trim(),
       email: $("cli-email").value.trim(), resumo: $("cli-resumo").value.trim(),
-      valorUnit: u.unit, valorTotal: u.total, frete: u.frete, custo: u.custo, pesoTotal: u.peso, tempoTotal: u.tempo,
+      valorUnit: u.unit, valorTotal: u.total, frete: u.frete, projeto: u.projeto, projetoHoras: u.pjHoras, custo: u.custo, pesoTotal: u.peso, tempoTotal: u.tempo,
       margem: u.margem, filamento: f ? filLabel(f) : "", hex: f ? f.hex || "" : "", impressora: imp,
       valorCheio: u.cheio, negTipo: u.negTipo, negDesc: u.negDesc,
-      entradas: e, assinatura: assinatura(e), status: status || "aberta", pedidoNumero: pedidoNumero || 0
+      entradas: e, assinatura: assinatura(e), status: status || "aberta", pedidoNumero: pedidoNumero || 0,
+      foto: $("pc-foto").value || ""
     };
   }
   function salvarCotacao(silencioso) {
@@ -2954,6 +3059,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     aplicarFil(false);
     if (!$("fil-sel").value) $("filamento").value = e.filamento;
     neg = { tipo: NOMES_NEG[e.negTipo] ? e.negTipo : "venda", desc: +e.negDesc || 0 };
+    $("pj-on").value = e["pj-on"] || ""; $("pj-horas").value = e["pj-horas"] || ""; $("pj-min").value = e["pj-min"] || ""; renderPj();
+    setFotoPeca(c.foto || "");
     calcular(); salvar();
     cotAtual = c.id;
   }
@@ -2988,18 +3095,19 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       var virou = c.status === "pedido", perdida = c.status === "perdida", aberta = !virou && !perdida;
       var r = !virou && precoCot(c);
       var vTotal = r ? r.total : c.valorTotal || 0, vUnit = r ? r.final : c.valorUnit || 0;
-      var vFrete = c.entradas ? parse(c.entradas.frete) : c.frete || 0;
+      var vFrete = c.entradas ? parse(c.entradas.frete) : c.frete || 0, vPj = pjCot(c);
       var temCli = !!(c.cliente || c.empresa || c.telefone || c.whatsapp), et = aberta && temCli ? etapaCot(c) : 0;
-      var wa = aberta && temCli ? linkWhats(c, vTotal + vFrete) : "";
+      var wa = aberta && temCli ? linkWhats(c, vTotal + vFrete + vPj) : "";
       var quem = c.cliente || c.empresa || c.whatsapp || c.telefone || "Sem cliente";
       box.appendChild(el("div", { class: "item" }, [
         el("div", { class: "top" }, [
-          c.hex ? el("span", { class: "spool", style: "--sw:" + c.hex, "aria-hidden": "true" }) : null,
+          c.foto ? el("button", { type: "button", class: "foto", "aria-label": "Ver foto de " + c.nome, onclick: function () { verFoto(c); } }, [el("img", { src: c.foto, alt: "" })])
+            : c.hex ? el("span", { class: "spool", style: "--sw:" + c.hex, "aria-hidden": "true" }) : null,
           el("div", null, [
             el("h4", { text: quem }),
             el("div", { class: "meta", text: c.nome + " × " + c.qtd + (c.orcNumero ? " · " + c.orcNumero : "") + " · " + kg(c.pesoTotal || 0) + " · " + hm(c.tempoTotal || 0) })
           ]),
-          el("div", { class: "val" }, [brl.format(vTotal + vFrete), vFrete > 0 ? el("div", { class: "meta", text: "com frete" }) : null])
+          el("div", { class: "val" }, [brl.format(vTotal + vFrete + vPj), vFrete > 0 || vPj > 0 ? el("div", { class: "meta", text: "com " + (vPj > 0 && vFrete > 0 ? "projeto e frete" : vPj > 0 ? "projeto" : "frete") }) : null])
         ]),
         el("div", { class: "acts" }, [el("span", { class: "pill" + (perdida || et ? " warn" : ""), text: virou ? "Virou pedido nº " + c.pedidoNumero : perdida ? "Não fechou" : temCli ? textoEtapa(c) : "Cotado em " + dataBR(c.criado) + " · sem cliente" })]),
         aberta ? el("div", { class: "acts acts-grandes" }, [
@@ -3080,7 +3188,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var lista = cotPendentes(), box = $("q-ret"); box.textContent = "";
     $("q-ret-box").hidden = !lista.length;
     lista.forEach(function (c) {
-      var r = precoCot(c), valor = (r ? r.total : c.valorTotal || 0) + (c.entradas ? parse(c.entradas.frete) : c.frete || 0);
+      var r = precoCot(c), valor = (r ? r.total : c.valorTotal || 0) + (c.entradas ? parse(c.entradas.frete) : c.frete || 0) + pjCot(c);
       var et = etapaCot(c), wa = linkWhats(c, valor);
       box.appendChild(el("div", { class: "hj", style: "flex-wrap:wrap" }, [
         el("div", { style: "flex:1 1 200px" }, [
@@ -3161,7 +3269,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   function valoresCot(c) {
     var r = c.status !== "pedido" && precoCot(c);
-    return { unit: r ? r.final : c.valorUnit || 0, total: r ? r.total : c.valorTotal || 0, frete: c.entradas ? parse(c.entradas.frete) : c.frete || 0 };
+    return { unit: r ? r.final : c.valorUnit || 0, total: r ? r.total : c.valorTotal || 0, frete: c.entradas ? parse(c.entradas.frete) : c.frete || 0, projeto: pjCot(c) };
   }
   function descricaoPadrao(c) {
     var e = c.entradas || {}, f = e.filSel && cache.filamentos[e.filSel];
@@ -3193,7 +3301,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     [c].concat(outras).forEach(function (x) {
       var v = valoresCot(x), desc = (o.desc && o.desc[x.id]) || descricaoPadrao(x);
       box.appendChild(el("div", { class: "item", "data-id": x.id }, [
-        el("label", { class: "check" }, [el("input", { type: "checkbox", class: "or-sel" }), " " + x.nome + " × " + x.qtd + " · " + brl.format(v.total)]),
+        el("label", { class: "check" }, [el("input", { type: "checkbox", class: "or-sel" }), " " + x.nome + " × " + x.qtd + " · " + brl.format(v.total) + (v.projeto > 0 ? " + projeto " + brl.format(v.projeto) : "")]),
         el("textarea", { class: "or-desc", rows: "2", "aria-label": "Descrição de " + x.nome })
       ]));
       var it = box.lastChild;
@@ -3226,7 +3334,11 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     return [].map.call($("or-itens").children, function (it) {
       var x = cache.cotacoes[it.getAttribute("data-id")];
       return x && it.querySelector(".or-sel").checked ? { c: x, v: valoresCot(x), desc: it.querySelector(".or-desc").value.trim() } : null;
-    }).filter(Boolean);
+    }).filter(Boolean).reduce(function (l, i) {
+      l.push(i);
+      if (i.v.projeto > 0) l.push({ pj: true, c: { nome: "Projeto de " + i.c.nome, qtd: 1, tempoTotal: 0 }, v: { unit: i.v.projeto, total: i.v.projeto }, desc: "Projeto e modelagem 3D: " + i.c.nome });
+      return l;
+    }, []);
   }
   function textoPagamento(total, cond) {
     var C = CONDICOES[cond] || CONDICOES.pj;
@@ -3369,7 +3481,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
       var wl = envia && waLink(d.telefone || c.whatsapp || c.telefone, msg); if (wl) window.open(wl, "_blank", "noopener");
     }
-    var desc = {}; itens.forEach(function (i) { desc[i.c.id] = i.desc; });
+    var desc = {}; itens = itens.filter(function (i) { return !i.pj; }); itens.forEach(function (i) { desc[i.c.id] = i.desc; });
     var orc = { marca: d.marca, data: d.data, empresa: d.empresa, contato: d.contato, doc: d.doc, cidade: d.cidade, telefone: d.telefone, envio: d.envio,
       frete: frete, prazo: d.prazo, cond: d.cond, pagamento: d.pagamento === textoPagamento(d.total, d.cond) ? "" : d.pagamento, itens: itens.map(function (i) { return i.c.id; }), desc: desc };
     gravar("cotacoes", c.id, Object.assign({}, c, { orcNumero: d.numero, orcHist: (c.orcHist || []).concat([d.numero]), orc: orc, retorno: Date.now() }, envia ? { enviado: Date.now(), alos: 0 } : {}));
@@ -3403,7 +3515,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var velho = id && cache.catalogo[id];
     var item = { nome: nome, criado: velho && velho.criado || Date.now(), entradas: e, qtd: u.q, pesoTotal: u.peso, tempoTotal: u.tempo,
       filamento: f ? filLabel(f) : "", hex: f ? f.hex || "" : "" };
-    if (velho && velho.foto) item.foto = velho.foto;
+    if ($("pc-foto").value) item.foto = $("pc-foto").value;
+    else if (velho && velho.foto) item.foto = velho.foto;
     return gravar("catalogo", id || novoId(), item).then(function () { if (!quieto) toast("“" + nome + "” salvo nos produtos."); });
   }
   // Virou pedido, virou produto (se ainda não existe com esse nome)
@@ -3427,6 +3540,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     carregarCotacao({ id: null, entradas: c.entradas });
     $("cli-linha").value = linha;
     $("nome").value = c.nome; prodUsado = normTxt(c.nome);
+    setFotoPeca(c.foto || "");
     cotAtual = null; salvar(); sugNome();
     irPasso(1); abrirAba("custo");
     toast("“" + c.nome + "” carregado. Escolha a cor e confira a quantidade.");
@@ -3516,6 +3630,23 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       return gravar("catalogo", c.id, Object.assign({}, cache.catalogo[c.id] || c, { foto: foto })).then(function () { toast("Foto salva."); });
     }, function () { toast("Não deu para usar esta foto. Tente outra."); });
   });
+  // Foto da peça na cotação (a mesma redução das fotos de produto)
+  function setFotoPeca(ft) {
+    $("pc-foto").value = ft || "";
+    $("pc-foto-ver").hidden = !ft; $("pc-foto-tirar").hidden = !ft;
+    if (ft) $("pc-foto-img").src = ft; else $("pc-foto-img").removeAttribute("src");
+    $("pc-foto-por").textContent = ft ? "Trocar foto" : "Pôr foto";
+  }
+  $("pc-foto-por").addEventListener("click", function () { $("pc-foto-arq").click(); });
+  $("pc-foto-arq").addEventListener("change", function () {
+    var arq = this.files && this.files[0]; this.value = ""; if (!arq) return;
+    toast("Preparando a foto…");
+    reduzirFoto(arq).then(function (ft) { setFotoPeca(ft); salvar(); toast("Foto pronta. Ela vai junto quando salvar a cotação."); },
+      function () { toast("Não deu para usar esta foto. Tente outra."); });
+  });
+  $("pc-foto-tirar").addEventListener("click", function () { setFotoPeca(""); salvar(); });
+  $("pc-foto-ver").addEventListener("click", function () { verFoto({ nome: $("nome").value.trim() || "Peça", foto: $("pc-foto").value }); });
+  setFotoPeca($("pc-foto").value);
   function verFoto(c) { $("ft-nome").textContent = c.nome; $("ft-img").src = c.foto; $("ft-img").alt = "Foto de " + c.nome; abrirSheet("sh-foto"); }
   $("ft-fechar").addEventListener("click", function () { fecharSheet("sh-foto"); });
   $("cat-abrir").addEventListener("click", function () { $("cat-busca").value = ""; renderCatalogo(); abrirAba("produtos"); });
@@ -3628,7 +3759,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     });
     cots = cots.filter(function (c) { return etapaCot(c) < 3; });
     cots.slice(0, 3).forEach(function (c) {
-      var r = precoCot(c), valor = (r ? r.total : c.valorTotal || 0) + (c.entradas ? parse(c.entradas.frete) : c.frete || 0), link = linkWhats(c, valor), d = diasEnvio(c), seg = etapaCot(c) === 2;
+      var r = precoCot(c), valor = (r ? r.total : c.valorTotal || 0) + (c.entradas ? parse(c.entradas.frete) : c.frete || 0) + pjCot(c), link = linkWhats(c, valor), d = diasEnvio(c), seg = etapaCot(c) === 2;
       add({ g: "tempo", leve: true, txt: seg ? "Segundo alô para " + (c.cliente || "o cliente") + " sobre " + c.nome + "? Já faz " + d + " dias. Vale oferecer um ajuste." : (c.cliente || "O cliente") + " não respondeu o orçamento de " + c.nome + " faz " + d + " dias. Dar um alô?", sub: brl.format(valor),
         btn: link ? "WhatsApp" : "Ver", href: link, acao: link ? function () { deuAlo(c); } : function () { abrirAba("cotacoes"); } });
     });
@@ -3636,17 +3767,33 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     L.forEach(function (s, k) { s.k = k; });
     return L.sort(function (a, b) { return (b.urg ? 1 : 0) - (a.urg ? 1 : 0) || (b.valor || 0) - (a.valor || 0) || a.k - b.k; });
   }
+  var sgTempoAberto = false;
+  // as três impressoras numa olhada: imprimindo, parada (tem fila e nada rodando) ou livre
+  function renderImpStrip() {
+    var box = $("imp-strip"); box.textContent = "";
+    ORDEM_IMPS.forEach(function (i) {
+      var ag = agenda(i), st = ag.prod.length ? ["imprimindo", "ok"] : ag.cli.length ? ["parada", "warn"] : ["livre", ""];
+      box.appendChild(el("button", { type: "button", onclick: function () { irPedidos("fila"); } }, [el("span", { text: IMPS[i].nome }), el("b", { class: st[1], text: st[0] })]));
+    });
+  }
+  $("ft-top").addEventListener("click", function () { var b = $("ft-box"); b.hidden = !b.hidden; this.setAttribute("aria-expanded", !b.hidden); });
   function renderSugestoes() {
     if (!pronto) return;
     var L = sugestoes(), box = $("sg"); box.textContent = "";
     var n = L.filter(function (s) { return s.g !== "tempo"; }).length;
     $("nb-sg").hidden = !n; $("nb-sg").textContent = n;
+    renderImpStrip();
     [["facil", "Comece pelo fácil"], ["rende", "Depois, o que mais rende"], ["tempo", "Quando sobrar um tempinho"]].forEach(function (gr) {
       var lista = L.filter(function (s) { return s.g === gr[0]; }); if (!lista.length) return;
-      box.appendChild(el("div", { class: "sg-t", text: gr[1] }));
+      var alvo = box;
+      if (gr[0] === "tempo") {
+        var d = el("details", { class: "wz-aj sg-tempo" }, [el("summary", null, [el("span", { text: gr[1] + " (" + lista.length + ")" })])]);
+        d.open = sgTempoAberto; d.addEventListener("toggle", function () { sgTempoAberto = d.open; });
+        box.appendChild(d); alvo = d;
+      } else box.appendChild(el("div", { class: "sg-t", text: gr[1] }));
       lista.forEach(function (s) {
         var b = s.href ? el("a", { href: s.href, target: "_blank", rel: "noopener", text: s.btn, onclick: s.acao }) : el("button", { type: "button", text: s.btn, onclick: s.acao });
-        box.appendChild(el("div", { class: "sg-i" + (s.leve ? " leve" : "") + (s.urg ? " urg" : "") }, [
+        alvo.appendChild(el("div", { class: "sg-i" + (s.leve ? " leve" : "") + (s.urg ? " urg" : "") }, [
           el("div", null, [s.txt, s.sub ? el("small", { text: s.sub }) : null]),
           s.tmp ? el("span", { class: "tmp", text: s.tmp }) : null, b
         ]));
@@ -3690,6 +3837,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     top.appendChild(el("span", { text: partes.length ? partes.join(" · ") : deHoje.length ? "Bom ritmo!" : "Cada coisa que você marcar no app aparece aqui." }));
     var box = $("ft-lista"); box.textContent = "";
     box.hidden = !deHoje.length;
+    top.disabled = !todos.length;
     deHoje.forEach(function (x) {
       box.appendChild(el("div", { class: "st" }, [
         el("span", { class: "c", "aria-hidden": "true", text: "✓" }),
@@ -3697,7 +3845,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         el("span", { class: "hr", text: new Date(x.t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) })
       ]));
     });
-    $("t-feitos").textContent = "O que já fiz" + (deHoje.length ? " · " + deHoje.length : "");
+    top.appendChild(el("em", { class: "ft-n", text: deHoje.length ? deHoje.length + " ✓" : "" }));
     $("ft-hist").textContent = "Ontem: " + ontem + (ontem === 1 ? " coisa" : " coisas") + " · Últimos 7 dias: " + semana;
   }
   // Ponto vermelho no botão de baixo quando alguma aba daquela etapa tem aviso
@@ -3824,7 +3972,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       L.push({ cor: "o", txt: "Faltam " + brl.format(falta(p)) + " do nº " + p.numero + " (" + p.nome + ").", btn: "Receber", acao: function () { abrirPag(p); } });
     });
     c.cotsAbertas.forEach(function (x) {
-      var d = diasEnvio(x), r = precoCot(x), valor = (r ? r.total : x.valorTotal || 0) + (x.entradas ? parse(x.entradas.frete) : x.frete || 0);
+      var d = diasEnvio(x), r = precoCot(x), valor = (r ? r.total : x.valorTotal || 0) + (x.entradas ? parse(x.entradas.frete) : x.frete || 0) + pjCot(x);
       var link = linkWhats(Object.assign({}, x, { whatsapp: x.whatsapp || c.whats }), valor);
       L.push({ cor: "a", txt: "Orçamento de " + x.nome + " esperando resposta" + (d > 0 ? " há " + d + (d === 1 ? " dia" : " dias") : "") + ".", btn: link ? "Dar um alô" : "Ver",
         href: link, acao: link ? function () { deuAlo(x); } : function () { abrirAba("cotacoes"); } });
@@ -3955,7 +4103,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
           c.regs.slice(0, 20).forEach(function (r) {
             var x = r.x, txt, sub, ped = r.tipo === "ped";
             if (ped) { txt = "Pedido nº " + x.numero + " · " + brl.format(x.valorTotal || 0) + " ›"; sub = x.nome + " × " + x.qtd + " · " + nomeStatus(x.status || "fila").toLowerCase() + (falta(x) > 0.005 ? " · falta " + brl.format(falta(x)) : " · pago"); }
-            else { txt = (x.orcNumero ? "Orçamento " + x.orcNumero : "Cotação") + " · " + brl.format((x.valorTotal || 0) + (x.frete || 0)); sub = x.nome + " × " + x.qtd + " · " + ({ pedido: "virou pedido", perdida: "não fechou" }[x.status] || "em aberto"); }
+            else { txt = (x.orcNumero ? "Orçamento " + x.orcNumero : "Cotação") + " · " + brl.format((x.valorTotal || 0) + (x.frete || 0) + (x.projeto || 0)); sub = x.nome + " × " + x.qtd + " · " + ({ pedido: "virou pedido", perdida: "não fechou" }[x.status] || "em aberto"); }
             linha.appendChild(el("div", { class: "st" + (ped ? " toque" : ""), onclick: ped ? function () { abrirPedido(x); } : null }, [
               el("span", { class: "c", "aria-hidden": "true", text: ped ? "✓" : "", style: ped ? "" : "background:var(--surface);border:2px solid var(--accent)" }),
               el("div", null, [txt, el("small", { text: sub })]),
@@ -4143,7 +4291,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     zerarCliForm(); $("pc-tags").value = ""; renderTagsPeca();
     $("nome").value = ""; $("qtd").value = "1";
     $("horas").value = ""; $("minutos").value = ""; $("decimal").value = "";
-    $("peso").value = ""; $("embalagem").value = ""; $("frete").value = "";
+    $("peso").value = ""; $("embalagem").value = ""; $("frete").value = ""; $("pj-on").value = ""; $("pj-horas").value = ""; $("pj-min").value = ""; renderPj(); setFotoPeca("");
     cotAtual = null; neg = { tipo: "venda", desc: 0 };
     calcular(); salvar(); aplicarFil(false);
     irPasso(0); abrirAba("custo");
