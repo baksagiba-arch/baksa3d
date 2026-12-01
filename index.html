@@ -1310,8 +1310,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   var PJ_KEY = "baksa3d.projeto", PJ_CFG = ["pj-hora", "pj-margem", "pj-ia", "pj-iah"];
   function carregarPj() {
     var s = {}; try { s = JSON.parse(localStorage.getItem(PJ_KEY) || "{}") || {}; } catch (e) {}
-    // hora de projeto: R$ 75 (Giba, 01/12/2026); o resto ele ainda vai informar
-    var PJ_PADRAO = { "pj-hora": 75 };
+    // hora de projeto R$ 75 e Claude Pro R$ 125/mês (Giba, 01/12/2026)
+    var PJ_PADRAO = { "pj-hora": 75, "pj-ia": 125 };
     PJ_CFG.forEach(function (k) { var v = s[k] != null && s[k] !== "" ? s[k] : PJ_PADRAO[k]; $(k).value = v != null ? numN.format(v) : ""; });
   }
   function salvarPj() {
