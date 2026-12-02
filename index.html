@@ -313,6 +313,21 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; ma
 .esc-it .val small { color: var(--muted); }
 .esc-it .val small.warn, .esc-it small.warn { color: var(--warn); }
 .esc-it .spool.manual { background: var(--accent-soft); display: grid; place-items: center; color: var(--accent); font: 700 15px var(--f-display); }
+/* cores de situação: negociação, fechado, imprimindo, pronto, a receber, finalizado */
+:root { --st-neg: #e3a600; --st-fech: #2a7fd4; --st-prod: #ef7a1a; --st-pronto: #2a9d4a; --st-rec: #d33a2c; --st-fim: #8a8580; --st-perd: #b9b3ad; }
+.st-neg { --st: var(--st-neg); } .st-fech { --st: var(--st-fech); } .st-prod { --st: var(--st-prod); } .st-pronto { --st: var(--st-pronto); } .st-rec { --st: var(--st-rec); } .st-fim { --st: var(--st-fim); } .st-perd { --st: var(--st-perd); }
+.item.st, .hj.st { border-left: 6px solid var(--st); }
+.hj.st { padding-left: 10px; border-radius: 4px; }
+.st-pill { display: inline-flex; align-items: center; gap: 5px; font: 600 calc(11.5px * var(--fz)) var(--f-body); color: var(--st); letter-spacing: .02em; }
+.st-pill::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--st); }
+.st-painel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.st-painel button { display: grid; gap: 1px; text-align: left; border: 0; border-left: 6px solid var(--st); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 7px 9px; font: inherit; cursor: pointer; box-shadow: 0 0 0 1px var(--line) inset; }
+.st-painel b { font: 700 calc(20px * var(--fz))/1 var(--f-display); color: var(--st); }
+.st-painel span { font-size: calc(12px * var(--fz)); color: var(--muted); line-height: 1.2; }
+.st-painel button.zero { opacity: .55; }
+#sv-receb-chips button, #pg-chips button { font-family: var(--f-body); }
+#cl-lista .val .meta { font-family: var(--f-body); }
+.sec-par .big-btn { font-size: calc(14.5px * var(--fz)); padding-left: 6px; padding-right: 6px; }
 .sw.inl { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; }
 .acts button.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: 400 calc(15px * var(--fz))/1.45 var(--f-body); padding: 10px 12px; resize: vertical; min-height: 80px; }
@@ -544,6 +559,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
   <div id="tab-sugestoes" role="tabpanel" aria-labelledby="t-sugestoes" class="panel" hidden>
     <div class="ola"><b>Como podemos desenrolar o dia hoje? Eu te ajudo!</b><span>Sugestões, não obrigações. Escolha por onde ir.</span></div>
+    <div class="st-painel" id="st-hoje" aria-label="Situação das cotações e pedidos"></div>
     <button type="button" class="feito-top" id="ft-top" aria-expanded="false"></button>
     <div id="ft-box" hidden>
       <div id="ft-lista" class="linha"></div>
@@ -799,8 +815,10 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     <div class="field"><label for="cli-resumo">Resumo da conversa (opcional)</label>
       <textarea id="cli-resumo" rows="3" placeholder="Ex.: quer em preto, entrega no sábado, pediu desconto para 10 peças"></textarea></div>
     <button type="button" class="big-btn" id="orc-custo">Enviar orçamento no WhatsApp (PDF)</button>
-    <button type="button" class="big-btn sec" id="salvar-cot">Só salvar a cotação</button>
-    <button type="button" class="big-btn sec" id="abrir-venda">Cliente já fechou: registrar venda</button>
+    <div class="row2 sec-par">
+      <button type="button" class="big-btn sec" id="salvar-cot">Só salvar</button>
+      <button type="button" class="big-btn sec" id="abrir-venda">Já fechou: registrar venda</button>
+    </div>
     <details class="wz-aj">
       <summary><span>Ver composição do custo (por peça)</span></summary>
     <div class="lines">
@@ -873,7 +891,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 63</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 64</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -897,6 +915,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   </div>
 
   <div id="tab-pedidos" role="tabpanel" aria-labelledby="t-pedidos" class="panel" hidden>
+    <div class="st-painel" id="st-ped" aria-label="Situação das cotações e pedidos"></div>
     <section id="hoje-box" aria-labelledby="h-hoje" hidden>
       <h2 id="h-hoje">Resumo do dia</h2>
       <div id="hoje" class="hj-g"></div>
@@ -2588,7 +2607,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var pz = ped ? textoPrazo(p) : "";
     var aviso = it.atraso ? "Atrasa " + it.atraso + (it.atraso === 1 ? " dia" : " dias") + (it.atraso24 ? ". Mesmo virando a madrugada atrasa " + it.atraso24 + (it.atraso24 === 1 ? " dia" : " dias") + "." : ". Virando a madrugada fica pronto " + diaBR(it.fim24) + " e dá no prazo.") : "";
     var aberto = ped && pedAberto === p.id;
-    return el("div", { class: "hj" + (imprimindo ? " ativo" : ""), "data-ped": ped ? p.id : "" }, [
+    return el("div", { class: "hj" + (imprimindo ? " ativo" : "") + (ped ? " st " + ST[stPed(p)].c : ""), "data-ped": ped ? p.id : "" }, [
       el("div", null, [
         el("b", { text: (imprimindo ? "▶ " : n + ". ") + titulo }),
         el("div", { class: "meta", text: info }),
@@ -2996,9 +3015,11 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function cartaoPedido(p) {
     var hoje = hojeISO(), atrasado = p.status !== "entregue" && p.prazo && p.prazo < hoje;
     var idx = STATUS.findIndex(function (s) { return s.id === p.status; });
-    return el("div", { class: "item", "data-ped": p.id }, [
+    var sk = stPed(p);
+    return el("div", { class: "item st " + ST[sk].c, "data-ped": p.id }, [
       el("div", { class: "top" }, [
         el("div", null, [
+          stPill(sk),
           el("h4", { text: "nº " + p.numero + " · " + (p.cliente || "Sem cliente") }),
           el("div", { class: "meta", text: p.nome + " × " + p.qtd + (p.filamento ? " · " + p.filamento : "") }),
           el("div", { class: "meta" + (atrasado ? " warn" : ""), text: textoPrazo(p) }),
@@ -3009,7 +3030,41 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       p.resumo ? el("div", { class: "resumo", text: p.resumo }) : null
     ].concat(blocoFases(p, idx, atrasado)));
   }
+  // Situação por cor (como o Giba trabalha): amarelo negociação, azul fechado, laranja imprimindo, verde pronto, vermelho a receber, cinza finalizado
+  var ST = {
+    neg: { n: "Em negociação", c: "st-neg" }, fech: { n: "Fechado, aguardando", c: "st-fech" }, prod: { n: "Imprimindo", c: "st-prod" },
+    pronto: { n: "Pronto p/ entregar", c: "st-pronto" }, rec: { n: "Entregue, a receber", c: "st-rec" }, fim: { n: "Finalizado", c: "st-fim" }, perd: { n: "Perdida", c: "st-perd" }
+  };
+  function stPed(p) {
+    if (p.status === "entregue") return falta(p) > 0.005 ? "rec" : "fim";
+    return p.status === "produzindo" ? "prod" : p.status === "pronto" ? "pronto" : "fech";
+  }
+  function stCot(c) {
+    var st = c.status || "aberta";
+    if (st === "perdida") return "perd";
+    if (st !== "pedido") return "neg";
+    var p = listaPed().filter(function (x) { return x.numero === c.pedidoNumero; })[0];
+    return p ? stPed(p) : "fech";
+  }
+  function stPill(k) { return el("span", { class: "st-pill " + ST[k].c, text: ST[k].n }); }
+  function renderPainelSt() {
+    var n = { neg: 0, fech: 0, prod: 0, pronto: 0, rec: 0, fim: 0 }, mes = chaveMes(Date.now());
+    Object.keys(cache.cotacoes).forEach(function (k) { var c = cache.cotacoes[k]; if ((c.status || "aberta") === "aberta") n.neg++; });
+    listaPed().forEach(function (p) { var k = stPed(p); if (k !== "fim" || chaveMes(p.em_entregue || p.criado) === mes) n[k]++; });
+    var ir = {
+      neg: function () { cotFiltro = "aberta"; abrirAba("cotacoes"); renderCotacoes(); },
+      fech: function () { irPedidos("fila"); }, prod: function () { irPedidos("fila"); }, pronto: function () { irPedidos("prontos"); },
+      rec: function () { abrirAba("receber"); }, fim: function () { irPedidos("entregues"); }
+    };
+    ["st-hoje", "st-ped"].forEach(function (id) {
+      var box = $(id); if (!box) return; box.textContent = "";
+      Object.keys(n).forEach(function (k) {
+        box.appendChild(el("button", { type: "button", class: ST[k].c + (n[k] ? "" : " zero"), onclick: ir[k] }, [el("b", { text: n[k] }), el("span", { text: k === "fim" ? "Finalizados no mês" : ST[k].n })]));
+      });
+    });
+  }
   function renderPedidos() {
+    renderPainelSt();
     var todos = listaPed(), abertos = todos.filter(function (p) { return p.status !== "entregue"; });
     var prontos = abertos.filter(function (p) { return p.status === "pronto"; });
     var naFila = abertos.length - prontos.length;
@@ -3386,7 +3441,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       var temCli = !!(c.cliente || c.empresa || c.telefone || c.whatsapp), et = aberta && temCli ? etapaCot(c) : 0;
       var wa = aberta && temCli ? linkWhats(c, vTotal + vFrete + vPj) : "";
       var quem = c.cliente || c.empresa || c.whatsapp || c.telefone || "Sem cliente";
-      box.appendChild(el("div", { class: "item" }, [
+      var sc = stCot(c);
+      box.appendChild(el("div", { class: "item st " + ST[sc].c }, [
+        stPill(sc),
         el("div", { class: "top" }, [
           c.foto ? el("button", { type: "button", class: "foto", "aria-label": "Ver foto de " + c.nome, onclick: function () { verFoto(c); } }, [el("img", { src: c.foto, alt: "" })])
             : c.hex ? el("span", { class: "spool", style: "--sw:" + c.hex, "aria-hidden": "true" }) : null,
@@ -4620,7 +4677,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   irPasso(passo);
 
-  function renderTudo() { if (!$("tab-mais").hidden) renderMais(); renderCatalogo(); sugNome(); if (!$("sh-pag").hidden) renderPag(false); renderSelect(); renderEstoque(); renderCotacoes(); renderPedidos(); renderAlerta(); renderVendas(); renderImpFila(); renderSugestoes(); renderFeitos(); renderClientes(); renderTagsPeca(); if (passo === 0 && !$("wz-0").hidden) renderQuem(); pontosNav(); }
+  function renderTudo() { if (!$("tab-mais").hidden) renderMais(); renderPainelSt(); renderCatalogo(); sugNome(); if (!$("sh-pag").hidden) renderPag(false); renderSelect(); renderEstoque(); renderCotacoes(); renderPedidos(); renderAlerta(); renderVendas(); renderImpFila(); renderSugestoes(); renderFeitos(); renderClientes(); renderTagsPeca(); if (passo === 0 && !$("wz-0").hidden) renderQuem(); pontosNav(); }
   renderTudo();
   iniciarDados();
 })();
