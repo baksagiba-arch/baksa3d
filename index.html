@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
 /* Layout: one narrow column, inputs on top, a result "etiqueta" fixed to the bottom of the screen */
 /* --fz: tamanho das letras pequenas (1 = original) */
@@ -45,6 +45,19 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-body); fon
 header { padding-block: 22px 4px; display: grid; gap: 4px; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand .logo { display: block; height: 34px; width: 34px; border-radius: 8px; flex: none; }
+/* G3P (estilo A, Giba 02/12/2026): sombra em camadas só no P */
+.g3p-tx { display: grid; gap: 5px; }
+.g3p-wm { font: 800 44px/1 var(--f-display); letter-spacing: -.01em; color: var(--ink); }
+.g3p-wm b { color: var(--accent); font-weight: 800; }
+.g3p-wm em { font-style: normal; text-shadow: 3px 3px 0 #daaa91, 6px 6px 0 #c58a70; }
+.g3p-dir { margin-left: auto; display: grid; justify-items: end; gap: 6px; }
+.g3p-dir .ver { margin-left: 0; }
+.g3p-by { display: inline-flex; align-items: center; gap: 4px; font: 600 11px/1 var(--f-display); letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
+.g3p-by img { width: 14px; height: 14px; border-radius: 4px; }
+.g3p-by b { color: var(--ink); font-weight: 700; }
+.g3p-sub { font: 500 10px/1 var(--f-num); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.brand.sm .g3p-wm { font-size: 24px; }
+.brand.sm .g3p-wm em { text-shadow: 1.5px 1.5px 0 #daaa91, 3px 3px 0 #c58a70; }
 .brand .ver { margin-left: auto; font: 500 calc(12px * var(--fz))/1 var(--f-num); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 5px 9px; }
 .wm { font: 700 22px/1 var(--f-display); letter-spacing: .01em; color: var(--ink); }
 .wm .dot { color: var(--accent); }
@@ -525,7 +538,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
 <div class="wrap">
   <header>
-    <div class="brand" aria-label="Baksa.3d"><img class="logo" src="icon-192.png" alt=""><span class="wm">Baksa<span class="dot">.</span><span class="d3">3d</span></span><span class="ver">Versão 70</span></div>
+    <div class="brand" aria-label="G3P: peças, pedidos e produção"><span class="g3p-tx"><span class="g3p-wm">G<b>3</b><em>P</em></span></span><span class="g3p-dir"><span class="g3p-by">by <img src="icon-192.png" alt=""><b>Baksa 3D</b></span><span class="ver">Versão 71</span></span></div>
   </header>
 
   <button type="button" class="alerta info" id="alerta-cot" hidden><span class="ic" aria-hidden="true">?</span><span id="alerta-cot-txt"></span></button>
@@ -1330,7 +1343,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 <div class="sheet" id="demo" hidden role="dialog" aria-modal="true" aria-labelledby="d-nome">
   <div class="card">
     <div class="d-top">
-      <div class="brand sm" aria-label="Baksa.3d"><img class="logo" src="icon-192.png" alt=""><span class="wm">Baksa<span class="dot">.</span><span class="d3">3d</span></span></div>
+      <div class="brand sm" aria-label="G3P"><span class="g3p-wm">G<b>3</b><em>P</em></span></div>
       <span class="d-data" id="d-data"></span>
     </div>
     <span class="k2">Demonstrativo</span>
