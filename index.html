@@ -269,6 +269,35 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; ma
 .fil-esc small, .esc-it small { display: block; color: var(--muted); font-size: calc(13px * var(--fz)); }
 .fil-esc em { font-style: normal; color: var(--accent); font-weight: 600; white-space: nowrap; }
 .esc-card { gap: 12px; }
+.grp-mat { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 10px 2px -2px; color: var(--accent); font-size: calc(15px * var(--fz)); }
+.grp-mat span { color: var(--muted); font: 500 calc(13px * var(--fz)) var(--f-body); letter-spacing: 0; text-transform: none; }
+.opc-t { color: var(--muted); font-weight: 400; }
+#e-mats { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 4; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 4px -16px 0; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+#e-mats::-webkit-scrollbar { display: none; }
+#e-mats button { flex: none; }
+.fr-sig { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 5px; background: var(--ink); color: var(--surface); font: 700 calc(11px * var(--fz))/1.7 var(--f-body); letter-spacing: .04em; vertical-align: 2px; }
+#e-mats button { font-family: var(--f-body); }
+.paleta { display: flex; flex-wrap: wrap; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.pal-c { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); background: var(--sw); padding: 0; cursor: pointer; position: relative; }
+.pal-c.baixo::after { content: ""; position: absolute; right: -3px; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--warn); border: 2px solid var(--surface); }
+#e-lista { gap: 6px; }
+.fil-row { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.fil-row.aberto { border-color: var(--accent); }
+.fil-row.realce { box-shadow: 0 0 0 3px var(--accent); }
+.fr-top { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; width: 100%; background: none; border: 0; padding: 8px 12px 6px; text-align: left; color: var(--ink); font: inherit; cursor: pointer; }
+.fr-top .spool { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle, var(--surface) 0 3px, var(--sw) 4px 11px, color-mix(in srgb, var(--sw) 70%, #000) 12px 14px); border: 1px solid var(--line); }
+.fr-nome { min-width: 0; }
+.fr-nome b { display: block; font: 600 calc(15.5px * var(--fz))/1.2 var(--f-display); overflow-wrap: anywhere; }
+.fr-nome small, .fr-val small { display: block; color: var(--muted); font-size: calc(12.5px * var(--fz)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-ac { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 calc(11.5px * var(--fz))/1.6 var(--f-body); vertical-align: 1px; }
+.fr-val { text-align: right; }
+.fr-val b { font: 600 calc(15px * var(--fz)) var(--f-body); white-space: nowrap; }
+.fil-row.baixo .fr-val b, .fil-row.baixo .fr-val small { color: var(--warn); }
+.fil-row .bar-est { margin: 0 12px 8px 52px; height: 4px; }
+.fr-mais { display: grid; gap: 8px; padding: 0 12px 12px; }
+.fr-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.fr-acts button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 8px 4px; font: 500 calc(13.5px * var(--fz)) var(--f-body); cursor: pointer; }
+.fr-acts button.del { color: var(--warn); }
 #es-busca { font-family: var(--f-body); }
 .esc-card .lista { gap: 8px; }
 .esc-it { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; cursor: pointer; }
@@ -837,7 +866,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 57</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 60</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -883,6 +912,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <div class="kpi"><span class="k2">Valor em estoque</span><b id="e-valor">–</b></div>
     </div>
     <button type="button" class="big-btn" id="novo-fil">Adicionar filamento</button>
+    <div class="chips" id="e-mats" role="group" aria-label="Material"></div>
+    <div class="paleta" id="e-paleta" aria-label="Paleta de cores"></div>
+    <p class="hint" id="e-dica">Toque numa cor da paleta para ir até o filamento. Toque no filamento para abrir os botões: Entrada (chegou carretel), Pesar (corrigir o saldo), Editar e Excluir.</p>
     <div id="e-lista" class="lista"></div>
     <p class="hint center" id="e-modo"></p>
     <section id="backup-box" hidden>
@@ -967,14 +999,18 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 <div class="sheet" id="sh-fil" hidden role="dialog" aria-modal="true" aria-labelledby="f-titulo">
   <form class="card" id="f-form" novalidate>
     <h3 id="f-titulo">Novo filamento</h3>
-    <div class="field"><label for="f-marca">Marca</label><div class="inp"><input id="f-marca" class="txt" autocomplete="off" placeholder="Escolha abaixo ou digite outra" list="lista-fmarca"></div>
-      <div class="chips peq opc" id="f-marca-op"></div></div>
-    <div class="field"><label for="f-tipo">Tipo</label><div class="inp"><input id="f-tipo" class="txt" autocomplete="off" placeholder="Escolha abaixo ou digite outro" list="lista-ftipo"></div>
-      <div class="chips peq opc" id="f-tipo-op"></div></div>
-    <datalist id="lista-fmarca"></datalist><datalist id="lista-ftipo"></datalist><datalist id="lista-fcor"></datalist>
+    <div class="field"><label for="f-material">Material</label><div class="inp"><input id="f-material" class="txt" autocomplete="off" placeholder="Escolha abaixo ou digite outro" list="lista-fmaterial"></div>
+      <div class="chips peq opc" id="f-material-op"></div></div>
     <div class="field"><label for="f-cor">Cor</label>
       <div class="colrow"><input type="color" id="f-hex" value="#2a7fd4" aria-label="Escolher cor"><div class="inp"><input id="f-cor" class="txt" autocomplete="off" placeholder="Escolha abaixo ou digite outra" list="lista-fcor"></div></div>
       <div class="chips peq opc" id="f-cor-op"></div></div>
+    <div class="field"><label for="f-acabamento">Acabamento</label><div class="inp"><input id="f-acabamento" class="txt" autocomplete="off" placeholder="Escolha abaixo ou digite outro" list="lista-facabamento"></div>
+      <div class="chips peq opc" id="f-acabamento-op"></div></div>
+    <div class="field"><label for="f-marca">Marca</label><div class="inp"><input id="f-marca" class="txt" autocomplete="off" placeholder="Escolha abaixo ou digite outra" list="lista-fmarca"></div>
+      <div class="chips peq opc" id="f-marca-op"></div></div>
+    <div class="field"><label for="f-linha">Linha do fabricante <small class="opc-t">(se tiver)</small></label><div class="inp"><input id="f-linha" class="txt" autocomplete="off" placeholder="Ex.: Basic, Lite, Premium" list="lista-flinha"></div>
+      <div class="chips peq opc" id="f-linha-op"></div></div>
+    <datalist id="lista-fmarca"></datalist><datalist id="lista-fmaterial"></datalist><datalist id="lista-fcor"></datalist><datalist id="lista-facabamento"></datalist><datalist id="lista-flinha"></datalist>
     <div class="row2">
       <div class="field"><label for="f-valor">Preço do kg</label><div class="inp"><span class="pre">R$</span><input id="f-valor" inputmode="decimal"><span class="u">/kg</span></div></div>
       <div class="field"><label for="f-peso">Em estoque</label><div class="inp"><input id="f-peso" inputmode="decimal" value="1000"><span class="u">g</span></div></div>
@@ -1836,7 +1872,22 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function dataBR(ms) { return new Date(ms).toLocaleDateString("pt-BR"); }
   function prazoBR(s) { if (!s) return ""; var p = s.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
   function hojeISO() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
-  function filLabel(f) { return [f.tipo, f.cor, f.marca].filter(Boolean).join(" · ") || "Filamento"; }
+  var MATERIAIS = ["PLA", "PETG", "ABS", "ASA", "TPU", "Nylon", "Tritan", "Poliacetal", "PC", "HIPS"];
+  var ACAB_TXT = [[/\bsilk\b/, "Silk"], [/\bmatt?e\b/, "Matte"], [/\bvelvet\b/, "Velvet"], [/\bglitter\b/, "Glitter"], [/\b(madeira|wood)\b/, "Madeira"], [/\b(translucido|transparente)\b/, "Translúcido"], [/\b(duo|dual)\b/, "Bicolor"]];
+  function partesFil(f) {
+    if (f.material) return { material: f.material, acabamento: f.acabamento || "Normal", linha: f.linha || "" };
+    var t = String(f.tipo || "").trim(), pal = t.split(/\s+/), mat = "", resto = t;
+    MATERIAIS.forEach(function (m) { if (!mat && normTxt(pal[0]) === normTxt(m)) mat = m; });
+    if (mat) resto = pal.slice(1).join(" "); else { mat = pal[0] || "Outro"; resto = pal.slice(1).join(" "); }
+    var n = normTxt(resto), ac = [];
+    ACAB_TXT.forEach(function (a) { if (a[0].test(n)) { ac.push(a[1]); n = n.replace(a[0], " "); } });
+    var linha = n.replace(/\s+/g, " ").trim().split(" ").filter(Boolean).map(function (w) { return /\d/.test(w) ? w.toUpperCase() : w.length < 3 ? w : w.charAt(0).toUpperCase() + w.slice(1); }).join(" ");
+    if (!ac.length && /^(transparente|translucido)/.test(normTxt(f.cor))) ac.push("Translúcido");
+    return { material: mat, acabamento: ac.join(" ") || "Normal", linha: linha };
+  }
+  // nome curto: cor e acabamento (o material fica no grupo); "Normal" não aparece
+  function corAcab(f) { var pt = partesFil(f); return [f.cor, pt.acabamento === "Normal" ? "" : pt.acabamento].filter(Boolean).join(" · ") || "Filamento"; }
+  function filLabel(f) { var pt = partesFil(f); return [pt.material, f.cor, pt.acabamento === "Normal" ? "" : pt.acabamento, f.marca].filter(Boolean).join(" · ") || "Filamento"; }
   // o preço do filamento é sempre o de 1 kg (Giba, 01/12/2026); o peso cadastrado é só o que tem em estoque
   var KG = 1000;
   function porKg(f) { return +f.valorCarretel || 0; }
@@ -1949,15 +2000,52 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   $("alerta-est").addEventListener("click", function () { abrirAba("estoque"); });
   var filEditando = null;
+  // Escala de cores: claros → escuros → quentes → frios; o nome manda, a cor do carretel ajuda quando o nome não diz
+  var FAMILIAS = [
+    ["Brancos e transparentes", /^(branco|natural|transparente|cristal|diamante|marfim|gelo|translucido)/],
+    ["Tons de pele", /^(caucasiano|pele|nude|bege)/],
+    ["Amarelos e dourados", /^(amarelo|dourado|ouro|gold|light gold|ambar|mostarda|limao)/],
+    ["Laranjas", /^(laranja|cobre|terracota|salmao|pessego)/],
+    ["Vermelhos", /^(vermelho|marsala|vinho|bordo|carmim)/],
+    ["Rosas", /^(rosa|pink|magenta|fucsia)/],
+    ["Roxos", /^(roxo|lilas|violeta|ametista|purple|uva)/],
+    ["Azuis", /^(azul|blue|cyan|ciano|marinho|turquesa|celeste)/],
+    ["Verdes", /^(verde|oliva|menta|green|limao)/],
+    ["Marrons e madeiras", /^(marrom|madeira|cafe|chocolate|bronze|tabaco|caramelo)/],
+    ["Cinzas e metálicos", /^(cinza|prata|inox|chumbo|grafite|concreto|silver|titanio)/],
+    ["Pretos", /^(preto|black|onix)/],
+    ["Multicor", /\//],
+    ["Outras", /$^/]
+  ];
+  function familiaCor(f) {
+    var n = normTxt(f.cor);
+    if (n.indexOf("/") > -1) return 12;
+    for (var i = 0; i < FAMILIAS.length - 2; i++) if (FAMILIAS[i][1].test(n)) return i;
+    var hx = /^#([0-9a-f]{6})$/i.exec(f.hex || "");
+    if (!hx || !n) return FAMILIAS.length - 1;
+    var r = parseInt(hx[1].slice(0, 2), 16) / 255, g = parseInt(hx[1].slice(2, 4), 16) / 255, b = parseInt(hx[1].slice(4), 16) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, h = 0;
+    if (d < 0.12) return l > 0.8 ? 0 : l < 0.2 ? 11 : 10;
+    h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60;
+    return h < 15 || h >= 345 ? 4 : h < 40 ? 3 : h < 70 ? 2 : h < 170 ? 8 : h < 250 ? 7 : h < 300 ? 6 : 5;
+  }
   function listaFil() {
     return Object.keys(cache.filamentos).map(function (k) { return cache.filamentos[k]; })
-      .sort(function (a, b) { return filLabel(a).localeCompare(filLabel(b), "pt-BR"); });
+      .sort(function (a, b) {
+        var pa = partesFil(a), pb = partesFil(b);
+        return ordMat(pa.material) - ordMat(pb.material) || pa.material.localeCompare(pb.material, "pt-BR") || ordAcab(pa.acabamento) - ordAcab(pb.acabamento) || pa.acabamento.localeCompare(pb.acabamento, "pt-BR")
+          || familiaCor(a) - familiaCor(b) || (a.cor || "").localeCompare(b.cor || "", "pt-BR") || (a.marca || "").localeCompare(b.marca || "", "pt-BR");
+      });
+  }
+  function ordAcab(a) { var i = OPC_FIL.acabamento.indexOf(a); return i < 0 ? 50 : i; }
+  function ordMat(m) { var i = MATERIAIS.indexOf(m); return i < 0 ? 99 : i;
   }
   function abrirFormFil(f) {
     filEditando = f || null;
     $("f-titulo").textContent = f ? "Editar filamento" : "Novo filamento";
     $("f-marca").value = f ? f.marca || "" : "";
-    $("f-tipo").value = f ? f.tipo || "" : "PLA";
+    var pt = f ? partesFil(f) : { material: "PLA", acabamento: "Normal", linha: "" };
+    $("f-material").value = pt.material; $("f-acabamento").value = pt.acabamento; $("f-linha").value = pt.linha;
     $("f-cor").value = f ? f.cor || "" : "";
     $("f-hex").value = f && f.hex ? f.hex : "#2a7fd4";
     $("f-peso").value = numN.format(f ? Math.max(0, Math.round(f.gramas)) : KG);
@@ -1970,14 +2058,16 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   // Listas para escolher marca, tipo e cor: as de sempre + as que já estão no estoque (mais usadas primeiro)
   var OPC_FIL = {
     marca: ["Bambu Lab", "Voolt3D", "3D Lab", "GTMax3D", "Sunlu", "eSun", "Creality", "Polymaker"],
-    tipo: ["PLA", "PLA Lite", "PLA Matte", "PLA Silk", "PETG", "ABS", "ASA", "TPU"],
+    material: ["PLA", "PETG", "ABS", "ASA", "TPU", "Nylon", "Tritan", "Poliacetal"],
+    acabamento: ["Normal", "Silk", "Matte", "Translúcido", "Glitter", "Madeira", "Bicolor", "Velvet"],
+    linha: ["Basic", "Lite", "Premium", "High Speed"],
     cor: ["Branco", "Preto", "Cinza", "Cinza escuro", "Vermelho", "Laranja", "Amarelo", "Verde", "Azul", "Rosa", "Roxo", "Marrom"]
   };
   var HEX_COR = { "branco": "#f4f4f2", "preto": "#1c1c1c", "cinza": "#9a9a9a", "cinza escuro": "#4a4a4a", "vermelho": "#d42a2a", "laranja": "#f07a1a",
     "amarelo": "#f4c81c", "verde": "#2a9d4a", "azul": "#2a7fd4", "rosa": "#f07ab0", "roxo": "#7a3fc0", "marrom": "#7a4a2a" };
   function opcoesFil(campo) {
     var conta = {}, nomes = {};
-    listaFil().forEach(function (f) { var v = (f[campo] || "").trim(); if (!v) return; var k = normTxt(v); conta[k] = (conta[k] || 0) + 1; if (!nomes[k]) nomes[k] = v; });
+    listaFil().forEach(function (f) { var pt = partesFil(f), v = String((campo in pt ? pt[campo] : f[campo]) || "").trim(); if (!v) return; var k = normTxt(v); conta[k] = (conta[k] || 0) + 1; if (!nomes[k]) nomes[k] = v; });
     var usados = Object.keys(conta).sort(function (a, b) { return conta[b] - conta[a]; }).map(function (k) { return nomes[k]; });
     var lista = usados.slice();
     OPC_FIL[campo].forEach(function (v) { if (!conta[normTxt(v)]) lista.push(v); });
@@ -1988,7 +2078,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     return achou ? achou.hex : HEX_COR[k] || null;
   }
   function montarOpcFil() {
-    [["marca", "f-marca", "lista-fmarca"], ["tipo", "f-tipo", "lista-ftipo"], ["cor", "f-cor", "lista-fcor"]].forEach(function (c) {
+    [["material", "f-material", "lista-fmaterial"], ["cor", "f-cor", "lista-fcor"], ["acabamento", "f-acabamento", "lista-facabamento"], ["marca", "f-marca", "lista-fmarca"], ["linha", "f-linha", "lista-flinha"]].forEach(function (c) {
       var lista = opcoesFil(c[0]), inp = $(c[1]), box = $(c[1] + "-op"), dl = $(c[2]);
       dl.textContent = ""; lista.forEach(function (v) { dl.appendChild(el("option", { value: v })); });
       function pintar() {
@@ -2012,7 +2102,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     if (!$("f-cor").value.trim() && !$("f-marca").value.trim()) { $("f-erro").textContent = "Informe pelo menos a marca ou a cor."; return; }
     if (valor <= 0) { $("f-erro").textContent = "Informe o preço de 1 kg."; return; }
     var f = filEditando ? Object.assign({}, filEditando) : { criado: Date.now() };
-    f.marca = $("f-marca").value.trim(); f.tipo = $("f-tipo").value.trim(); f.cor = $("f-cor").value.trim();
+    f.marca = $("f-marca").value.trim(); f.cor = $("f-cor").value.trim();
+    f.material = $("f-material").value.trim(); f.acabamento = $("f-acabamento").value.trim() || "Normal"; f.linha = $("f-linha").value.trim();
+    f.tipo = [f.material, f.linha, f.acabamento === "Normal" ? "" : f.acabamento].filter(Boolean).join(" ");
     f.hex = $("f-hex").value; f.pesoCarretel = KG; f.valorCarretel = valor; f.minimo = Math.max(0, Math.round(parse($("f-min").value)));
     var novoG = Math.max(0, Math.round(estoque));
     if (!filEditando || Math.abs(novoG - filEditando.gramas) > 1) f.gramas = novoG;
@@ -2040,34 +2132,67 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       { texto: "Excluir", classe: "danger", acao: function () { apagar("filamentos", f.id).then(function () { toast("Filamento excluído."); }); } }
     ]);
   }
+  var estMat = "", estAberto = null;
   function renderEstoque() {
-    var lista = listaFil(), box = $("e-lista"); box.textContent = "";
-    var totG = 0, totV = 0;
-    lista.forEach(function (f) {
+    var todos = listaFil(), box = $("e-lista"); box.textContent = "";
+    var totG = 0, totV = 0, grupo = null, mats = [];
+    todos.forEach(function (f) {
       totG += Math.max(0, f.gramas); totV += Math.max(0, f.gramas) / 1000 * porKg(f);
+      var m = partesFil(f).material; if (mats.indexOf(m) < 0) mats.push(m);
+    });
+    // um material por vez, para não misturar
+    if (mats.indexOf(estMat) < 0) estMat = mats[0] || "";
+    var ch = $("e-mats"); ch.textContent = ""; ch.hidden = mats.length < 2;
+    mats.forEach(function (m) {
+      var n = todos.filter(function (x) { return partesFil(x).material === m; }).length;
+      ch.appendChild(el("button", { type: "button", "aria-pressed": m === estMat ? "true" : "false", onclick: function () { estMat = m; renderEstoque(); var pp = $("e-paleta"); if (scrollY > pp.getBoundingClientRect().top + scrollY - 80) window.scrollTo(0, pp.getBoundingClientRect().top + scrollY - 80); } },
+        [document.createTextNode(m), el("span", { class: "n", text: n })]));
+    });
+    var lista = todos.filter(function (x) { return partesFil(x).material === estMat; });
+    // paleta: toque numa cor para ir até o carretel
+    var pal = $("e-paleta"); pal.textContent = ""; pal.hidden = !lista.length; $("e-dica").hidden = !lista.length;
+    lista.forEach(function (f) {
+      pal.appendChild(el("button", { type: "button", class: "pal-c" + (f.gramas < minimo(f) ? " baixo" : ""), style: "--sw:" + (f.hex || "#888"), title: corAcab(f), "aria-label": corAcab(f) + ", " + kg(f.gramas), onclick: function () {
+        estAberto = f.id; renderEstoque();
+        var alvo = $("fil-" + f.id); if (!alvo) return;
+        window.scrollTo({ top: alvo.getBoundingClientRect().top + scrollY - 110, behavior: "smooth" });
+        alvo.classList.add("realce"); setTimeout(function () { alvo.classList.remove("realce"); }, 1600);
+      } }));
+    });
+    lista.forEach(function (f) {
+      var pt = partesFil(f), fam = pt.acabamento;
+      if (fam !== grupo) {
+        grupo = fam;
+        var doTom = lista.filter(function (x) { return partesFil(x).acabamento === fam; });
+        box.appendChild(el("h2", { class: "grp-mat" }, [document.createTextNode(fam), el("span", { text: doTom.length + (doTom.length === 1 ? " filamento · " : " filamentos · ") + kg(doTom.reduce(function (t, x) { return t + Math.max(0, x.gramas); }, 0)) })]));
+      }
       var carr = f.gramas / KG, baixo = f.gramas < minimo(f), sep = separado(f);
       var pct = Math.max(0, Math.min(100, (f.gramas % KG || (f.gramas > 0 ? KG : 0)) / KG * 100));
-      box.appendChild(el("div", { class: "item" }, [
-        el("div", { class: "top" }, [
+      // linha curta; toque para abrir os botões
+      var aberto = estAberto === f.id;
+      box.appendChild(el("div", { class: "fil-row" + (aberto ? " aberto" : "") + (baixo ? " baixo" : ""), id: "fil-" + f.id }, [
+        el("button", { type: "button", class: "fr-top", "aria-expanded": aberto ? "true" : "false", onclick: function () { estAberto = aberto ? null : f.id; renderEstoque(); } }, [
           el("span", { class: "spool", style: "--sw:" + (f.hex || "#888"), "aria-hidden": "true" }),
-          el("div", null, [
-            el("h4", { text: [f.cor, f.tipo].filter(Boolean).join(" · ") || "Filamento" }),
-            el("div", { class: "meta", text: (f.marca || "Sem marca") + " · " + brl.format(porKg(f)) + "/kg" })
+          el("span", { class: "fr-nome" }, [
+            el("b", null, [el("span", { class: "fr-sig", text: pt.material }), document.createTextNode(f.cor || "Sem cor")]),
+            el("small", { text: [f.marca || "Sem marca", pt.linha].filter(Boolean).join(" · ") })
           ]),
-          el("div", { class: "val" }, [kg(f.gramas), el("div", { class: "meta", text: "≈ " + num2.format(carr) + " carr." })])
+          el("span", { class: "fr-val" }, [el("b", { text: kg(f.gramas) }), el("small", { text: baixo ? (f.gramas <= 0 ? "sem estoque" : "acabando") : brl.format(porKg(f)) + "/kg" })])
         ]),
         el("div", { class: "bar-est" + (baixo ? " baixo" : ""), title: "Carretel em uso" }, [el("i", { style: "width:" + pct + "%" })]),
-        baixo ? el("div", null, [el("span", { class: "pill warn", text: f.gramas <= 0 ? "Sem estoque" : "Acabando" }), el("span", { class: "meta", text: "  aviso abaixo de " + kg(minimo(f)) })]) : null,
-        sep.n ? el("div", { class: "meta", text: kg(sep.g) + " já separados para " + sep.n + (sep.n === 1 ? " pedido aguardando impressão" : " pedidos aguardando impressão") + " (já descontados do peso acima)." }) : null,
-        el("div", { class: "acts" }, [
-          el("button", { type: "button", text: "+ Entrada", onclick: function () { entradaFil(f); } }),
-          el("button", { type: "button", text: "Ajustar peso", onclick: function () { pesarFil(f); } }),
-          el("button", { type: "button", text: "Editar", onclick: function () { abrirFormFil(f); } }),
-          el("button", { type: "button", class: "del", text: "Excluir", onclick: function () { excluirFil(f); } })
-        ])
+        aberto ? el("div", { class: "fr-mais" }, [
+          el("div", { class: "meta", text: "≈ " + num2.format(carr) + " carretel · aviso abaixo de " + kg(minimo(f)) }),
+          sep.n ? el("div", { class: "meta", text: kg(sep.g) + " já separados para " + sep.n + (sep.n === 1 ? " pedido aguardando impressão" : " pedidos aguardando impressão") + " (já descontados)." }) : null,
+          el("div", { class: "fr-acts" }, [
+            el("button", { type: "button", text: "Entrada", onclick: function () { entradaFil(f); } }),
+            el("button", { type: "button", text: "Pesar", onclick: function () { pesarFil(f); } }),
+            el("button", { type: "button", text: "Editar", onclick: function () { abrirFormFil(f); } }),
+            el("button", { type: "button", class: "del", text: "Excluir", onclick: function () { excluirFil(f); } })
+          ])
+        ]) : null
       ]));
     });
-    if (!lista.length) box.appendChild(el("div", { class: "empty", text: pronto ? "Nenhum filamento cadastrado. Toque em “Adicionar filamento” para lançar seus carretéis." : "Carregando estoque…" }));
+    if (!todos.length) box.appendChild(el("div", { class: "empty", text: pronto ? "Nenhum filamento cadastrado. Toque em “Adicionar filamento” para lançar seus carretéis." : "Carregando estoque…" }));
     $("e-kg").textContent = kg(totG);
     $("e-valor").textContent = brl.format(totV);
     $("backup-box").hidden = modoDados !== "local";
@@ -2094,7 +2219,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var f = filAtual();
     var sw = $("fil-sw");
     sw.className = "spool" + (f ? "" : " vazio"); sw.style.setProperty("--sw", f ? f.hex || "#888" : "transparent");
-    $("fil-esc-nome").textContent = f ? [f.cor, f.tipo].filter(Boolean).join(" · ") || "Filamento" : "Preço manual";
+    $("fil-esc-nome").textContent = f ? partesFil(f).material + " · " + corAcab(f) : "Preço manual";
     $("fil-esc-sub").textContent = f ? (f.marca || "Sem marca") + " · " + brl.format(porKg(f)) + "/kg · " + kg(f.gramas) : "Sem baixa no estoque";
     $("filamento").readOnly = !!f;
     if (f) {
@@ -2116,16 +2241,16 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function escolherFil(id) { $("fil-sel").value = id; fecharSheet("sh-esc"); aplicarFil(true); }
   function renderEsc() {
     var todos = listaFil(), atual = $("fil-sel").value, q = normTxt($("es-busca").value.trim()), precisa = ultimo.peso || 0;
-    var tipos = []; todos.forEach(function (f) { var t = (f.tipo || "").trim(); if (t && tipos.indexOf(t) < 0) tipos.push(t); });
-    tipos.sort(function (a, b) { return a.localeCompare(b, "pt-BR"); });
+    var tipos = []; todos.forEach(function (f) { var t = partesFil(f).material; if (t && tipos.indexOf(t) < 0) tipos.push(t); });
     if (tipos.indexOf(escTipo) < 0) escTipo = "";
     var ch = $("es-tipos"); ch.textContent = ""; ch.hidden = tipos.length < 2;
     [""].concat(tipos).forEach(function (t) {
       ch.appendChild(el("button", { type: "button", "aria-pressed": t === escTipo ? "true" : "false", text: t || "Todos", onclick: function () { escTipo = t; renderEsc(); } }));
     });
     var lista = todos.filter(function (f) {
-      if (escTipo && (f.tipo || "").trim() !== escTipo) return false;
-      return !q || normTxt([f.cor, f.tipo, f.marca].join(" ")).indexOf(q) > -1;
+      var pt = partesFil(f);
+      if (escTipo && pt.material !== escTipo) return false;
+      return !q || normTxt([f.cor, pt.material, pt.acabamento, pt.linha, f.marca, f.tipo].join(" ")).indexOf(q) > -1;
     });
     // com estoque primeiro; os zerados vão para o fim
     lista.sort(function (a, b) { return (b.gramas > 0) - (a.gramas > 0); });
@@ -2138,8 +2263,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       var falta = precisa > 0 && f.gramas < precisa, baixo = f.gramas < minimo(f);
       box.appendChild(el("button", { type: "button", class: "esc-it", "aria-pressed": f.id === atual ? "true" : "false", onclick: function () { escolherFil(f.id); } }, [
         el("span", { class: "spool", style: "--sw:" + (f.hex || "#888"), "aria-hidden": "true" }),
-        el("span", null, [el("b", { text: [f.cor, f.tipo].filter(Boolean).join(" · ") || "Filamento" }),
-          el("small", { text: (f.marca || "Sem marca") + " · " + brl.format(porKg(f)) + "/kg" })]),
+        el("span", null, [el("b", { text: partesFil(f).material + " · " + corAcab(f) }),
+          el("small", { text: [f.marca || "Sem marca", partesFil(f).linha].filter(Boolean).join(" ") + " · " + brl.format(porKg(f)) + "/kg" })]),
         el("span", { class: "val" }, [kg(f.gramas), el("small", { class: falta || baixo ? "warn" : "", text: f.gramas <= 0 ? "sem estoque" : falta ? "não dá p/ esta peça" : baixo ? "acabando" : "" })])
       ]));
     });
