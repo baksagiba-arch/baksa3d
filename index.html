@@ -842,6 +842,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <button type="button" class="big-btn sec" id="salvar-cot">Só salvar</button>
       <button type="button" class="big-btn sec" id="abrir-venda">Já fechou: registrar venda</button>
     </div>
+    <button type="button" class="big-btn sec" id="descartar">Cancelar (só simulei)</button>
     <details class="wz-aj">
       <summary><span>Ver composição do custo (por peça)</span></summary>
     <div class="lines">
@@ -914,7 +915,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 67</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 68</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -4738,6 +4739,13 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     calcular(); salvar(); aplicarFil(false);
     irPasso(0); abrirAba("custo");
   }
+  // Cancelar (Giba, 02/12/2026): só avaliou o preço, não registra nada e a tela fica limpa
+  $("descartar").addEventListener("click", function () {
+    confirmar("Cancelar esta simulação?", "Nada é salvo e a tela fica limpa para a próxima. O que já foi salvo em Cotações continua lá.", [
+      { texto: "Cancelar e limpar", classe: "primary", acao: function () { zerarTudo(); toast("Simulação cancelada."); } },
+      { texto: "Voltar", acao: function () {} }
+    ], null, true);
+  });
   function novaCotacaoDoZero() {
     if (!contaSemSalvar()) { zerarTudo(); return; }
     confirmar("Começar outra cotação?", "A conta que está aberta (" + ($("nome").value.trim() || "peça sem nome") + ") ainda não foi salva.", [
