@@ -538,7 +538,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
 <div class="wrap">
   <header>
-    <div class="brand" aria-label="G3P: peças, pedidos e produção"><span class="g3p-tx"><span class="g3p-wm">G<b>3</b><em>P</em></span></span><span class="g3p-dir"><span class="g3p-by">by <img src="b3d.png" alt=""><b>Baksa 3D</b></span><span class="ver">Versão 72</span></span></div>
+    <div class="brand" aria-label="G3P: peças, pedidos e produção"><span class="g3p-tx"><span class="g3p-wm">G<b>3</b><em>P</em></span></span><span class="g3p-dir"><span class="g3p-by">by <img src="b3d.png" alt=""><b>Baksa 3D</b></span><span class="ver">Versão 73</span></span></div>
   </header>
 
   <button type="button" class="alerta info" id="alerta-cot" hidden><span class="ic" aria-hidden="true">?</span><span id="alerta-cot-txt"></span></button>
@@ -1893,8 +1893,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   // ao abrir o app, cada botão começa pela primeira aba (Cotações começa em Nova cotação)
   function catDe(aba) { for (var c in CATS) if (CATS[c].indexOf(aba) > -1) return c; return "vender"; }
   function abrirCat(c) { if (c === "mais") return abrirAba("mais"); var a = ultimaDaCat[c]; abrirAba(CATS[c].indexOf(a) > -1 ? a : CATS[c][0]); }
-  function abrirAba(nome) {
-    if (nome === "custo" && $("t-custo").getAttribute("aria-selected") !== "true" && typeof telaJaFeita === "function" && telaJaFeita()) { setTimeout(zerarTudo, 0); }
+  function abrirAba(nome, manter) {
+    // voltar para a Nova cotação vindo de outra tela: começa em branco (quem abre uma cotação salva chama com manter)
+    if (nome === "custo" && !manter && $("t-custo").getAttribute("aria-selected") !== "true" && typeof zerarTudo === "function") { setTimeout(zerarTudo, 0); }
     var cat = catDe(nome);
     ultimaDaCat[cat] = nome;
     try { localStorage.setItem("baksa3d.abasCat", JSON.stringify(ultimaDaCat)); } catch (e) {}
@@ -1932,7 +1933,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     try { a = localStorage.getItem("baksa3d.aba"); } catch (e) {}
     // o app sempre abre em Nova cotação (a não ser que o link já diga a tela)
     abrirAba(ABAS.indexOf(h) > -1 ? h : "custo");
-    setTimeout(function () { if (telaJaFeita()) zerarTudo(); }, 0);
+    // Giba (02/12/2026): sempre que abre, a Nova cotação começa toda em branco
+    setTimeout(function () { if (ABAS.indexOf(h) < 0) zerarTudo(); }, 0);
   })();
 
   /* ---------- Utilidades de tela ---------- */
@@ -3465,7 +3467,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   $("q-busca").addEventListener("input", function () { renderCotacoes(); });
   $("q-nova").addEventListener("click", function () { novaCotacaoDoZero(); });
   // Fechou: a cotação vira pedido com o cliente, o preço e o frete que já estão nela
-  function fechouCot(c) { carregarCotacao(c); irPasso(2); abrirAba("custo"); $("abrir-venda").click(); }
+  function fechouCot(c) { carregarCotacao(c); irPasso(2); abrirAba("custo", true); $("abrir-venda").click(); }
   function renderCotacoes() {
     $("q-ret-box").hidden = true;
     var todas = Object.keys(cache.cotacoes).map(function (k) { return cache.cotacoes[k]; })
@@ -3520,7 +3522,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         ]) : null,
         el("div", { class: "acts" }, [
           perdida ? el("button", { type: "button", text: "Reabrir", onclick: function () { marcarCot(c, { status: "aberta", retorno: Date.now(), enviado: Date.now(), alos: 0 }, "Cotação reaberta."); } }) : null,
-          el("button", { type: "button", text: "Abrir", onclick: function () { carregarCotacao(c); irPasso(2); abrirAba("custo"); } }),
+          el("button", { type: "button", text: "Abrir", onclick: function () { carregarCotacao(c); irPasso(2); abrirAba("custo", true); } }),
           el("button", { type: "button", text: c.orcNumero ? "PDF de novo (nova versão)" : "Orçamento PDF", onclick: function () { abrirOrc(c.id); } }),
           el("button", { type: "button", class: "del", text: "Excluir", onclick: function () {
             confirmar("Excluir cotação?", c.nome + " × " + c.qtd + " · " + brl.format(vTotal + vFrete), [
@@ -3970,7 +3972,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     $("nome").value = c.nome; prodUsado = normTxt(c.nome);
     setFotoPeca(c.foto || "");
     cotAtual = null; salvar(); sugNome();
-    irPasso(1); abrirAba("custo");
+    irPasso(1); abrirAba("custo", true);
     toast("“" + c.nome + "” carregado. Escolha a cor e confira a quantidade.");
   }
   // Ao escrever o nome da peça, sugere produtos que já existem
@@ -4417,7 +4419,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     $("cli-tel").value = cd.telefone || x.telefone || ""; $("cli-whats").value = cd.whatsapp || x.whatsapp || ""; $("cli-email").value = c.email; $("cli-resumo").value = "";
     $("cli-linha").value = c.linha;
     cotAtual = null; neg = { tipo: "venda", desc: 0 };
-    calcular(); salvar(); irPasso(1); abrirAba("custo"); toast("Cliente escolhido. Agora é só lançar a peça.");
+    calcular(); salvar(); irPasso(1); abrirAba("custo", true); toast("Cliente escolhido. Agora é só lançar a peça.");
   }
   // abre a ficha do cliente de um pedido em Clientes
   function verClienteDe(x) {
@@ -4668,7 +4670,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     gravar("clientes", id, Object.assign({}, velho, d)).then(function () { cliAberto = "id:" + id; fecharSheet("sh-cad"); renderClientes(); toast("Cadastro salvo."); });
   });
   /* ---------- Nova cotação em 3 passos: Cliente → Peça → Preço ---------- */
-  var passo = 0, passoSalvo = null;
+  var passo = 0, passoSalvo = null, voltarPasso = 0;
   try { passoSalvo = localStorage.getItem("baksa3d.passo"); } catch (e) {}
   // primeira vez nesta versão: se a tela já tem uma conta, abre direto na peça
   passo = passoSalvo == null ? (nomeCliForm() || $("peso").value ? 1 : 0) : Number(passoSalvo);
@@ -4737,8 +4739,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     if (!$("cli-nome").value.trim()) { toast("Escreva o nome do cliente."); $("cli-nome").focus(); return; }
     cotAtual = null; salvar(); irPasso(1);
   });
-  $("wz-rasc-zero").addEventListener("click", function () { zerarTudo(); renderQuem(); toast("Pronto, cotação nova em branco."); });
-  $("wz-rasc-seg").addEventListener("click", function () { $("wz-rasc").hidden = true; });
+  $("wz-rasc-zero").addEventListener("click", function () { voltarPasso = 0; zerarTudo(); renderQuem(); toast("Pronto, cotação nova em branco."); });
+  $("wz-rasc-seg").addEventListener("click", function () { $("wz-rasc").hidden = true; if (voltarPasso) { var v = voltarPasso; voltarPasso = 0; irPasso(v); } });
   $("wz-sem").addEventListener("click", function () { zerarCliForm(); cotAtual = null; salvar(); irPasso(1); });
   // peças que este cliente já comprou
   function cliDoForm() {
@@ -4781,7 +4783,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     $("peso").value = ""; $("embalagem").value = ""; $("frete").value = ""; $("pj-on").value = ""; $("pj-horas").value = ""; $("pj-min").value = ""; $("pj-so").value = ""; renderPj(); setFotoPeca("");
     cotAtual = null; neg = { tipo: "venda", desc: 0 };
     calcular(); salvar(); aplicarFil(false);
-    irPasso(0); abrirAba("custo");
+    irPasso(0); abrirAba("custo", true);
   }
   // Cancelar (Giba, 02/12/2026): só avaliou o preço, não registra nada e a tela fica limpa
   $("descartar").addEventListener("click", function () {
