@@ -262,6 +262,21 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; ma
 .vbtns button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .vbtns button.danger { background: var(--warn); border-color: var(--warn); color: #fff; }
 .item .pos { flex: none; min-width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font: 700 16px var(--f-display); }
+.fil-esc { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; cursor: pointer; }
+.fil-esc .spool, .esc-it .spool { width: 36px; height: 36px; border-radius: 50%; flex: none; background: radial-gradient(circle, var(--surface) 0 4px, var(--sw) 5px 13px, color-mix(in srgb, var(--sw) 70%, #000) 14px 17px); border: 1px solid var(--line); }
+.fil-esc .spool.vazio { background: repeating-linear-gradient(45deg, var(--line) 0 3px, transparent 3px 7px); }
+.fil-esc b, .esc-it b { display: block; font: 600 calc(16px * var(--fz)) var(--f-display); overflow-wrap: anywhere; }
+.fil-esc small, .esc-it small { display: block; color: var(--muted); font-size: calc(13px * var(--fz)); }
+.fil-esc em { font-style: normal; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.esc-card { gap: 12px; }
+#es-busca { font-family: var(--f-body); }
+.esc-card .lista { gap: 8px; }
+.esc-it { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; cursor: pointer; }
+.esc-it[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.esc-it .val { font: 500 calc(15px * var(--fz)) var(--f-num); white-space: nowrap; text-align: right; }
+.esc-it .val small { color: var(--muted); }
+.esc-it .val small.warn, .esc-it small.warn { color: var(--warn); }
+.esc-it .spool.manual { background: var(--accent-soft); display: grid; place-items: center; color: var(--accent); font: 700 15px var(--f-display); }
 .sw.inl { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; }
 .acts button.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: 400 calc(15px * var(--fz))/1.45 var(--f-body); padding: 10px 12px; resize: vertical; min-height: 80px; }
@@ -309,6 +324,7 @@ textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3
 .foto { flex: none; width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid var(--line); background: var(--bg); padding: 0; cursor: zoom-in; overflow: hidden; }
 .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pc-foto-row { display: flex; gap: 12px; align-items: center; }
+#sv-resumo .ln > span:last-child { white-space: normal; min-width: 0; overflow-wrap: anywhere; font-family: var(--f-body); }
 .mais-lista { display: grid; gap: 12px; }
 .mais-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; text-align: left; width: 100%; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; padding: 16px; cursor: pointer; font: inherit; }
 .mais-card i { font-style: normal; font-size: 26px; }
@@ -635,9 +651,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <p class="hint" id="tempo-eq">= 1,30 h</p>
     </div>
     <div class="field">
-      <label for="fil-sel">Filamento do estoque</label>
-      <div class="selwrap"><span class="sw" id="fil-sw" aria-hidden="true"></span>
-        <select id="fil-sel"><option value="">Preço manual (sem baixa no estoque)</option></select></div>
+      <label for="fil-esc">Filamento do estoque</label>
+      <button type="button" class="fil-esc" id="fil-esc"><span class="spool" id="fil-sw" aria-hidden="true"></span><span class="fe-txt"><b id="fil-esc-nome">Preço manual</b><small id="fil-esc-sub">Sem baixa no estoque</small></span><em aria-hidden="true">Trocar ›</em></button>
+      <select id="fil-sel" hidden><option value="">Preço manual (sem baixa no estoque)</option></select>
       <p class="hint" id="fil-info">Escolha um filamento para usar o preço dele e dar baixa no peso quando a venda for registrada.</p>
     </div>
     <div class="row2">
@@ -821,7 +837,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 55</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 57</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -979,16 +995,19 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     <h3 id="sv-titulo">Registrar venda</h3>
     <div class="lines" id="sv-resumo"></div>
     <div class="field"><label for="sv-cliente">Cliente</label><div class="inp"><input id="sv-cliente" class="txt" autocomplete="off" placeholder="Nome do cliente"></div></div>
-    <div class="row2">
-      <div class="field"><label for="sv-tel">Telefone</label><div class="inp"><input id="sv-tel" class="txt" type="tel" inputmode="tel" autocomplete="off" placeholder="(11) 99999-9999"></div></div>
-      <div class="field"><label for="sv-prazo">Prazo de entrega</label><div class="inp"><input id="sv-prazo" class="txt" type="date"></div></div>
-    </div>
+    <div class="field"><label for="sv-tel">Telefone</label><div class="inp"><input id="sv-tel" class="txt" type="tel" inputmode="tel" autocomplete="off" placeholder="(11) 99999-9999"></div></div>
+    <div class="field"><label for="sv-prazo">Prazo de entrega</label><div class="inp"><input id="sv-prazo" class="txt" type="date"></div></div>
+    <div class="lines"><div class="ln total"><span>Total do pedido</span><span id="sv-total"></span></div></div>
+    <details class="wz-aj" id="sv-mais">
+      <summary><span>Frete e pagamento <small id="sv-mais-res"></small></span></summary>
+      <div class="grid">
     <div class="field"><label for="sv-frete">Frete</label><div class="inp"><span class="pre">R$</span><input id="sv-frete" inputmode="decimal" placeholder="0,00"></div>
       <p class="hint">Somado ao total do pedido, sem margem nem impostos.</p></div>
-    <div class="lines"><div class="ln total"><span>Total do pedido</span><span id="sv-total"></span></div></div>
     <div class="field"><label for="sv-cond">Condição de pagamento</label><div class="selwrap"><select id="sv-cond"><option value="pf">PF: 50% de entrada + saldo na entrega</option><option value="avista">À vista antecipado</option><option value="pj">PJ: 3x (entrada / 21 DD / 42 DD)</option></select></div>
       <p class="hint" id="sv-cond-info"></p></div>
-    <div class="field"><label for="sv-receb">Recebido agora</label><div class="inp"><span class="pre">R$</span><input id="sv-receb" inputmode="decimal" placeholder="0,00"></div>
+      </div>
+    </details>
+    <div class="field"><label for="sv-receb">Quanto ele pagou agora?</label><div class="inp"><span class="pre">R$</span><input id="sv-receb" inputmode="decimal" placeholder="0,00"></div>
       <div class="chips" id="sv-receb-chips"><button type="button" data-f="0">Nada</button><button type="button" data-f="0.5">Metade (sinal)</button><button type="button" data-f="1">Tudo</button></div>
       <p class="hint" id="sv-falta"></p></div>
     <div class="field" id="sv-forma-box" hidden><label for="sv-forma">Forma de pagamento</label><div class="selwrap"><select id="sv-forma"><option>Pix</option><option>Dinheiro</option><option>Cartão de crédito</option><option>Cartão de débito</option><option>Transferência</option><option>Outro</option></select></div></div>
@@ -998,6 +1017,16 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <button type="button" class="primary" id="sv-ok">Confirmar venda</button>
       <button type="button" id="sv-cancelar">Cancelar</button>
     </div>
+  </div>
+</div>
+
+<div class="sheet" id="sh-esc" hidden role="dialog" aria-modal="true" aria-labelledby="es-titulo">
+  <div class="card esc-card">
+    <h3 id="es-titulo">Escolher filamento</h3>
+    <div class="inp"><input id="es-busca" type="search" placeholder="Buscar cor, tipo ou marca" aria-label="Buscar filamento" autocomplete="off"></div>
+    <div class="chips peq" id="es-tipos"></div>
+    <div class="lista" id="es-lista"></div>
+    <div class="vbtns"><button type="button" id="es-fechar">Fechar</button></div>
   </div>
 </div>
 
@@ -1813,11 +1842,11 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function porKg(f) { return +f.valorCarretel || 0; }
   function abrirSheet(id) { $(id).hidden = false; }
   function fecharSheet(id) { $(id).hidden = true; }
-  ["sh-fil", "sh-venda", "sh-conf", "sh-pag", "sh-foto", "sh-cli", "sh-orc", "sh-prop", "sh-falha", "sh-cad"].forEach(function (id) {
+  ["sh-fil", "sh-venda", "sh-conf", "sh-pag", "sh-foto", "sh-cli", "sh-orc", "sh-prop", "sh-falha", "sh-cad", "sh-esc"].forEach(function (id) {
     $(id).addEventListener("click", function (e) { if (e.target === this) fecharSheet(id); });
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") ["sh-fil", "sh-venda", "sh-conf", "sh-pag", "sh-foto", "sh-cli", "sh-orc", "sh-prop", "sh-falha", "sh-cad"].forEach(fecharSheet);
+    if (e.key === "Escape") ["sh-fil", "sh-venda", "sh-conf", "sh-pag", "sh-foto", "sh-cli", "sh-orc", "sh-prop", "sh-falha", "sh-cad", "sh-esc"].forEach(fecharSheet);
   });
 
   // confirmação dentro da página (o app não usa janelas do navegador)
@@ -2064,7 +2093,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function aplicarFil(trocou) {
     var f = filAtual();
     var sw = $("fil-sw");
-    sw.className = "sw" + (f ? "" : " vazio"); sw.style.setProperty("--sw", f ? f.hex || "#888" : "transparent");
+    sw.className = "spool" + (f ? "" : " vazio"); sw.style.setProperty("--sw", f ? f.hex || "#888" : "transparent");
+    $("fil-esc-nome").textContent = f ? [f.cor, f.tipo].filter(Boolean).join(" · ") || "Filamento" : "Preço manual";
+    $("fil-esc-sub").textContent = f ? (f.marca || "Sem marca") + " · " + brl.format(porKg(f)) + "/kg · " + kg(f.gramas) : "Sem baixa no estoque";
     $("filamento").readOnly = !!f;
     if (f) {
       $("filamento").value = numN.format(Math.round(porKg(f) * 100) / 100);
@@ -2080,15 +2111,51 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   $("fil-sel").addEventListener("change", function () { aplicarFil(true); });
 
+  // Escolher o filamento numa tela própria, como a do Estoque: carretel com a cor, busca e filtro por tipo
+  var escTipo = "";
+  function escolherFil(id) { $("fil-sel").value = id; fecharSheet("sh-esc"); aplicarFil(true); }
+  function renderEsc() {
+    var todos = listaFil(), atual = $("fil-sel").value, q = normTxt($("es-busca").value.trim()), precisa = ultimo.peso || 0;
+    var tipos = []; todos.forEach(function (f) { var t = (f.tipo || "").trim(); if (t && tipos.indexOf(t) < 0) tipos.push(t); });
+    tipos.sort(function (a, b) { return a.localeCompare(b, "pt-BR"); });
+    if (tipos.indexOf(escTipo) < 0) escTipo = "";
+    var ch = $("es-tipos"); ch.textContent = ""; ch.hidden = tipos.length < 2;
+    [""].concat(tipos).forEach(function (t) {
+      ch.appendChild(el("button", { type: "button", "aria-pressed": t === escTipo ? "true" : "false", text: t || "Todos", onclick: function () { escTipo = t; renderEsc(); } }));
+    });
+    var lista = todos.filter(function (f) {
+      if (escTipo && (f.tipo || "").trim() !== escTipo) return false;
+      return !q || normTxt([f.cor, f.tipo, f.marca].join(" ")).indexOf(q) > -1;
+    });
+    // com estoque primeiro; os zerados vão para o fim
+    lista.sort(function (a, b) { return (b.gramas > 0) - (a.gramas > 0); });
+    var box = $("es-lista"); box.textContent = "";
+    if (!q && !escTipo) box.appendChild(el("button", { type: "button", class: "esc-it", "aria-pressed": atual ? "false" : "true", onclick: function () { escolherFil(""); } }, [
+      el("span", { class: "spool manual", "aria-hidden": "true", text: "R$" }),
+      el("span", null, [el("b", { text: "Preço manual" }), el("small", { text: "Você digita o preço do kg, sem baixa no estoque" })]), el("span")
+    ]));
+    lista.forEach(function (f) {
+      var falta = precisa > 0 && f.gramas < precisa, baixo = f.gramas < minimo(f);
+      box.appendChild(el("button", { type: "button", class: "esc-it", "aria-pressed": f.id === atual ? "true" : "false", onclick: function () { escolherFil(f.id); } }, [
+        el("span", { class: "spool", style: "--sw:" + (f.hex || "#888"), "aria-hidden": "true" }),
+        el("span", null, [el("b", { text: [f.cor, f.tipo].filter(Boolean).join(" · ") || "Filamento" }),
+          el("small", { text: (f.marca || "Sem marca") + " · " + brl.format(porKg(f)) + "/kg" })]),
+        el("span", { class: "val" }, [kg(f.gramas), el("small", { class: falta || baixo ? "warn" : "", text: f.gramas <= 0 ? "sem estoque" : falta ? "não dá p/ esta peça" : baixo ? "acabando" : "" })])
+      ]));
+    });
+    if (!lista.length) box.appendChild(el("div", { class: "empty", text: todos.length ? "Nenhum filamento com esse nome." : "Nenhum filamento no estoque ainda. Cadastre em Mais › Estoque." }));
+  }
+  $("fil-esc").addEventListener("click", function () { $("es-busca").value = ""; escTipo = ""; renderEsc(); abrirSheet("sh-esc"); $("es-lista").scrollTop = 0; });
+  $("es-busca").addEventListener("input", renderEsc);
+  $("es-fechar").addEventListener("click", function () { fecharSheet("sh-esc"); });
+
   /* ---------- Registrar venda / pedido ---------- */
   function totalPedido() { return ultimo.total + (ultimo.projeto || 0) + parse($("sv-frete").value); }
   function resumoVenda() {
     var u = ultimo, f = filAtual(), box = $("sv-resumo"); box.textContent = "";
     [["Peça", ($("nome").value.trim() || "Peça sem nome") + " × " + u.q],
      ["Valor das peças", brl.format(u.total)]].concat(u.projeto > 0 ? [["Projeto (" + pjT(u.pjHoras) + ")", brl.format(u.projeto)]] : []).concat([
-     ["Filamento", f ? filLabel(f) : "Manual (sem baixa)"],
-     ["Consumo", kg(u.peso) + " · " + hm(u.tempo)],
-     ["Impressora", IMPS[imp].nome]
+     ["Produção", IMPS[imp].nome + " · " + hm(u.tempo) + " · " + kg(u.peso) + " de " + (f ? filLabel(f) : "filamento sem baixa")]
     ]).forEach(function (r) { box.appendChild(el("div", { class: "ln" }, [el("span", { text: r[0] }), el("span", { text: r[1] })])); });
     atualizaReceb();
     var av = "";
@@ -2117,11 +2184,19 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     // prazo: o combinado no orçamento ou, sem ele, quando a fila da impressora deixa a peça pronta
     var sug = sugestaoPrazo(imp, ultimo.tempo);
     $("sv-prazo").value = cc && cc.orc && cc.orc.prazo || sug.data;
+    $("sv-mais").open = false;
     resumoVenda();
     abrirSheet("sh-venda");
   });
   function centavos(v) { return Math.round(v * 100) / 100; }
+  var COND_CURTA = { pf: "50% + saldo na entrega", avista: "à vista antecipado", pj: "PJ 3x" };
+  function resumoSvMais() {
+    var fr = parse($("sv-frete").value);
+    $("sv-mais-res").textContent = (fr > 0 ? "frete " + brl.format(fr) : "sem frete") + " · " + (COND_CURTA[$("sv-cond").value] || "");
+  }
+  $("sv-cond").addEventListener("change", resumoSvMais);
   function atualizaReceb() {
+    resumoSvMais();
     var t = totalPedido(), r = Math.min(parse($("sv-receb").value), t);
     $("sv-total").textContent = brl.format(t);
     $("sv-forma-box").hidden = !(r > 0);
