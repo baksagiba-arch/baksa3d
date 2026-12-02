@@ -915,7 +915,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 68</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 69</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -935,6 +935,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <button type="button" data-f="perdida" aria-pressed="false">Perdidas</button>
     </div>
     <div class="inp"><input id="q-busca" class="txt" type="search" autocomplete="off" placeholder="Buscar peça ou cliente" aria-label="Buscar cotação"></div>
+    <div class="rasc" id="q-dup" hidden></div>
     <div id="q-lista" class="lista"></div>
   </div>
 
@@ -3472,6 +3473,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     });
     // esperando: as que já passaram da hora do alô primeiro
     if (cotFiltro === "aberta") lista.sort(function (a, b) { return etapaCot(b) - etapaCot(a) || (b.criado || 0) - (a.criado || 0); });
+    renderDupCot(todas);
     var box = $("q-lista"); box.textContent = "";
     lista.forEach(function (c) {
       var virou = c.status === "pedido", perdida = c.status === "perdida", aberta = !virou && !perdida;
@@ -3518,6 +3520,35 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     if (!lista.length) box.appendChild(el("div", { class: "empty", text: !pronto ? "Carregando cotações…" : busca ? "Nenhuma cotação encontrada." : cotFiltro === "aberta" ? "Nenhuma cotação esperando resposta. Toque em + Nova cotação para começar." : cotFiltro === "pedido" ? "Nenhuma cotação virou pedido ainda." : "Nenhuma cotação perdida." }));
   }
   /* ---------- Retorno das cotações: quem ainda não respondeu ---------- */
+  // Cotações repetidas (Giba, 02/12/2026): abertas com TODOS os dados de entrada idênticos (tempo, peso, filamento, cliente...)
+  function renderDupCot(todas) {
+    var box = $("q-dup"), g = {};
+    todas.forEach(function (c) { if ((c.status || "aberta") !== "aberta" || !c.entradas) return; var k = c.assinatura || assinatura(c.entradas); (g[k] = g[k] || []).push(c); });
+    var grupos = Object.keys(g).map(function (k) { return g[k]; }).filter(function (l) { return l.length > 1; });
+    box.textContent = "";
+    box.hidden = cotFiltro !== "aberta" || !grupos.length;
+    if (box.hidden) return;
+    box.appendChild(el("span", null, [el("b", { text: "Cotações repetidas em aberto" }), " (todos os dados iguais):"]));
+    grupos.forEach(function (l) {
+      // l vem da mais nova para a mais antiga
+      var nova = l[0], velhas = l.slice(1), quem = nova.cliente || nova.empresa || nova.whatsapp || nova.telefone || "Sem cliente";
+      box.appendChild(el("div", { class: "aviso-cli" }, [
+        el("div", { text: quem + " · " + nova.nome + ": " + l.length + " cotações iguais" }),
+        el("button", { type: "button", class: "mini", text: "Ficar com a mais nova", onclick: function () {
+          confirmar("Ficar só com a mais nova?", "Apaga " + velhas.length + (velhas.length === 1 ? " cotação antiga" : " cotações antigas") + " de " + nova.nome + " para " + quem + ". Fica a de " + dataBR(nova.criado) + ". O número do orçamento e os alôs já dados passam para ela.", [
+            { texto: "Apagar as antigas", classe: "primary", acao: function () {
+              var extra = {};
+              velhas.forEach(function (v) { ["orcNumero", "orc", "enviado", "alos", "retorno"].forEach(function (k) { if (nova[k] == null && extra[k] == null && v[k] != null) extra[k] = v[k]; }); });
+              var pr = Object.keys(extra).length ? gravar("cotacoes", nova.id, Object.assign({}, nova, extra)) : Promise.resolve();
+              pr.then(function () { return Promise.all(velhas.map(function (v) { return apagar("cotacoes", v.id); })); })
+                .then(function () { toast("Pronto: ficou só a mais nova."); renderCotacoes(); }).catch(function () {});
+            } },
+            { texto: "Voltar", acao: function () {} }
+          ], null, true);
+        } })
+      ]));
+    });
+  }
   function chaveCot(c) { return ((c.cliente || c.telefone || c.whatsapp || "") + "|" + (c.nome || "")).toLowerCase().trim(); }
   function isoDe(ms) { var d = new Date(ms); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
   function diasDesde(ms) { return -diasAte(isoDe(ms)); }
