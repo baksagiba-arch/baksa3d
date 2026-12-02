@@ -272,7 +272,10 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; ma
 .grp-mat { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 10px 2px -2px; color: var(--accent); font-size: calc(15px * var(--fz)); }
 .grp-mat span { color: var(--muted); font: 500 calc(13px * var(--fz)) var(--f-body); letter-spacing: 0; text-transform: none; }
 .opc-t { color: var(--muted); font-weight: 400; }
-#e-mats { margin-top: 4px; }
+#e-mats { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 4; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 4px -16px 0; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+#e-mats::-webkit-scrollbar { display: none; }
+#e-mats button { flex: none; }
+.fr-sig { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 5px; background: var(--ink); color: var(--surface); font: 700 calc(11px * var(--fz))/1.7 var(--f-body); letter-spacing: .04em; vertical-align: 2px; }
 #e-mats button { font-family: var(--f-body); }
 .paleta { display: flex; flex-wrap: wrap; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
 .pal-c { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); background: var(--sw); padding: 0; cursor: pointer; position: relative; }
@@ -2141,7 +2144,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var ch = $("e-mats"); ch.textContent = ""; ch.hidden = mats.length < 2;
     mats.forEach(function (m) {
       var n = todos.filter(function (x) { return partesFil(x).material === m; }).length;
-      ch.appendChild(el("button", { type: "button", "aria-pressed": m === estMat ? "true" : "false", onclick: function () { estMat = m; renderEstoque(); window.scrollTo(0, $("e-mats").getBoundingClientRect().top + scrollY - 90); } },
+      ch.appendChild(el("button", { type: "button", "aria-pressed": m === estMat ? "true" : "false", onclick: function () { estMat = m; renderEstoque(); var pp = $("e-paleta"); if (scrollY > pp.getBoundingClientRect().top + scrollY - 80) window.scrollTo(0, pp.getBoundingClientRect().top + scrollY - 80); } },
         [document.createTextNode(m), el("span", { class: "n", text: n })]));
     });
     var lista = todos.filter(function (x) { return partesFil(x).material === estMat; });
@@ -2170,7 +2173,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         el("button", { type: "button", class: "fr-top", "aria-expanded": aberto ? "true" : "false", onclick: function () { estAberto = aberto ? null : f.id; renderEstoque(); } }, [
           el("span", { class: "spool", style: "--sw:" + (f.hex || "#888"), "aria-hidden": "true" }),
           el("span", { class: "fr-nome" }, [
-            el("b", null, [document.createTextNode(f.cor || "Sem cor"), null]),
+            el("b", null, [el("span", { class: "fr-sig", text: pt.material }), document.createTextNode(f.cor || "Sem cor")]),
             el("small", { text: [f.marca || "Sem marca", pt.linha].filter(Boolean).join(" · ") })
           ]),
           el("span", { class: "fr-val" }, [el("b", { text: kg(f.gramas) }), el("small", { text: baixo ? (f.gramas <= 0 ? "sem estoque" : "acabando") : brl.format(porKg(f)) + "/kg" })])
