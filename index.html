@@ -327,6 +327,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; ma
 .st-painel button.zero { opacity: .55; }
 #sv-receb-chips button, #pg-chips button { font-family: var(--f-body); }
 #cl-lista .val .meta { font-family: var(--f-body); }
+.rasc { display: grid; gap: 8px; background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; }
+.rasc .big-btn { font-size: calc(14.5px * var(--fz)); padding: 10px 6px; }
 .sec-par .big-btn { font-size: calc(14.5px * var(--fz)); padding-left: 6px; padding-right: 6px; }
 .sw.inl { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; }
 .acts button.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
@@ -631,6 +633,10 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
   <section id="wz-0" aria-labelledby="h-quem">
     <h2 id="h-quem">Para quem é a cotação?</h2>
+    <div class="rasc" id="wz-rasc" hidden>
+      <span>Ainda está na tela: <b id="wz-rasc-nome"></b></span>
+      <div class="row2"><button type="button" class="big-btn sec" id="wz-rasc-zero">Começar do zero</button><button type="button" class="big-btn sec" id="wz-rasc-seg">Continuar com ela</button></div>
+    </div>
     <div class="inp"><input id="wz-busca" class="txt" type="search" autocomplete="off" placeholder="Buscar cliente cadastrado" aria-label="Buscar cliente cadastrado"></div>
     <span class="lbl" id="wz-ult">Últimos clientes</span>
     <div class="wz-lista" id="wz-lista"></div>
@@ -891,7 +897,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 64</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 65</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -1845,6 +1851,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function catDe(aba) { for (var c in CATS) if (CATS[c].indexOf(aba) > -1) return c; return "vender"; }
   function abrirCat(c) { if (c === "mais") return abrirAba("mais"); var a = ultimaDaCat[c]; abrirAba(CATS[c].indexOf(a) > -1 ? a : CATS[c][0]); }
   function abrirAba(nome) {
+    if (nome === "custo" && $("t-custo").getAttribute("aria-selected") !== "true" && typeof telaJaFeita === "function" && telaJaFeita()) { setTimeout(zerarTudo, 0); }
     var cat = catDe(nome);
     ultimaDaCat[cat] = nome;
     try { localStorage.setItem("baksa3d.abasCat", JSON.stringify(ultimaDaCat)); } catch (e) {}
@@ -4588,6 +4595,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   // lista de clientes para escolher com um toque
   function renderQuem() {
     var box = $("wz-lista"); if (!box) return; box.textContent = "";
+    // peça de outra cotação ainda na tela: pergunta se começa do zero (não apaga sozinho, pode ser rascunho)
+    var nm = $("nome").value.trim();
+    $("wz-rasc").hidden = !nm; $("wz-rasc-nome").textContent = nm;
     var b = normTxt($("wz-busca").value), todos = clientes();
     var lista = todos.filter(function (c) {
       if (!b) return true;
@@ -4617,6 +4627,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     if (!$("cli-nome").value.trim()) { toast("Escreva o nome do cliente."); $("cli-nome").focus(); return; }
     cotAtual = null; salvar(); irPasso(1);
   });
+  $("wz-rasc-zero").addEventListener("click", function () { zerarTudo(); renderQuem(); toast("Pronto, cotação nova em branco."); });
+  $("wz-rasc-seg").addEventListener("click", function () { $("wz-rasc").hidden = true; });
   $("wz-sem").addEventListener("click", function () { zerarCliForm(); cotAtual = null; salvar(); irPasso(1); });
   // peças que este cliente já comprou
   function cliDoForm() {
