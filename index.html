@@ -914,6 +914,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     <button type="button" class="big-btn" id="novo-fil">Adicionar filamento</button>
     <div class="chips" id="e-mats" role="group" aria-label="Material"></div>
     <div class="paleta" id="e-paleta" aria-label="Paleta de cores"></div>
+    <p class="hint" id="e-dica">Toque numa cor da paleta para ir até o filamento. Toque no filamento para abrir os botões: Entrada (chegou carretel), Pesar (corrigir o saldo), Editar e Excluir.</p>
     <div id="e-lista" class="lista"></div>
     <p class="hint center" id="e-modo"></p>
     <section id="backup-box" hidden>
@@ -2149,7 +2150,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     });
     var lista = todos.filter(function (x) { return partesFil(x).material === estMat; });
     // paleta: toque numa cor para ir até o carretel
-    var pal = $("e-paleta"); pal.textContent = ""; pal.hidden = !lista.length;
+    var pal = $("e-paleta"); pal.textContent = ""; pal.hidden = !lista.length; $("e-dica").hidden = !lista.length;
     lista.forEach(function (f) {
       pal.appendChild(el("button", { type: "button", class: "pal-c" + (f.gramas < minimo(f) ? " baixo" : ""), style: "--sw:" + (f.hex || "#888"), title: corAcab(f), "aria-label": corAcab(f) + ", " + kg(f.gramas), onclick: function () {
         estAberto = f.id; renderEstoque();
