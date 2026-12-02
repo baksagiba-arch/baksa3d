@@ -329,6 +329,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; ma
 #cl-lista .val .meta { font-family: var(--f-body); }
 .rasc { display: grid; gap: 8px; background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; }
 .rasc .big-btn { font-size: calc(14.5px * var(--fz)); padding: 10px 6px; }
+.rs-lista { display: grid; gap: 6px; margin: 8px 0 12px; }
+.rs-it { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.rs-it input { width: 20px; height: 20px; accent-color: var(--accent); }
+.rs-it small { color: var(--muted); }
+.big-btn.danger { background: var(--warn); border-color: var(--warn); color: #fff; }
 .sec-par .big-btn { font-size: calc(14.5px * var(--fz)); padding-left: 6px; padding-right: 6px; }
 .sw.inl { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; }
 .acts button.go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
@@ -557,6 +562,12 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <p class="hint">Baixa uma cópia de tudo (filamentos, cotações, pedidos, produtos e clientes) num arquivo. Guarde no Drive ou mande para você no WhatsApp.</p>
       <button type="button" class="big-btn sec" id="aj-bk-exp">Baixar backup agora</button>
     </section>
+    <details class="wz-aj reset-box" id="rs-box">
+      <summary><span>Começar do zero (apagar dados de teste)</span></summary>
+      <p class="hint">Marque o que apagar. Antes de apagar, o app baixa um backup de tudo. Ajustes, máquinas e custos fixos não mudam.</p>
+      <div class="rs-lista" id="rs-lista"></div>
+      <button type="button" class="big-btn danger" id="rs-ok">Apagar o que está marcado</button>
+    </details>
   </div>
 
   <div id="tab-sugestoes" role="tabpanel" aria-labelledby="t-sugestoes" class="panel" hidden>
@@ -897,7 +908,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 65</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 66</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -4018,6 +4029,39 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var rec = listaPed().reduce(function (t, p) { return t + falta(p); }, 0);
     $("mc-dinheiro").textContent = (rec > 0 ? "A receber " + brl.format(rec) : "Nada a receber") + " · resumo e vendas";
   }
+  // Reset: apaga o que for marcado, sempre com backup antes e confirmação digitando APAGAR
+  var RS = [
+    { c: "cotacoes", n: "Cotações", on: true }, { c: "pedidos", n: "Pedidos e pagamentos", on: true },
+    { c: "clientes", n: "Cadastro de clientes", on: false }, { c: "catalogo", n: "Produtos", on: true },
+    { c: "fila", n: "Peças próprias na fila", on: true }, { c: "falhas", n: "Registro de falhas", on: true },
+    { c: "filamentos", n: "Estoque de filamentos", on: false }
+  ];
+  function renderReset() {
+    var box = $("rs-lista"); box.textContent = "";
+    RS.forEach(function (r) {
+      var n = Object.keys(cache[r.c] || {}).length;
+      var cb = el("input", { type: "checkbox" }); cb.checked = r.on; cb.onchange = function () { r.on = cb.checked; };
+      box.appendChild(el("label", { class: "rs-it" }, [cb, el("span", { text: r.n }), el("small", { text: n + (n === 1 ? " registro" : " registros") })]));
+    });
+  }
+  $("rs-box").addEventListener("toggle", function () { if ($("rs-box").open) renderReset(); });
+  $("rs-ok").addEventListener("click", function () {
+    var alvo = RS.filter(function (r) { return r.on && Object.keys(cache[r.c] || {}).length; });
+    if (!alvo.length) { toast("Nada marcado para apagar."); return; }
+    var total = alvo.reduce(function (t, r) { return t + Object.keys(cache[r.c]).length; }, 0);
+    $("aj-bk-exp").click();
+    confirmar("Apagar " + total + " registros?", "Vai apagar: " + alvo.map(function (r) { return r.n.toLowerCase(); }).join(", ") + ". O backup acabou de ser baixado. Para confirmar, digite APAGAR.", [
+      { texto: "Apagar", classe: "danger", acao: function (v, raw) {
+        if (String(raw || "").trim().toUpperCase() !== "APAGAR") { toast("Não apagou: precisa digitar APAGAR."); return; }
+        var ps = [];
+        alvo.forEach(function (r) { Object.keys(cache[r.c]).forEach(function (id) { ps.push(apagar(r.c, id)); }); });
+        Promise.all(ps).then(function () {
+          zerarTudo(); try { localStorage.removeItem("baksa3d.telaFeita"); } catch (e) {}
+          renderReset(); toast("Pronto. " + total + " registros apagados. O app começa do zero.");
+        });
+      } }
+    ], { label: "Digite APAGAR", tipo: "text", modo: "text", valor: "" });
+  });
   $("aj-bk-exp").addEventListener("click", function () {
     var dados = { app: "baksa3d", versao: 1, exportado: new Date().toISOString() };
     COLS.forEach(function (c) { dados[c] = cache[c]; });
