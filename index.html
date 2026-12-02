@@ -897,12 +897,12 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
             <div class="inp"><input id="pj-margem" inputmode="decimal" placeholder="0"><span class="u">%</span></div></div>
         </div>
         <div class="row2">
-          <div class="field"><label for="pj-ia">Claude Pro por mês</label>
+          <div class="field"><label for="pj-ia">IAs por mês (Claude e outras)</label>
             <div class="inp"><span class="pre">R$</span><input id="pj-ia" inputmode="decimal" placeholder="0,00"></div></div>
-          <div class="field"><label for="pj-iah">Horas de projeto no mês</label>
+          <div class="field"><label for="pj-iah">Dividir as IAs por</label>
             <div class="inp"><input id="pj-iah" inputmode="decimal" placeholder="0"><span class="u">h</span></div></div>
         </div>
-        <p class="hint">Projeto cobrado na cotação: horas × (hora de projeto + Claude Pro ÷ horas de projeto no mês), mais a margem do projeto e os mesmos impostos da peça.</p>
+        <p class="hint">Todos os valores do projeto podem ser mudados aqui quando quiser. Projeto cobrado na cotação: horas × (hora de projeto + IAs ÷ horas), mais a margem do projeto e os mesmos impostos da peça. 720 h = o mês todo (30 dias), porque as IAs servem para outras coisas também.</p>
         <div class="field"><label for="impostos">Impostos</label>
           <div class="inp"><input id="impostos" inputmode="decimal"><span class="u">%</span></div></div>
         <div class="field"><label for="margemMin">Margem mínima para desconto</label>
@@ -1456,12 +1456,12 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
 
   /* ---------- Projeto (desenho da peça) ---------- */
-  // horas × (hora de projeto + Claude Pro ÷ horas de projeto no mês), mais a margem do projeto; fica fora da conta da peça
+  // horas × (hora de projeto + IAs ÷ horas do mês), mais a margem do projeto; fica fora da conta da peça
   var PJ_KEY = "baksa3d.projeto", PJ_CFG = ["pj-hora", "pj-margem", "pj-ia", "pj-iah"];
   function carregarPj() {
     var s = {}; try { s = JSON.parse(localStorage.getItem(PJ_KEY) || "{}") || {}; } catch (e) {}
-    // hora de projeto R$ 75 e Claude Pro R$ 125/mês (Giba, 01/12/2026)
-    var PJ_PADRAO = { "pj-hora": 75, "pj-ia": 125 };
+    // hora de projeto R$ 75 e Claude Pro R$ 125/mês (Giba, 01/12/2026); IAs divididas pelo mês todo, 720 h (Giba, 02/12/2026)
+    var PJ_PADRAO = { "pj-hora": 75, "pj-ia": 125, "pj-iah": 720 };
     PJ_CFG.forEach(function (k) { var v = s[k] != null && s[k] !== "" ? s[k] : PJ_PADRAO[k]; $(k).value = v != null ? numN.format(v) : ""; });
   }
   function salvarPj() {
@@ -1553,7 +1553,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var frete = parse($("frete").value); // frete soma sem margem nem impostos
     var pj = pjForm(), pjv = pj.valor;
     $("pj-conta").textContent = !pj.hora ? "Falta o valor da sua hora de projeto: coloque em Mais › Ajustes." :
-      pjT(pj.h) + " × " + brl.format(pj.hora + pj.iaH) + "/h" + (pj.iaH ? " (hora " + brl.format(pj.hora) + " + Claude Pro " + brl.format(pj.iaH) + ")" : "") + (pj.m ? " + margem " + numN.format(pj.m) + "%" : "") + (pj.imp ? " + impostos " + numN.format(pj.imp) + "%" : "") + " = " + brl.format(pjv);
+      pjT(pj.h) + " × " + brl.format(pj.hora + pj.iaH) + "/h" + (pj.iaH ? " (hora " + brl.format(pj.hora) + " + IAs " + brl.format(pj.iaH) + ")" : "") + (pj.m ? " + margem " + numN.format(pj.m) + "%" : "") + (pj.imp ? " + impostos " + numN.format(pj.imp) + "%" : "") + " = " + brl.format(pjv);
     $("box-pj").hidden = !(pjv > 0);
     $("op-pj").textContent = pjT(pj.h);
     $("r-pj").textContent = brl.format(pjv);
