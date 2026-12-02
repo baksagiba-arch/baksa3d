@@ -277,9 +277,24 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; ma
 .paleta { display: flex; flex-wrap: wrap; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
 .pal-c { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); background: var(--sw); padding: 0; cursor: pointer; position: relative; }
 .pal-c.baixo::after { content: ""; position: absolute; right: -3px; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--warn); border: 2px solid var(--surface); }
-.fil-campos { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 0 52px; }
-.fil-campos span { font-size: calc(12.5px * var(--fz)); padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
-.fil-campos .fc-ac { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 600; }
+#e-lista { gap: 6px; }
+.fil-row { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.fil-row.aberto { border-color: var(--accent); }
+.fil-row.realce { box-shadow: 0 0 0 3px var(--accent); }
+.fr-top { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; width: 100%; background: none; border: 0; padding: 8px 12px 6px; text-align: left; color: var(--ink); font: inherit; cursor: pointer; }
+.fr-top .spool { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle, var(--surface) 0 3px, var(--sw) 4px 11px, color-mix(in srgb, var(--sw) 70%, #000) 12px 14px); border: 1px solid var(--line); }
+.fr-nome { min-width: 0; }
+.fr-nome b { display: block; font: 600 calc(15.5px * var(--fz))/1.2 var(--f-display); overflow-wrap: anywhere; }
+.fr-nome small, .fr-val small { display: block; color: var(--muted); font-size: calc(12.5px * var(--fz)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-ac { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 calc(11.5px * var(--fz))/1.6 var(--f-body); vertical-align: 1px; }
+.fr-val { text-align: right; }
+.fr-val b { font: 600 calc(15px * var(--fz)) var(--f-body); white-space: nowrap; }
+.fil-row.baixo .fr-val b, .fil-row.baixo .fr-val small { color: var(--warn); }
+.fil-row .bar-est { margin: 0 12px 8px 52px; height: 4px; }
+.fr-mais { display: grid; gap: 8px; padding: 0 12px 12px; }
+.fr-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.fr-acts button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 8px 4px; font: 500 calc(13.5px * var(--fz)) var(--f-body); cursor: pointer; }
+.fr-acts button.del { color: var(--warn); }
 #es-busca { font-family: var(--f-body); }
 .esc-card .lista { gap: 8px; }
 .esc-it { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; cursor: pointer; }
@@ -848,7 +863,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 59</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 60</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -2014,10 +2029,11 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     return Object.keys(cache.filamentos).map(function (k) { return cache.filamentos[k]; })
       .sort(function (a, b) {
         var pa = partesFil(a), pb = partesFil(b);
-        return ordMat(pa.material) - ordMat(pb.material) || pa.material.localeCompare(pb.material, "pt-BR") || familiaCor(a) - familiaCor(b) || (a.cor || "").localeCompare(b.cor || "", "pt-BR")
-          || pa.acabamento.localeCompare(pb.acabamento, "pt-BR") || (a.marca || "").localeCompare(b.marca || "", "pt-BR");
+        return ordMat(pa.material) - ordMat(pb.material) || pa.material.localeCompare(pb.material, "pt-BR") || ordAcab(pa.acabamento) - ordAcab(pb.acabamento) || pa.acabamento.localeCompare(pb.acabamento, "pt-BR")
+          || familiaCor(a) - familiaCor(b) || (a.cor || "").localeCompare(b.cor || "", "pt-BR") || (a.marca || "").localeCompare(b.marca || "", "pt-BR");
       });
   }
+  function ordAcab(a) { var i = OPC_FIL.acabamento.indexOf(a); return i < 0 ? 50 : i; }
   function ordMat(m) { var i = MATERIAIS.indexOf(m); return i < 0 ? 99 : i;
   }
   function abrirFormFil(f) {
@@ -2112,7 +2128,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       { texto: "Excluir", classe: "danger", acao: function () { apagar("filamentos", f.id).then(function () { toast("Filamento excluído."); }); } }
     ]);
   }
-  var estMat = "";
+  var estMat = "", estAberto = null;
   function renderEstoque() {
     var todos = listaFil(), box = $("e-lista"); box.textContent = "";
     var totG = 0, totV = 0, grupo = null, mats = [];
@@ -2133,39 +2149,43 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var pal = $("e-paleta"); pal.textContent = ""; pal.hidden = !lista.length;
     lista.forEach(function (f) {
       pal.appendChild(el("button", { type: "button", class: "pal-c" + (f.gramas < minimo(f) ? " baixo" : ""), style: "--sw:" + (f.hex || "#888"), title: corAcab(f), "aria-label": corAcab(f) + ", " + kg(f.gramas), onclick: function () {
+        estAberto = f.id; renderEstoque();
         var alvo = $("fil-" + f.id); if (!alvo) return;
         window.scrollTo({ top: alvo.getBoundingClientRect().top + scrollY - 110, behavior: "smooth" });
         alvo.classList.add("realce"); setTimeout(function () { alvo.classList.remove("realce"); }, 1600);
       } }));
     });
     lista.forEach(function (f) {
-      var pt = partesFil(f), fam = familiaCor(f);
+      var pt = partesFil(f), fam = pt.acabamento;
       if (fam !== grupo) {
         grupo = fam;
-        var doTom = lista.filter(function (x) { return familiaCor(x) === fam; });
-        box.appendChild(el("h2", { class: "grp-mat" }, [document.createTextNode(FAMILIAS[fam][0]), el("span", { text: doTom.length + (doTom.length === 1 ? " filamento · " : " filamentos · ") + kg(doTom.reduce(function (t, x) { return t + Math.max(0, x.gramas); }, 0)) })]));
+        var doTom = lista.filter(function (x) { return partesFil(x).acabamento === fam; });
+        box.appendChild(el("h2", { class: "grp-mat" }, [document.createTextNode(fam), el("span", { text: doTom.length + (doTom.length === 1 ? " filamento · " : " filamentos · ") + kg(doTom.reduce(function (t, x) { return t + Math.max(0, x.gramas); }, 0)) })]));
       }
       var carr = f.gramas / KG, baixo = f.gramas < minimo(f), sep = separado(f);
       var pct = Math.max(0, Math.min(100, (f.gramas % KG || (f.gramas > 0 ? KG : 0)) / KG * 100));
-      box.appendChild(el("div", { class: "item", id: "fil-" + f.id }, [
-        el("div", { class: "top" }, [
+      // linha curta; toque para abrir os botões
+      var aberto = estAberto === f.id;
+      box.appendChild(el("div", { class: "fil-row" + (aberto ? " aberto" : "") + (baixo ? " baixo" : ""), id: "fil-" + f.id }, [
+        el("button", { type: "button", class: "fr-top", "aria-expanded": aberto ? "true" : "false", onclick: function () { estAberto = aberto ? null : f.id; renderEstoque(); } }, [
           el("span", { class: "spool", style: "--sw:" + (f.hex || "#888"), "aria-hidden": "true" }),
-          el("div", null, [
-            el("h4", { text: f.cor || "Sem cor" }),
-            el("div", { class: "meta", text: brl.format(porKg(f)) + "/kg" })
+          el("span", { class: "fr-nome" }, [
+            el("b", null, [document.createTextNode(f.cor || "Sem cor"), null]),
+            el("small", { text: [f.marca || "Sem marca", pt.linha].filter(Boolean).join(" · ") })
           ]),
-          el("div", { class: "val" }, [kg(f.gramas), el("div", { class: "meta", text: "≈ " + num2.format(carr) + " carr." })])
+          el("span", { class: "fr-val" }, [el("b", { text: kg(f.gramas) }), el("small", { text: baixo ? (f.gramas <= 0 ? "sem estoque" : "acabando") : brl.format(porKg(f)) + "/kg" })])
         ]),
-        el("div", { class: "fil-campos" }, [el("span", { class: "fc-ac", text: pt.acabamento }), el("span", { text: f.marca || "Sem marca" }), pt.linha ? el("span", { text: pt.linha }) : null]),
         el("div", { class: "bar-est" + (baixo ? " baixo" : ""), title: "Carretel em uso" }, [el("i", { style: "width:" + pct + "%" })]),
-        baixo ? el("div", null, [el("span", { class: "pill warn", text: f.gramas <= 0 ? "Sem estoque" : "Acabando" }), el("span", { class: "meta", text: "  aviso abaixo de " + kg(minimo(f)) })]) : null,
-        sep.n ? el("div", { class: "meta", text: kg(sep.g) + " já separados para " + sep.n + (sep.n === 1 ? " pedido aguardando impressão" : " pedidos aguardando impressão") + " (já descontados do peso acima)." }) : null,
-        el("div", { class: "acts" }, [
-          el("button", { type: "button", text: "+ Entrada", onclick: function () { entradaFil(f); } }),
-          el("button", { type: "button", text: "Ajustar peso", onclick: function () { pesarFil(f); } }),
-          el("button", { type: "button", text: "Editar", onclick: function () { abrirFormFil(f); } }),
-          el("button", { type: "button", class: "del", text: "Excluir", onclick: function () { excluirFil(f); } })
-        ])
+        aberto ? el("div", { class: "fr-mais" }, [
+          el("div", { class: "meta", text: "≈ " + num2.format(carr) + " carretel · aviso abaixo de " + kg(minimo(f)) }),
+          sep.n ? el("div", { class: "meta", text: kg(sep.g) + " já separados para " + sep.n + (sep.n === 1 ? " pedido aguardando impressão" : " pedidos aguardando impressão") + " (já descontados)." }) : null,
+          el("div", { class: "fr-acts" }, [
+            el("button", { type: "button", text: "Entrada", onclick: function () { entradaFil(f); } }),
+            el("button", { type: "button", text: "Pesar", onclick: function () { pesarFil(f); } }),
+            el("button", { type: "button", text: "Editar", onclick: function () { abrirFormFil(f); } }),
+            el("button", { type: "button", class: "del", text: "Excluir", onclick: function () { excluirFil(f); } })
+          ])
+        ]) : null
       ]));
     });
     if (!todos.length) box.appendChild(el("div", { class: "empty", text: pronto ? "Nenhum filamento cadastrado. Toque em “Adicionar filamento” para lançar seus carretéis." : "Carregando estoque…" }));
