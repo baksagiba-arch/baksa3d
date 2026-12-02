@@ -3395,6 +3395,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var t = e.modo === "dec" ? parse(e.decimal) : parse(e.horas) + parse(e.minutos) / 60;
     var v = Object.assign(fixosAtuais(IMPS[e.imp] ? e.imp : "p1s"), { t: t, peso: parse(e.peso), q: q, m: parse(e.margem), emb: parse(e.embalagem),
       kg: f ? Math.round(porKg(f) * 100) / 100 : parse(e.filamento) });
+    // desperdício fica o da cotação (como a margem), para o preço já passado ao cliente não mudar quando o padrão muda
+    if (e.desp != null && e.desp !== "") v.dp = Number(e.desp);
     v.m = margemNeg(v, e.negTipo, +e.negDesc || 0, parse($("margemMin").value));
     return conta(v);
   }
