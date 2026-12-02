@@ -299,7 +299,14 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; ma
 .fr-acts button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 8px 4px; font: 500 calc(13.5px * var(--fz)) var(--f-body); cursor: pointer; }
 .fr-acts button.del { color: var(--warn); }
 #es-busca { font-family: var(--f-body); }
-.esc-card .lista { gap: 8px; }
+.esc-card .lista { gap: 6px; }
+.esc-card { position: relative; }
+.es-mats { position: sticky; top: -20px; z-index: 2; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 8px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.es-mats::-webkit-scrollbar { display: none; }
+.es-mats button { flex: none; font-family: var(--f-body); }
+.esc-row { display: block; width: 100%; padding: 0; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+.esc-row .bar-est { display: block; }
+.esc-row[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); }
 .esc-it { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; width: 100%; text-align: left; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; cursor: pointer; }
 .esc-it[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .esc-it .val { font: 500 calc(15px * var(--fz)) var(--f-num); white-space: nowrap; text-align: right; }
@@ -866,7 +873,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 60</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 61</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -1059,9 +1066,11 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 <div class="sheet" id="sh-esc" hidden role="dialog" aria-modal="true" aria-labelledby="es-titulo">
   <div class="card esc-card">
     <h3 id="es-titulo">Escolher filamento</h3>
-    <div class="inp"><input id="es-busca" type="search" placeholder="Buscar cor, tipo ou marca" aria-label="Buscar filamento" autocomplete="off"></div>
-    <div class="chips peq" id="es-tipos"></div>
+    <div class="chips es-mats" id="es-tipos" role="group" aria-label="Material"></div>
+    <div class="paleta" id="es-paleta" aria-label="Paleta de cores"></div>
+    <p class="hint">Toque numa cor para ir até ela. Toque no filamento para usar na cotação.</p>
     <div class="lista" id="es-lista"></div>
+    <button type="button" class="esc-it" id="es-manual"><span class="spool manual" aria-hidden="true">R$</span><span><b>Preço manual</b><small>Você digita o preço do kg, sem baixa no estoque</small></span><span></span></button>
     <div class="vbtns"><button type="button" id="es-fechar">Fechar</button></div>
   </div>
 </div>
@@ -2240,38 +2249,54 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   var escTipo = "";
   function escolherFil(id) { $("fil-sel").value = id; fecharSheet("sh-esc"); aplicarFil(true); }
   function renderEsc() {
-    var todos = listaFil(), atual = $("fil-sel").value, q = normTxt($("es-busca").value.trim()), precisa = ultimo.peso || 0;
-    var tipos = []; todos.forEach(function (f) { var t = partesFil(f).material; if (t && tipos.indexOf(t) < 0) tipos.push(t); });
-    if (tipos.indexOf(escTipo) < 0) escTipo = "";
-    var ch = $("es-tipos"); ch.textContent = ""; ch.hidden = tipos.length < 2;
-    [""].concat(tipos).forEach(function (t) {
-      ch.appendChild(el("button", { type: "button", "aria-pressed": t === escTipo ? "true" : "false", text: t || "Todos", onclick: function () { escTipo = t; renderEsc(); } }));
+    var todos = listaFil(), atual = $("fil-sel").value, precisa = ultimo.peso || 0, mats = [];
+    todos.forEach(function (f) { var t = partesFil(f).material; if (mats.indexOf(t) < 0) mats.push(t); });
+    if (mats.indexOf(escTipo) < 0) escTipo = mats[0] || "";
+    var ch = $("es-tipos"); ch.textContent = ""; ch.hidden = mats.length < 2;
+    mats.forEach(function (m) {
+      var n = todos.filter(function (x) { return partesFil(x).material === m; }).length;
+      ch.appendChild(el("button", { type: "button", "aria-pressed": m === escTipo ? "true" : "false", onclick: function () { escTipo = m; renderEsc(); $("es-tipos").parentNode.scrollTop = 0; } },
+        [document.createTextNode(m), el("span", { class: "n", text: n })]));
     });
-    var lista = todos.filter(function (f) {
-      var pt = partesFil(f);
-      if (escTipo && pt.material !== escTipo) return false;
-      return !q || normTxt([f.cor, pt.material, pt.acabamento, pt.linha, f.marca, f.tipo].join(" ")).indexOf(q) > -1;
-    });
-    // com estoque primeiro; os zerados vão para o fim
-    lista.sort(function (a, b) { return (b.gramas > 0) - (a.gramas > 0); });
-    var box = $("es-lista"); box.textContent = "";
-    if (!q && !escTipo) box.appendChild(el("button", { type: "button", class: "esc-it", "aria-pressed": atual ? "false" : "true", onclick: function () { escolherFil(""); } }, [
-      el("span", { class: "spool manual", "aria-hidden": "true", text: "R$" }),
-      el("span", null, [el("b", { text: "Preço manual" }), el("small", { text: "Você digita o preço do kg, sem baixa no estoque" })]), el("span")
-    ]));
+    var lista = todos.filter(function (f) { return partesFil(f).material === escTipo; });
+    var pal = $("es-paleta"); pal.textContent = ""; pal.hidden = !lista.length;
     lista.forEach(function (f) {
-      var falta = precisa > 0 && f.gramas < precisa, baixo = f.gramas < minimo(f);
-      box.appendChild(el("button", { type: "button", class: "esc-it", "aria-pressed": f.id === atual ? "true" : "false", onclick: function () { escolherFil(f.id); } }, [
-        el("span", { class: "spool", style: "--sw:" + (f.hex || "#888"), "aria-hidden": "true" }),
-        el("span", null, [el("b", { text: partesFil(f).material + " · " + corAcab(f) }),
-          el("small", { text: [f.marca || "Sem marca", partesFil(f).linha].filter(Boolean).join(" ") + " · " + brl.format(porKg(f)) + "/kg" })]),
-        el("span", { class: "val" }, [kg(f.gramas), el("small", { class: falta || baixo ? "warn" : "", text: f.gramas <= 0 ? "sem estoque" : falta ? "não dá p/ esta peça" : baixo ? "acabando" : "" })])
+      pal.appendChild(el("button", { type: "button", class: "pal-c" + (f.gramas < minimo(f) ? " baixo" : ""), style: "--sw:" + (f.hex || "#888"), title: corAcab(f), "aria-label": corAcab(f) + ", " + kg(f.gramas), onclick: function () {
+        var alvo = $("esc-" + f.id), card = $("es-tipos").parentNode; if (!alvo) return;
+        card.scrollTo({ top: alvo.offsetTop - $("es-tipos").offsetHeight - 30, behavior: "smooth" });
+        alvo.classList.add("realce"); setTimeout(function () { alvo.classList.remove("realce"); }, 1600);
+      } }));
+    });
+    var box = $("es-lista"), grupo = null; box.textContent = "";
+    lista.forEach(function (f) {
+      var pt = partesFil(f), falta = precisa > 0 && f.gramas < precisa, baixo = f.gramas < minimo(f);
+      if (pt.acabamento !== grupo) {
+        grupo = pt.acabamento;
+        var n = lista.filter(function (x) { return partesFil(x).acabamento === grupo; }).length;
+        box.appendChild(el("h2", { class: "grp-mat" }, [document.createTextNode(grupo), el("span", { text: n + (n === 1 ? " filamento" : " filamentos") })]));
+      }
+      var pct = Math.max(0, Math.min(100, (f.gramas % KG || (f.gramas > 0 ? KG : 0)) / KG * 100));
+      box.appendChild(el("button", { type: "button", class: "fil-row esc-row" + (baixo || falta ? " baixo" : "") + (f.id === atual ? " aberto" : ""), id: "esc-" + f.id, "aria-pressed": f.id === atual ? "true" : "false", onclick: function () { escolherFil(f.id); } }, [
+        el("span", { class: "fr-top" }, [
+          el("span", { class: "spool", style: "--sw:" + (f.hex || "#888"), "aria-hidden": "true" }),
+          el("span", { class: "fr-nome" }, [
+            el("b", null, [el("span", { class: "fr-sig", text: pt.material }), document.createTextNode(f.cor || "Sem cor")]),
+            el("small", { text: [f.marca || "Sem marca", pt.linha].filter(Boolean).join(" · ") })
+          ]),
+          el("span", { class: "fr-val" }, [el("b", { text: kg(f.gramas) }), el("small", { text: f.gramas <= 0 ? "sem estoque" : falta ? "não dá p/ esta peça" : baixo ? "acabando" : brl.format(porKg(f)) + "/kg" })])
+        ]),
+        el("span", { class: "bar-est" + (baixo ? " baixo" : "") }, [el("i", { style: "width:" + pct + "%" })])
       ]));
     });
-    if (!lista.length) box.appendChild(el("div", { class: "empty", text: todos.length ? "Nenhum filamento com esse nome." : "Nenhum filamento no estoque ainda. Cadastre em Mais › Estoque." }));
+    if (!todos.length) box.appendChild(el("div", { class: "empty", text: "Nenhum filamento no estoque ainda. Cadastre em Mais › Estoque." }));
+    $("es-manual").setAttribute("aria-pressed", atual ? "false" : "true");
   }
-  $("fil-esc").addEventListener("click", function () { $("es-busca").value = ""; escTipo = ""; renderEsc(); abrirSheet("sh-esc"); $("es-lista").scrollTop = 0; });
-  $("es-busca").addEventListener("input", renderEsc);
+  $("fil-esc").addEventListener("click", function () {
+    var f = filAtual(); escTipo = f ? partesFil(f).material : escTipo; renderEsc(); abrirSheet("sh-esc");
+    var card = $("es-tipos").parentNode; card.scrollTop = 0;
+    if (f && $("esc-" + f.id)) card.scrollTop = $("esc-" + f.id).offsetTop - $("es-tipos").offsetHeight - 30;
+  });
+  $("es-manual").addEventListener("click", function () { escolherFil(""); });
   $("es-fechar").addEventListener("click", function () { fecharSheet("sh-esc"); });
 
   /* ---------- Registrar venda / pedido ---------- */
