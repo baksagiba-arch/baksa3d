@@ -873,7 +873,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 62</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 63</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -1863,6 +1863,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     try { a = localStorage.getItem("baksa3d.aba"); } catch (e) {}
     // o app sempre abre em Nova cotação (a não ser que o link já diga a tela)
     abrirAba(ABAS.indexOf(h) > -1 ? h : "custo");
+    setTimeout(function () { if (telaJaFeita()) zerarTudo(); }, 0);
   })();
 
   /* ---------- Utilidades de tela ---------- */
@@ -1911,7 +1912,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   });
 
   // confirmação dentro da página (o app não usa janelas do navegador)
-  function confirmar(titulo, texto, botoes, campo) {
+  function confirmar(titulo, texto, botoes, campo, semCancelar) {
     $("c-titulo").textContent = titulo; $("c-texto").textContent = texto;
     $("c-campo-box").hidden = !campo;
     if (campo) {
@@ -1919,7 +1920,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       $("c-campo-lbl").textContent = campo.label; $("c-campo-u").textContent = campo.unidade || ""; $("c-campo").value = campo.valor || "";
     }
     var box = $("c-botoes"); box.textContent = "";
-    botoes.concat([{ texto: "Cancelar" }]).forEach(function (b) {
+    botoes.concat(semCancelar ? [] : [{ texto: "Cancelar" }]).forEach(function (b) {
       box.appendChild(el("button", { type: "button", class: b.classe || "", text: b.texto, onclick: function () {
         var raw = $("c-campo").value, v = parse(raw);
         fecharSheet("sh-conf"); if (b.acao) b.acao(v, raw);
@@ -2401,7 +2402,13 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       return registrarProduto(p);
     }).then(function () {
       fecharSheet("sh-venda");
-      toast("Pedido nº " + p.numero + " registrado" + (f ? " e " + kg(u.peso) + " baixados do estoque." : "."));
+      // venda feita: a tela fica limpa para a próxima e o app pergunta para onde ir
+      zerarTudo();
+      var pedId = Object.keys(cache.pedidos).filter(function (k) { return cache.pedidos[k].numero === p.numero; })[0];
+      confirmar("Pedido nº " + p.numero + " criado", (p.cliente || "Sem cliente") + " · " + p.nome + " × " + p.qtd + ". Entrou na fila da " + IMPS[p.impressora].nome + (f ? " e " + kg(u.peso) + " saíram do estoque." : "."), [
+        { texto: "Ver pedido", classe: "primary", acao: function () { irPedidos("fila", pedId || null); } },
+        { texto: "Nova cotação", acao: function () {} }
+      ], null, true);
     }).catch(function () {}).then(function () { btn.disabled = false; });
   });
 
@@ -3265,6 +3272,10 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     return o;
   }
   function assinatura(e) { return JSON.stringify(e); }
+  // Marca de "esta conta já foi salva ou vendida": ao abrir o app de novo, a Nova cotação começa limpa
+  function marcaTela() { var o = {}; CAMPOS_COT.forEach(function (k) { o[k] = $(k).value; }); return JSON.stringify(o); }
+  function marcarTelaFeita() { try { localStorage.setItem("baksa3d.telaFeita", marcaTela()); } catch (e) {} }
+  function telaJaFeita() { try { return localStorage.getItem("baksa3d.telaFeita") === marcaTela(); } catch (e) { return false; } }
   function novaCotacao(status, pedidoNumero) {
     calcular();
     var u = ultimo, f = filAtual(), e = fotoEntradas();
@@ -3284,7 +3295,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var atual = cotAtual && cache.cotacoes[cotAtual];
     if (atual && atual.assinatura === c.assinatura) { if (!silencioso) toast("Esta cotação já está salva."); return Promise.resolve(cotAtual); }
     var id = novoId();
-    return gravar("cotacoes", id, c).then(function () { cotAtual = id; if (!silencioso) toast("Cotação salva."); return id; }).catch(function () {});
+    return gravar("cotacoes", id, c).then(function () { cotAtual = id; marcarTelaFeita(); if (!silencioso) toast("Cotação salva."); return id; }).catch(function () {});
   }
   $("salvar-cot").addEventListener("click", function () { salvarCotacao(false); });
   function marcarCotacaoPedido(p) {
