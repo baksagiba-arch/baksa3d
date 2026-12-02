@@ -512,8 +512,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   <button type="button" class="mais-volta" id="mais-volta" hidden>‹ Mais</button>
   <nav class="tabs" role="tablist" aria-label="Seções">
     <button type="button" role="tab" id="t-sugestoes" aria-controls="tab-sugestoes" aria-selected="false">Sugestões do dia</button>
-    <button type="button" role="tab" id="t-cotacoes" aria-controls="tab-cotacoes" aria-selected="false">Cotações</button>
     <button type="button" role="tab" id="t-custo" aria-controls="tab-custo" aria-selected="true">Nova cotação</button>
+    <button type="button" role="tab" id="t-cotacoes" aria-controls="tab-cotacoes" aria-selected="false">Cotações</button>
     <button type="button" role="tab" id="t-produtos" aria-controls="tab-produtos" aria-selected="false">Produtos</button>
     <button type="button" role="tab" id="t-clientes" aria-controls="tab-clientes" aria-selected="false">Clientes</button>
     <button type="button" role="tab" id="t-pedidos" aria-controls="tab-pedidos" aria-selected="false">Pedidos</button>
@@ -563,7 +563,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <div class="inp"><input id="cat-busca" class="txt" type="search" autocomplete="off" placeholder="Nome do produto"></div>
     </div>
     <div id="cat-lista" class="lista"></div>
-    <p class="hint center">Toda peça que vira pedido entra aqui sozinha. Toque em Orçar para preencher a aba Custo com tempo, peso e filamento; os dados do cliente continuam como estão e o preço segue os custos de hoje.</p>
+    <p class="hint center">Toda peça que vira pedido entra aqui sozinha. Toque em Orçar para abrir uma Nova cotação já com tempo, peso e filamento; os dados do cliente continuam como estão e o preço segue os custos de hoje.</p>
     <input type="file" id="cat-foto-arq" accept="image/*" hidden>
   </div>
 
@@ -873,7 +873,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 61</footer>
+  <footer>Mesmo cálculo da planilha V4. · Versão 62</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -1819,10 +1819,10 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   /* ---------- Abas ---------- */
   // Botões de baixo = etapas do trabalho; abas de cima = o que tem dentro de cada etapa, na ordem do processo
   // 5 botões: Hoje, Cotações, Pedidos, Clientes e Mais (o que se usa de vez em quando)
-  var CATS = { bussola: ["sugestoes"], vender: ["cotacoes", "custo"], produzir: ["pedidos"], clientes: ["clientes"], mais: ["mais", "estoque", "produtos", "receber", "vendas", "ajustes"] };
+  var CATS = { bussola: ["sugestoes"], vender: ["custo", "cotacoes"], produzir: ["pedidos"], clientes: ["clientes"], mais: ["mais", "estoque", "produtos", "receber", "vendas", "ajustes"] };
   var ABAS = [].concat(CATS.bussola, CATS.vender, CATS.produzir, CATS.clientes, CATS.mais);
   var ultimaDaCat = {};
-  try { ultimaDaCat = JSON.parse(localStorage.getItem("baksa3d.abasCat") || "{}") || {}; } catch (e) {}
+  // ao abrir o app, cada botão começa pela primeira aba (Cotações começa em Nova cotação)
   function catDe(aba) { for (var c in CATS) if (CATS[c].indexOf(aba) > -1) return c; return "vender"; }
   function abrirCat(c) { if (c === "mais") return abrirAba("mais"); var a = ultimaDaCat[c]; abrirAba(CATS[c].indexOf(a) > -1 ? a : CATS[c][0]); }
   function abrirAba(nome) {
@@ -1861,7 +1861,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   (function () {
     var h = (location.hash || "").slice(1), a = null;
     try { a = localStorage.getItem("baksa3d.aba"); } catch (e) {}
-    abrirAba(ABAS.indexOf(h) > -1 ? h : ABAS.indexOf(a) > -1 ? a : "custo");
+    // o app sempre abre em Nova cotação (a não ser que o link já diga a tela)
+    abrirAba(ABAS.indexOf(h) > -1 ? h : "custo");
   })();
 
   /* ---------- Utilidades de tela ---------- */
