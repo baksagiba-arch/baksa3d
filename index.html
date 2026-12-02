@@ -767,10 +767,10 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       <p class="hint">Multiplica o preço de custo. Os botões − e + mudam de 0,5 em 0,5.</p>
     </div>
     <div class="field">
-      <div class="slhead"><label for="desp">Desperdícios e perdas</label><b id="desp-v">30%</b></div>
-      <input type="range" id="desp" min="0" max="60" step="1" value="30">
+      <div class="slhead"><label for="desp">Desperdícios e perdas</label><b id="desp-v">10%</b></div>
+      <input type="range" id="desp" min="0" max="60" step="1" value="10">
       <div class="scale" aria-hidden="true"><span>0%</span><span>30%</span><span>60%</span></div>
-      <p class="hint">Aplicado sobre o valor de venda com impostos. A planilha usa 30%.</p>
+      <p class="hint">Aplicado sobre o valor de venda com impostos. Padrão: 10%.</p>
     </div>
     <div class="field">
       <label for="embalagem">Embalagem (caixa do pedido)</label>
@@ -892,7 +892,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
           <div class="inp"><span class="pre">×</span><input id="margemMin" inputmode="decimal"></div>
           <p class="hint">O preço mínimo usa esta margem. Abaixo dela o app avisa que o desconto aperta demais.</p></div>
         <p class="hint">Esses valores ficam salvos neste celular.</p>
-        <button type="button" class="reset" id="reset">Voltar aos valores da planilha (margem ×5, mínima ×2, desperdício 30%)</button>
+        <button type="button" class="reset" id="reset">Voltar ao padrão (margem ×3, mínima ×2, desperdício 10%)</button>
       </div>
     </details>
   </section>
@@ -1337,14 +1337,15 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
 <script>
 (function () {
-  var PADRAO = { potencia: 0.2, kwh: 0.9, deprec: 0.75, potencia2: 0.2, deprec2: 0.25, potencia3: 0.2, deprec3: 0.38, horasDia: 16, margem: 5, impostos: 15, margemMin: 2 };
+  var PADRAO = { potencia: 0.2, kwh: 0.9, deprec: 0.75, potencia2: 0.2, deprec2: 0.25, potencia3: 0.2, deprec3: 0.38, horasDia: 16, margem: 3, impostos: 15, margemMin: 2 };
   // As impressoras: cada uma com sua potência e depreciação. A A1 Mini e a A1 (da filha do Giba) são uns 12% mais lentas que a P1S.
   var IMPS = { p1s: { nome: "P1S", pot: "potencia", dep: "deprec", vel: 1 }, a1m: { nome: "A1 Mini", pot: "potencia2", dep: "deprec2", vel: 1.12 },
     a1: { nome: "A1", pot: "potencia3", dep: "deprec3", vel: 1.12 } };
   var ORDEM_IMPS = ["p1s", "a1m", "a1"];
   var imp = "p1s";
   function impDe(x) { return IMPS[x && x.impressora] ? x.impressora : "p1s"; }
-  var DESP_PADRAO = 30;
+  var DESP_PADRAO = 10; // Giba, 02/12/2026: padrão passou de 30% para 10% (e margem de ×5 para ×3)
+  var DESP_ANTIGO = 30; // pedidos antigos sem o campo foram feitos com 30%
   var KEY = "custo3d.v1";
   var $ = function (id) { return document.getElementById(id); };
   var brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -1421,6 +1422,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     if (s && s.filamento != null) $("filamento").value = numN.format(s.filamento);
     // a margem mínima padrão mudou de ×3 para ×2 (21/10/2026): aparelhos que ainda estão no padrão antigo passam para o novo
     try { if (!localStorage.getItem("baksa3d.mm2")) { if (s && s.margemMin === 3) { s.margemMin = 2; $("margemMin").value = numN.format(2); localStorage.setItem(KEY, JSON.stringify(s)); } localStorage.setItem("baksa3d.mm2", "1"); } } catch (e) {}
+    // padrão novo (02/12/2026): quem ainda estava no padrão antigo (margem ×5, desperdício 30%) passa para ×3 e 10%
+    try { if (!localStorage.getItem("baksa3d.pad3")) { if (s) { if (s.margem === 5) { s.margem = 3; $("margem").value = numN.format(3); } if (s.desp === 30) s.desp = 10; localStorage.setItem(KEY, JSON.stringify(s)); } localStorage.setItem("baksa3d.pad3", "1"); } } catch (e) {}
     if (s && s.modo) setModo(s.modo, true);
     if (s && IMPS[s.imp]) setImp(s.imp, true);
     if (s && s.neg && NOMES_NEG[s.neg.tipo]) neg = { tipo: s.neg.tipo, desc: +s.neg.desc || 0 };
@@ -2751,7 +2754,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var prod = pedidos.reduce(function (s, p) { return s + (p.custo || 0); }, 0);
     var pct = prod > 0 ? Math.round(custo / prod * 1000) / 10 : null;
     // quanto os clientes pagaram de "desperdícios e perdas" (parte do preço das peças; a caixa entra sem desperdício, aqui é aproximado)
-    var cobrado = pedidos.reduce(function (s, p) { var d = p.desperdicio != null ? p.desperdicio : DESP_PADRAO; return s + (p.valorPecas || 0) * d / (100 + d); }, 0);
+    var cobrado = pedidos.reduce(function (s, p) { var d = p.desperdicio != null ? p.desperdicio : DESP_ANTIGO; return s + (p.valorPecas || 0) * d / (100 + d); }, 0);
     $("vf-tot").textContent = "−" + brl.format(custo);
     $("vf-resumo").textContent = todas.length + (todas.length === 1 ? " falha" : " falhas") + " · " + kg(g) + " de filamento · " + hm(h) + " de máquina parada" +
       (pct != null ? " · " + numN.format(pct) + "% do custo de produção dos pedidos. " : ". ") +
