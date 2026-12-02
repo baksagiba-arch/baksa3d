@@ -44,11 +44,12 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-body); fon
 
 header { padding-block: 22px 4px; display: grid; gap: 4px; }
 .brand { display: flex; align-items: center; gap: 10px; }
-.brand .layers { display: block; height: 22px; width: 22px; background: repeating-linear-gradient(to bottom, var(--accent) 0 2px, transparent 2px 4px); border-radius: 3px; }
+.brand .logo { display: block; height: 34px; width: 34px; border-radius: 8px; flex: none; }
+.brand .ver { margin-left: auto; font: 500 calc(12px * var(--fz))/1 var(--f-num); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 5px 9px; }
 .wm { font: 700 22px/1 var(--f-display); letter-spacing: .01em; color: var(--ink); }
 .wm .dot { color: var(--accent); }
 .wm .d3 { color: var(--accent); font-family: var(--f-num); font-weight: 500; font-size: .82em; margin-left: 1px; }
-.brand.sm .layers { height: 16px; width: 16px; }
+.brand.sm .logo { height: 24px; width: 24px; border-radius: 6px; }
 .brand.sm .wm { font-size: 17px; }
 h1 { font-family: var(--f-display); font-weight: 700; font-size: 30px; line-height: 1.05; margin: 8px 0 0; letter-spacing: .01em; text-wrap: balance; }
 header p { margin: 0; color: var(--muted); font-size: calc(14px * var(--fz)); }
@@ -524,7 +525,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
 <div class="wrap">
   <header>
-    <div class="brand" aria-label="Baksa.3d"><span class="layers" aria-hidden="true"></span><span class="wm">Baksa<span class="dot">.</span><span class="d3">3d</span></span></div>
+    <div class="brand" aria-label="Baksa.3d"><img class="logo" src="icon-192.png" alt=""><span class="wm">Baksa<span class="dot">.</span><span class="d3">3d</span></span><span class="ver">Versão 70</span></div>
   </header>
 
   <button type="button" class="alerta info" id="alerta-cot" hidden><span class="ic" aria-hidden="true">?</span><span id="alerta-cot-txt"></span></button>
@@ -915,7 +916,6 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </details>
   </section>
 
-  <footer>Mesmo cálculo da planilha V4. · Versão 69</footer>
   </div>
 
   <div id="tab-cotacoes" role="tabpanel" aria-labelledby="t-cotacoes" class="panel" hidden>
@@ -1330,7 +1330,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 <div class="sheet" id="demo" hidden role="dialog" aria-modal="true" aria-labelledby="d-nome">
   <div class="card">
     <div class="d-top">
-      <div class="brand sm" aria-label="Baksa.3d"><span class="layers" aria-hidden="true"></span><span class="wm">Baksa<span class="dot">.</span><span class="d3">3d</span></span></div>
+      <div class="brand sm" aria-label="Baksa.3d"><img class="logo" src="icon-192.png" alt=""><span class="wm">Baksa<span class="dot">.</span><span class="d3">3d</span></span></div>
       <span class="d-data" id="d-data"></span>
     </div>
     <span class="k2">Demonstrativo</span>
