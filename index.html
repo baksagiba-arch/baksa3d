@@ -558,7 +558,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
 <div class="wrap">
   <header>
-    <div class="brand" aria-label="G3P: peças, pedidos e produção"><span class="g3p-tx"><span class="g3p-wm">G<b>3</b><em>P</em></span></span><span class="g3p-dir"><span class="g3p-by">by <img src="b3d.png" alt=""><b>Baksa 3D</b></span><span class="ver">Versão 74</span></span></div>
+    <div class="brand" aria-label="G3P: peças, pedidos e produção"><span class="g3p-tx"><span class="g3p-wm">G<b>3</b><em>P</em></span></span><span class="g3p-dir"><span class="g3p-by">by <img src="b3d.png" alt=""><b>Baksa 3D</b></span><span class="ver">Versão 75</span></span></div>
   </header>
 
   <button type="button" class="alerta info" id="alerta-cot" hidden><span class="ic" aria-hidden="true">?</span><span id="alerta-cot-txt"></span></button>
@@ -844,6 +844,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         <button type="button" role="radio" data-neg="minimo"><span class="k2">Mínimo</span><b id="o-minimo"></b><small id="o-minimo-s"></small></button>
         <button type="button" role="radio" data-neg="desconto"><span class="k2">Desconto</span><b id="o-desconto"></b><small id="o-desconto-s"></small></button>
       </div>
+      <button type="button" class="mini" id="l-valor-esp" style="justify-self:start;white-space:normal;text-align:left">✎ Digitar outro valor</button>
       <div class="field" id="l-sim-box" hidden>
         <div class="slhead"><label for="l-desc">Arraste para o desconto combinado</label><b id="l-desc-v">0%</b></div>
         <input type="range" id="l-desc" min="0" max="20" step="1" value="0">
@@ -4929,17 +4930,40 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   }
   $("gr-faixa").addEventListener("click", abrirResumo);
   // Cheio / Favorável / Mínimo / Desconto de uma peça, gravado na própria cotação
-  function setNegPeca(c, tipo, desc) {
-    var e = Object.assign({}, c.entradas, { negTipo: tipo, negDesc: tipo === "desconto" ? desc : 0 });
+  function setNegPeca(c, tipo, desc, extra) {
+    var e = Object.assign({}, c.entradas, extra || {}, { negTipo: tipo, negDesc: tipo === "desconto" ? desc : 0 });
     var r = precoCot(Object.assign({}, c, { entradas: e }));
     var cheio = precoTipo(c, "venda");
     var novo = Object.assign({}, c, { entradas: e, assinatura: assinatura(e), valorTotal: r ? r.total : c.valorTotal, valorUnit: r ? r.final : c.valorUnit,
       negTipo: tipo, negDesc: tipo === "venda" || !cheio || !(cheio.total > 0) ? 0 : Math.round((1 - r.total / cheio.total) * 1000) / 10 });
     return gravar("cotacoes", c.id, novo).then(function () {
       // a peça aberta na tela acompanha
-      if (cotAtual === c.id) { neg = { tipo: tipo, desc: e.negDesc }; calcular(); salvar(); }
+      if (cotAtual === c.id) { if (extra && extra.margem) $("margem").value = extra.margem; neg = { tipo: tipo, desc: e.negDesc }; calcular(); salvar(); resumoAjustes(); }
     });
   }
+  // Valor especial (Giba, 15/12/2026): digitar o valor já cobrado ou combinado, para mais ou para menos.
+  // O app acha a margem que dá esse valor; o resto da conta (impostos, desperdício, caixa) continua igual.
+  function txtMargem(m) { return String(Math.round(m * 1e6) / 1e6).replace(".", ","); }
+  function margemPara(V, cheio, m0, emb) { var a = m0 > 0 ? (cheio - emb) / m0 : 0; return a > 0 ? (V - emb) / a : m0; }
+  function valorEspecialPeca(c, V) {
+    var e = c.entradas || {}, rC = precoTipo(c, "venda"), emb = soProjCot(c) ? 0 : parse(e.embalagem);
+    var m = margemPara(V, rC.total, parse(e.margem), emb);
+    return setNegPeca(c, "venda", 0, { margem: txtMargem(m) });
+  }
+  function avisoMargem(m) { var mMin = parse($("margemMin").value); return m < mMin - 0.0005 ? " Atenção: a margem ficou ×" + numN.format(Math.round(m * 100) / 100) + ", abaixo da mínima (×" + numN.format(mMin) + ")." : ""; }
+  $("l-valor-esp").addEventListener("click", function () {
+    calcular();
+    var q = ultimo.q, emb = parse($("embalagem").value);
+    confirmar("Outro valor para esta peça", "Digite o total " + (q > 1 ? "das " + q + " peças" : "da peça") + " (sem frete e sem projeto). Pode ser mais ou menos que o calculado: o app ajusta a margem para chegar nele.", [
+      { texto: "Usar este valor", classe: "primary", acao: function (V) {
+        if (!(V > emb)) { toast("Valor muito baixo."); return; }
+        var m = margemPara(V, ultimo.cheio, parse($("margem").value), emb);
+        $("margem").value = txtMargem(m); neg = { tipo: "venda", desc: 0 };
+        calcular(); salvar(); resumoAjustes();
+        toast("Peça em " + brl.format(V) + "." + avisoMargem(m));
+      } }
+    ], { label: "Valor", unidade: "R$", valor: num2.format(ultimo.total) });
+  });
   var NEG_CURTO = [["minimo", "Mín."], ["favoravel", "Favor."], ["venda", "Cheio"], ["desconto", "Desc."]];
   function renderResumo(primeira) {
     var ps = pecasGrupo(orcGrupo), box = $("gr-lista"); box.textContent = "";
@@ -4973,6 +4997,14 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         so ? null : el("small", { class: "hint", text: folga ? "cheio " + brl.format(rC.total) + " · mínimo " + brl.format(rM.total) : "sem folga para desconto (margem igual à mínima)" }),
         el("div", { class: "gr-acts" }, [
           el("button", { type: "button", text: "✎ Abrir a peça", onclick: function () { fecharSheet("sh-res"); carregarCotacao(c); irPasso(1); abrirAba("custo", true); } }),
+          so ? null : el("button", { type: "button", text: "R$ Outro valor", onclick: function () {
+            confirmar("Outro valor: " + c.nome, "Total " + (c.qtd > 1 ? "das " + c.qtd + " peças" : "da peça") + ", já cobrado ou combinado. Pode ser mais ou menos que o calculado: o app ajusta a margem.", [
+              { texto: "Usar este valor", classe: "primary", acao: function (V) {
+                if (!(V > 0)) return;
+                valorEspecialPeca(c, V).then(function () { var x = cache.cotacoes[c.id]; toast(c.nome + " em " + brl.format(V) + "." + (x ? avisoMargem(parse(x.entradas.margem)) : "")); abrirSheet("sh-res"); renderResumo(); });
+              } }
+            ], { label: "Valor", unidade: "R$", valor: num2.format(v) });
+          } }),
           el("button", { type: "button", class: "del", text: "Tirar do orçamento", onclick: function () {
             confirmar("Tirar " + c.nome + " do orçamento?", "Ela continua salva em Cotações, separada.", [
               { texto: "Tirar", classe: "primary", acao: function () {
@@ -4990,7 +5022,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     t.appendChild(el("div", { class: "ln sub" }, [el("span", { text: "Soma das peças" }), el("span", { text: brl.format(soma) })]));
     if (cheioT - soma > 0.005) t.appendChild(el("div", { class: "ln" }, [el("span", { text: "Desconto dado (cheio " + brl.format(cheioT) + ")" }), el("span", { text: "−" + brl.format(cheioT - soma) })]));
     $("gr-total").textContent = brl.format(soma + frete);
-    $("gr-alvo").placeholder = "de " + brl.format(minT + frete) + " a " + brl.format(cheioT + frete);
+    $("gr-alvo").placeholder = "mínimo " + brl.format(minT + frete);
   }
   // frete: fica uma vez só, na primeira peça
   $("gr-frete").addEventListener("change", function () {
@@ -5011,7 +5043,17 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var fixo = freteGrupo(ps) + ps.reduce(function (s, c) { return s + pjCot(c); }, 0);
     var itens = ps.filter(function (c) { return !soProjCot(c); }).map(function (c) { return { c: c, C: precoTipo(c, "venda").total, M: precoTipo(c, "minimo").total }; });
     var alvoP = alvo - fixo, somaC = itens.reduce(function (s, i) { return s + i.C; }, 0), somaM = itens.reduce(function (s, i) { return s + i.M; }, 0);
-    if (alvoP > somaC + 0.005) { info.className = "hint warn"; info.textContent = "Fica acima do preço cheio (" + brl.format(somaC + fixo) + "). Para cobrar mais, aumente a margem na peça."; return; }
+    if (alvoP > somaC + 0.005) {
+      // acima do cheio: cada peça sobe na mesma proporção, ajustando a margem
+      var kk = alvoP / somaC, sm = 0;
+      itens.forEach(function (i) { i.T = centavos(i.C * kk); sm += i.T; });
+      var mai = itens.slice().sort(function (a, b) { return b.T - a.T; })[0]; mai.T = centavos(mai.T + alvoP - sm);
+      Promise.all(itens.map(function (i) { return valorEspecialPeca(i.c, i.T); })).then(function () {
+        info.className = "hint ok"; info.textContent = "✓ Fechado em " + brl.format(alvo) + ": " + brl.format(alvoP - somaC) + " acima do preço cheio, dividido entre as peças (margem ajustada).";
+        renderResumo();
+      });
+      return;
+    }
     if (alvoP < somaM - 0.005) { info.className = "hint warn"; info.textContent = "Fica abaixo do mínimo deste orçamento (" + brl.format(somaM + fixo) + "). Não dá para fechar nesse valor."; return; }
     // divide pelo cheio; quem bater no mínimo fica no mínimo e o resto se divide entre os outros
     var livres = itens.slice(), resto = alvoP, mudou = true;
