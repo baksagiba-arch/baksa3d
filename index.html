@@ -347,6 +347,26 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; ma
 .rs-it { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
 .rs-it input { width: 20px; height: 20px; accent-color: var(--accent); }
 .rs-it small { color: var(--muted); }
+/* Orçamento com várias peças (Versão 74) */
+.gr-faixa { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; background: var(--bar); color: var(--bar-ink); border: 0; border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; cursor: pointer; font: inherit; }
+.gr-faixa .k2 { display: block; color: var(--bar-muted); }
+.gr-faixa b { font: 800 20px/1.15 var(--f-display); }
+.gr-faixa .tr { background: var(--accent); color: var(--accent-ink); border-radius: 9px; padding: 7px 11px; font: 700 15px var(--f-display); white-space: nowrap; }
+.big-btn.gr-mais { background: var(--surface); color: var(--accent); border: 2px dashed var(--accent); }
+.gr-lista { display: grid; gap: 0; }
+.gr-it { padding: 10px 0; border-bottom: 1px dashed var(--line); display: grid; gap: 6px; }
+.gr-it:last-child { border-bottom: 0; }
+.gr-it .ln { border: 0; padding: 0; font-weight: 600; }
+.gr-it .chips button { flex: 1; padding: 6px 4px; font: 600 calc(13px * var(--fz)) var(--f-body); }
+.gr-it .chips button:disabled { opacity: .4; cursor: default; }
+.gr-it .chips { gap: 6px; flex-wrap: nowrap; }
+.gr-it .gr-acts { display: flex; justify-content: space-between; }
+.gr-it .gr-acts button { border: 0; background: none; color: var(--accent); font: 600 calc(13px * var(--fz)) var(--f-body); padding: 2px 0; cursor: pointer; }
+.gr-it .gr-acts button.del { color: var(--warn); }
+.gr-alvo { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
+.gr-alvo .big-btn { width: auto; padding: 10px 16px; }
+#gr-alvo-info.ok { color: #2e8b46; font-weight: 600; }
+#gr-alvo-info.warn { color: var(--warn); font-weight: 600; }
 .big-btn.danger { background: var(--warn); border-color: var(--warn); color: #fff; }
 .sec-par .big-btn { font-size: calc(14.5px * var(--fz)); padding-left: 6px; padding-right: 6px; }
 .sw.inl { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; }
@@ -538,7 +558,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
 <div class="wrap">
   <header>
-    <div class="brand" aria-label="G3P: peças, pedidos e produção"><span class="g3p-tx"><span class="g3p-wm">G<b>3</b><em>P</em></span></span><span class="g3p-dir"><span class="g3p-by">by <img src="b3d.png" alt=""><b>Baksa 3D</b></span><span class="ver">Versão 73</span></span></div>
+    <div class="brand" aria-label="G3P: peças, pedidos e produção"><span class="g3p-tx"><span class="g3p-wm">G<b>3</b><em>P</em></span></span><span class="g3p-dir"><span class="g3p-by">by <img src="b3d.png" alt=""><b>Baksa 3D</b></span><span class="ver">Versão 74</span></span></div>
   </header>
 
   <button type="button" class="alerta info" id="alerta-cot" hidden><span class="ic" aria-hidden="true">?</span><span id="alerta-cot-txt"></span></button>
@@ -654,6 +674,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </div>
     <button type="button" class="mini" id="limpar">Começar outra</button>
   </div>
+  <button type="button" class="gr-faixa" id="gr-faixa" hidden><span><span class="k2" id="gr-faixa-k">Orçamento</span><b id="gr-faixa-v"></b></span><span class="tr">Ver resumo ›</span></button>
   <button type="button" class="wz-cli" id="wz-cli" hidden><span><span class="k2" id="wz-cli-k">Para</span><b id="wz-cli-nome"></b></span><span class="tr">trocar</span></button>
 
   <section id="wz-0" aria-labelledby="h-quem">
@@ -851,6 +872,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     </div>
     <div class="field"><label for="cli-resumo">Resumo da conversa (opcional)</label>
       <textarea id="cli-resumo" rows="3" placeholder="Ex.: quer em preto, entrega no sábado, pediu desconto para 10 peças"></textarea></div>
+    <button type="button" class="big-btn gr-mais" id="gr-mais">+ Mais uma peça neste orçamento</button>
+    <p class="hint gr-mais-info" id="gr-mais-info">Guarda esta peça e abre a próxima em branco, com o mesmo cliente. No fim, o resumo junta tudo num orçamento só.</p>
     <button type="button" class="big-btn" id="orc-custo">Enviar orçamento no WhatsApp (PDF)</button>
     <div class="row2 sec-par">
       <button type="button" class="big-btn sec" id="salvar-cot">Só salvar</button>
@@ -1309,6 +1332,23 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   </form>
 </div>
 
+<div class="sheet" id="sh-res" hidden role="dialog" aria-modal="true" aria-labelledby="gr-titulo">
+  <div class="card">
+    <h3 id="gr-titulo">Resumo do orçamento</h3>
+    <p class="hint" id="gr-sub"></p>
+    <div id="gr-lista" class="gr-lista"></div>
+    <button type="button" class="mini" id="gr-outra" style="justify-self:start">+ Mais uma peça</button>
+    <div class="lines" id="gr-tot"></div>
+    <div class="field"><label for="gr-frete">Frete (uma vez, para o orçamento todo)</label>
+      <div class="inp"><span class="pre">R$</span><input id="gr-frete" inputmode="decimal" placeholder="0,00"></div></div>
+    <div class="field"><label for="gr-alvo">Fechar em (opcional)</label>
+      <div class="gr-alvo"><div class="inp"><span class="pre">R$</span><input id="gr-alvo" inputmode="decimal" placeholder="total combinado"></div><button type="button" class="big-btn sec" id="gr-alvo-ok">Aplicar</button></div>
+      <p class="hint" id="gr-alvo-info"></p></div>
+    <div class="lines"><div class="ln total"><span>Total do orçamento</span><span id="gr-total"></span></div></div>
+    <button type="button" class="big-btn" id="gr-pdf">Enviar orçamento no WhatsApp (PDF)</button>
+    <button type="button" class="big-btn sec" id="gr-fechar">Voltar</button>
+  </div>
+</div>
 <div class="sheet" id="sh-conf" hidden role="dialog" aria-modal="true" aria-labelledby="c-titulo">
   <div class="card">
     <h3 id="c-titulo"></h3>
@@ -1588,6 +1628,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     [].forEach.call($("chips").children, function (b) { b.setAttribute("aria-pressed", parse(b.dataset.m) === vBase.m); });
     medirLucro(vBase, v, r);
     if (typeof renderImpFila === "function") renderImpFila();
+    if (typeof renderFaixa === "function") renderFaixa();
   }
 
   // Preço combinado: a margem de verdade sai da margem de venda, da mínima ou do desconto escolhido (embalagem e frete ficam fora)
@@ -1623,7 +1664,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     // a barra fica sempre à vista; mexer nela escolhe "Desconto" e o valor dela é o que fecha
     $("l-sim-box").hidden = !(folga && max >= 1);
     $("l-desc").max = Math.max(1, max);
-    if (neg.desc > max) neg.desc = max;
+    var maxR = folga ? (1 - rMin.total / rBase.total) * 100 : 0;
+    if (neg.desc > maxR) neg.desc = maxR;
     var pAtual = neg.tipo === "desconto" ? neg.desc : Math.max(0, Math.min(max, Math.round((1 - r.total / rBase.total) * 100)));
     $("l-desc").value = pAtual;
     $("l-desc-v").textContent = pAtual + "%";
@@ -1975,11 +2017,11 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function porKg(f) { return +f.valorCarretel || 0; }
   function abrirSheet(id) { $(id).hidden = false; }
   function fecharSheet(id) { $(id).hidden = true; }
-  ["sh-fil", "sh-venda", "sh-conf", "sh-pag", "sh-foto", "sh-cli", "sh-orc", "sh-prop", "sh-falha", "sh-cad", "sh-esc"].forEach(function (id) {
+  ["sh-fil", "sh-venda", "sh-conf", "sh-pag", "sh-foto", "sh-cli", "sh-orc", "sh-prop", "sh-falha", "sh-cad", "sh-esc", "sh-res"].forEach(function (id) {
     $(id).addEventListener("click", function (e) { if (e.target === this) fecharSheet(id); });
   });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") ["sh-fil", "sh-venda", "sh-conf", "sh-pag", "sh-foto", "sh-cli", "sh-orc", "sh-prop", "sh-falha", "sh-cad", "sh-esc"].forEach(fecharSheet);
+    if (e.key === "Escape") ["sh-fil", "sh-venda", "sh-conf", "sh-pag", "sh-foto", "sh-cli", "sh-orc", "sh-prop", "sh-falha", "sh-cad", "sh-esc", "sh-res"].forEach(fecharSheet);
   });
 
   // confirmação dentro da página (o app não usa janelas do navegador)
@@ -2506,7 +2548,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         $("nome").value = ""; $("qtd").value = "1";
         $("horas").value = ""; $("minutos").value = ""; $("decimal").value = "";
         $("peso").value = ""; $("embalagem").value = ""; $("frete").value = ""; $("pj-on").value = ""; $("pj-horas").value = ""; $("pj-min").value = ""; $("pj-so").value = ""; renderPj(); setFotoPeca("");
-        cotAtual = null; neg = { tipo: "venda", desc: 0 };
+        cotAtual = null; neg = { tipo: "venda", desc: 0 }; setGrupo(null);
         calcular(); salvar(); aplicarFil(false);
         irPasso(0);
         toast("Pronto para uma nova cotação.");
@@ -3400,6 +3442,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     };
   }
   function salvarCotacao(silencioso) {
+    if (orcGrupo) return guardarNoGrupo(silencioso);
     var c = novaCotacao();
     var atual = cotAtual && cache.cotacoes[cotAtual];
     if (atual && atual.assinatura === c.assinatura) { if (!silencioso) toast("Esta cotação já está salva."); return Promise.resolve(cotAtual); }
@@ -3459,8 +3502,9 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     neg = { tipo: NOMES_NEG[e.negTipo] ? e.negTipo : "venda", desc: +e.negDesc || 0 };
     $("pj-on").value = e["pj-on"] || ""; $("pj-horas").value = e["pj-horas"] || ""; $("pj-min").value = e["pj-min"] || ""; $("pj-so").value = e["pj-so"] || ""; renderPj();
     setFotoPeca(c.foto || "");
-    calcular(); salvar();
     cotAtual = c.id;
+    setGrupo(c.grupo && (c.status || "aberta") === "aberta" ? c.grupo : null);
+    calcular(); salvar();
   }
   var cotFiltro = "aberta";
   [].forEach.call($("q-seg").children, function (b) { b.addEventListener("click", function () { cotFiltro = b.dataset.f; renderCotacoes(); }); });
@@ -3523,6 +3567,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
         el("div", { class: "acts" }, [
           perdida ? el("button", { type: "button", text: "Reabrir", onclick: function () { marcarCot(c, { status: "aberta", retorno: Date.now(), enviado: Date.now(), alos: 0 }, "Cotação reaberta."); } }) : null,
           el("button", { type: "button", text: "Abrir", onclick: function () { carregarCotacao(c); irPasso(2); abrirAba("custo", true); } }),
+          aberta && c.grupo && pecasGrupo(c.grupo).length > 1 ? el("button", { type: "button", class: "go", text: "Orçamento: " + pecasGrupo(c.grupo).length + " peças", onclick: function () { resumoDe(c); } }) : null,
           el("button", { type: "button", text: c.orcNumero ? "PDF de novo (nova versão)" : "Orçamento PDF", onclick: function () { abrirOrc(c.id); } }),
           el("button", { type: "button", class: "del", text: "Excluir", onclick: function () {
             confirmar("Excluir cotação?", c.nome + " × " + c.qtd + " · " + brl.format(vTotal + vFrete), [
@@ -3727,7 +3772,12 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       .filter(function (x) { return x.id !== c.id && (x.status || "aberta") === "aberta" && (x.cliente || x.whatsapp || x.telefone || "").toLowerCase().trim() === k; })
       .sort(function (a, b) { return (b.criado || 0) - (a.criado || 0); })
       .filter(function (x) { var n = (x.nome || "").toLowerCase(); if (vistas[n]) return false; vistas[n] = 1; return true; });
-    var marcadas = o.itens || [c.id];
+    var grp = c.grupo && (c.status || "aberta") === "aberta" ? pecasGrupo(c.grupo) : [];
+    if (grp.length > 1) {
+      var ids = grp.map(function (x) { return x.id; });
+      outras = grp.filter(function (x) { return x.id !== c.id; }).concat(outras.filter(function (x) { return ids.indexOf(x.id) < 0; }));
+    }
+    var marcadas = (o.itens || [c.id]).concat(grp.length > 1 ? grp.map(function (x) { return x.id; }) : []);
     [c].concat(outras).forEach(function (x) {
       var v = valoresCot(x), desc = (o.desc && o.desc[x.id]) || descricaoPadrao(x);
       box.appendChild(el("div", { class: "item", "data-id": x.id }, [
@@ -3740,7 +3790,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       it.querySelector(".or-desc").value = desc;
       it.querySelector(".or-sel").addEventListener("change", function () { totalOrc(); prazoOrc(); });
     });
-    $("or-frete").value = numN.format(o.frete != null ? o.frete : valoresCot(c).frete);
+    $("or-frete").value = numN.format(grp.length > 1 ? freteGrupo(grp) : o.frete != null ? o.frete : valoresCot(c).frete);
     var docNum = (o.doc || "").replace(/\D/g, "");
     $("or-cond").value = CONDICOES[o.cond] ? o.cond : docNum.length === 14 ? "pj" : "pf";
     $("or-pag").value = o.pagamento || "";
@@ -4694,6 +4744,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     $("wz-cli").querySelector(".tr").textContent = nm ? "trocar" : "escolher";
     if (n === 0) { $("wz-novo").hidden = true; $("wz-busca").value = ""; renderQuem(); }
     if (n === 1) { renderComprou(); resumoAjustes(); }
+    renderFaixa();
     if (!$("tab-custo").hidden) {
       $("bar").hidden = n === 0;
       document.querySelector(".wrap").classList.toggle("sem-bar", n === 0);
@@ -4730,18 +4781,18 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     $("cli-nome").value = cd.nome || (c.emp ? (c.nomes[0] || x.cliente || "") : c.nome); $("cli-emp").value = c.emp || "";
     $("cli-tel").value = cd.telefone || x.telefone || ""; $("cli-whats").value = cd.whatsapp || x.whatsapp || c.whats || ""; $("cli-email").value = c.email || "";
     $("cli-resumo").value = ""; $("cli-linha").value = c.linha || "b3d";
-    cotAtual = null; calcular(); salvar(); irPasso(1);
+    cotAtual = null; setGrupo(null); calcular(); salvar(); irPasso(1);
   }
   $("wz-novo-btn").addEventListener("click", function () {
     zerarCliForm(); $("wz-novo").hidden = false; $("cli-nome").focus();
   });
   $("wz-novo-ok").addEventListener("click", function () {
     if (!$("cli-nome").value.trim()) { toast("Escreva o nome do cliente."); $("cli-nome").focus(); return; }
-    cotAtual = null; salvar(); irPasso(1);
+    cotAtual = null; setGrupo(null); salvar(); irPasso(1);
   });
   $("wz-rasc-zero").addEventListener("click", function () { voltarPasso = 0; zerarTudo(); renderQuem(); toast("Pronto, cotação nova em branco."); });
   $("wz-rasc-seg").addEventListener("click", function () { $("wz-rasc").hidden = true; if (voltarPasso) { var v = voltarPasso; voltarPasso = 0; irPasso(v); } });
-  $("wz-sem").addEventListener("click", function () { zerarCliForm(); cotAtual = null; salvar(); irPasso(1); });
+  $("wz-sem").addEventListener("click", function () { zerarCliForm(); cotAtual = null; setGrupo(null); salvar(); irPasso(1); });
   // peças que este cliente já comprou
   function cliDoForm() {
     var ch = chavesCli({ empresa: $("cli-emp").value.trim(), telefone: $("cli-tel").value.trim(), whatsapp: $("cli-whats").value.trim() }, $("cli-nome").value.trim());
@@ -4781,7 +4832,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     $("nome").value = ""; $("qtd").value = "1";
     $("horas").value = ""; $("minutos").value = ""; $("decimal").value = "";
     $("peso").value = ""; $("embalagem").value = ""; $("frete").value = ""; $("pj-on").value = ""; $("pj-horas").value = ""; $("pj-min").value = ""; $("pj-so").value = ""; renderPj(); setFotoPeca("");
-    cotAtual = null; neg = { tipo: "venda", desc: 0 };
+    cotAtual = null; neg = { tipo: "venda", desc: 0 }; setGrupo(null);
     calcular(); salvar(); aplicarFil(false);
     irPasso(0); abrirAba("custo", true);
   }
@@ -4806,9 +4857,208 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     f1.hidden = tem; f2.hidden = tem; t.hidden = !tem;
     t.textContent = ""; t.appendChild(el("span", { text: "Cliente: " })); t.appendChild(el("b", { text: $("sv-cliente").value })); t.appendChild(el("small", { text: " · trocar" }));
   }
+  /* ---------- Orçamento com várias peças (Giba, 15/12/2026) ----------
+     Cada peça continua sendo uma cotação; as do mesmo orçamento levam o mesmo "grupo". */
+  var orcGrupo = null;
+  try { orcGrupo = localStorage.getItem("baksa3d.grupo") || null; } catch (e) {}
+  function setGrupo(g) { orcGrupo = g || null; try { if (orcGrupo) localStorage.setItem("baksa3d.grupo", orcGrupo); else localStorage.removeItem("baksa3d.grupo"); } catch (e) {} }
+  function pecasGrupo(g) {
+    if (!g || !cache || !cache.cotacoes) return [];
+    return Object.keys(cache.cotacoes).map(function (k) { return cache.cotacoes[k]; })
+      .filter(function (x) { return x.grupo === g && (x.status || "aberta") === "aberta"; })
+      .sort(function (a, b) { return (a.criado || 0) - (b.criado || 0); });
+  }
+  function freteGrupo(ps) { return ps.reduce(function (s, x) { return s + valoresCot(x).frete; }, 0); }
+  // preço da peça com outra escolha (cheio, mínimo...) sem mudar nada salvo
+  function precoTipo(c, tipo, desc) { return precoCot(Object.assign({}, c, { entradas: Object.assign({}, c.entradas, { negTipo: tipo, negDesc: desc || 0 }) })); }
+  function valorPeca(c) { var r = precoCot(c); return (r ? r.total : c.valorTotal || 0) + pjCot(c); }
+  // a peça que está na tela conta no orçamento?
+  function temPeca() { return parse($("peso").value) > 0 || soProjeto() || (ultimo.projeto || 0) > 0; }
+  function renderFaixa() {
+    var fx = $("gr-faixa"); if (!fx) return;
+    var ps = orcGrupo && typeof cache !== "undefined" ? pecasGrupo(orcGrupo) : [];
+    var outras = ps.filter(function (x) { return x.id !== cotAtual; });
+    var naTela = temPeca(), n = outras.length + (naTela ? 1 : 0);
+    var mostrar = passo > 0 && outras.length > 0 && n >= 2;
+    fx.hidden = !mostrar;
+    if (!mostrar) return;
+    var total = outras.reduce(function (s, x) { return s + valorPeca(x); }, 0) + (naTela ? (ultimo.total || 0) + (ultimo.projeto || 0) : 0);
+    var quem = nomeCliForm() || ps[0].cliente || ps[0].empresa || "";
+    $("gr-faixa-k").textContent = quem ? "Orçamento de " + quem : "Orçamento sem cliente";
+    $("gr-faixa-v").textContent = n + " peças · " + brl.format(total);
+  }
+  // guarda a peça da tela dentro do orçamento (se ela já é deste orçamento, atualiza a mesma)
+  function guardarNoGrupo(silencioso) {
+    if (!orcGrupo) setGrupo(novoId());
+    var c = novaCotacao(); c.grupo = orcGrupo;
+    var atual = cotAtual && cache.cotacoes[cotAtual];
+    var mesma = atual && (atual.status || "aberta") === "aberta" && (!atual.grupo || atual.grupo === orcGrupo);
+    if (mesma && atual.assinatura === c.assinatura && atual.grupo === orcGrupo) { if (!silencioso) toast("Esta cotação já está salva."); return Promise.resolve(atual.id); }
+    var id = mesma ? atual.id : novoId();
+    if (mesma) c = Object.assign({}, atual, c, { criado: atual.criado });
+    return gravar("cotacoes", id, c).then(function () { cotAtual = id; marcarTelaFeita(); if (!silencioso) toast("Cotação salva."); return id; }).catch(function () {});
+  }
+  // limpa só a peça; o cliente e a conversa ficam
+  function limparPeca() {
+    $("pc-tags").value = ""; renderTagsPeca();
+    $("nome").value = ""; $("qtd").value = "1";
+    $("horas").value = ""; $("minutos").value = ""; $("decimal").value = "";
+    // a caixa é uma por pedido: ela já está na primeira peça
+    $("peso").value = ""; $("embalagem").value = ""; $("frete").value = "";
+    $("pj-on").value = ""; $("pj-horas").value = ""; $("pj-min").value = ""; $("pj-so").value = ""; renderPj(); setFotoPeca("");
+    cotAtual = null; neg = { tipo: "venda", desc: 0 };
+    calcular(); salvar();
+  }
+  $("gr-mais").addEventListener("click", function () {
+    if (!temPeca()) { toast("Preencha esta peça (tempo e peso) antes de juntar a próxima."); irPasso(1); return; }
+    guardarNoGrupo(true).then(function (id) {
+      if (!id) return;
+      var n = pecasGrupo(orcGrupo).length;
+      limparPeca(); irPasso(1);
+      toast("Peça guardada (" + n + (n === 1 ? " peça" : " peças") + " no orçamento). Agora a próxima.");
+    });
+  });
+  function abrirResumo() {
+    var pr = temPeca() ? guardarNoGrupo(true) : Promise.resolve();
+    pr.then(function () {
+      if (pecasGrupo(orcGrupo).length < 1) { toast("Este orçamento ainda não tem peças guardadas."); return; }
+      $("gr-alvo").value = ""; $("gr-alvo-info").textContent = ""; $("gr-alvo-info").className = "hint";
+      $("gr-frete").value = ""; renderResumo(true);
+      abrirSheet("sh-res");
+    });
+  }
+  $("gr-faixa").addEventListener("click", abrirResumo);
+  // Cheio / Favorável / Mínimo / Desconto de uma peça, gravado na própria cotação
+  function setNegPeca(c, tipo, desc) {
+    var e = Object.assign({}, c.entradas, { negTipo: tipo, negDesc: tipo === "desconto" ? desc : 0 });
+    var r = precoCot(Object.assign({}, c, { entradas: e }));
+    var cheio = precoTipo(c, "venda");
+    var novo = Object.assign({}, c, { entradas: e, assinatura: assinatura(e), valorTotal: r ? r.total : c.valorTotal, valorUnit: r ? r.final : c.valorUnit,
+      negTipo: tipo, negDesc: tipo === "venda" || !cheio || !(cheio.total > 0) ? 0 : Math.round((1 - r.total / cheio.total) * 1000) / 10 });
+    return gravar("cotacoes", c.id, novo).then(function () {
+      // a peça aberta na tela acompanha
+      if (cotAtual === c.id) { neg = { tipo: tipo, desc: e.negDesc }; calcular(); salvar(); }
+    });
+  }
+  var NEG_CURTO = [["minimo", "Mín."], ["favoravel", "Favor."], ["venda", "Cheio"], ["desconto", "Desc."]];
+  function renderResumo(primeira) {
+    var ps = pecasGrupo(orcGrupo), box = $("gr-lista"); box.textContent = "";
+    if (!ps.length) { fecharSheet("sh-res"); return; }
+    var quem = ps[0].cliente || ps[0].empresa || "";
+    $("gr-titulo").textContent = (quem ? quem + " · " : "") + ps.length + (ps.length === 1 ? " peça" : " peças");
+    $("gr-sub").textContent = "Escolha o preço de cada peça ou use Fechar em para combinar o total. Tudo aqui vai junto no mesmo PDF.";
+    var soma = 0, cheioT = 0, minT = 0;
+    ps.forEach(function (c) {
+      var e = c.entradas || {}, so = soProjCot(c), r = precoCot(c), pj = pjCot(c);
+      var rC = precoTipo(c, "venda"), rM = precoTipo(c, "minimo");
+      var v = (r ? r.total : 0) + pj, folga = rC && rM && rC.total - rM.total > 0.005;
+      soma += v; cheioT += (rC ? rC.total : 0) + pj; minT += (rM ? rM.total : 0) + pj;
+      var tipo = NOMES_NEG[e.negTipo] ? e.negTipo : "venda";
+      var dPct = rC && rC.total > 0 && r ? (1 - r.total / rC.total) * 100 : 0;
+      box.appendChild(el("div", { class: "gr-it" }, [
+        el("div", { class: "ln" }, [el("span", { text: (so ? "Projeto: " : "") + c.nome + (so ? "" : " × " + c.qtd) }), el("span", { text: brl.format(v) })]),
+        so ? el("small", { class: "hint", text: "Só o projeto: sem impressão." }) : el("div", { class: "chips" }, NEG_CURTO.map(function (o) {
+          var at = { type: "button", "aria-pressed": tipo === o[0] ? "true" : "false" };
+          if (!folga && o[0] !== "venda") at.disabled = "";
+          return el("button", Object.assign(at, {
+            text: o[0] === "desconto" && tipo === "desconto" ? "−" + numN.format(Math.round(dPct * 10) / 10) + "%" : o[1],
+            onclick: function () {
+              if (o[0] !== "desconto") { setNegPeca(c, o[0]); return; }
+              var max = Math.floor((1 - rM.total / rC.total) * 1000) / 10;
+              confirmar("Desconto em " + c.nome, "Cheio " + brl.format(rC.total) + " · mínimo " + brl.format(rM.total) + ". Máximo seguro: " + numN.format(max) + "%.", [
+                { texto: "Aplicar", classe: "primary", acao: function (p) { setNegPeca(c, "desconto", Math.max(0, Math.min(max, p))); } }
+              ], { label: "Desconto", unidade: "%", valor: tipo === "desconto" ? numN.format(Math.round(dPct * 10) / 10) : "" });
+            } }));
+        })),
+        so ? null : el("small", { class: "hint", text: folga ? "cheio " + brl.format(rC.total) + " · mínimo " + brl.format(rM.total) : "sem folga para desconto (margem igual à mínima)" }),
+        el("div", { class: "gr-acts" }, [
+          el("button", { type: "button", text: "✎ Abrir a peça", onclick: function () { fecharSheet("sh-res"); carregarCotacao(c); irPasso(1); abrirAba("custo", true); } }),
+          el("button", { type: "button", class: "del", text: "Tirar do orçamento", onclick: function () {
+            confirmar("Tirar " + c.nome + " do orçamento?", "Ela continua salva em Cotações, separada.", [
+              { texto: "Tirar", classe: "primary", acao: function () {
+                var x = Object.assign({}, cache.cotacoes[c.id]); delete x.grupo;
+                gravar("cotacoes", c.id, x).then(function () { if (cotAtual === c.id) cotAtual = null; abrirSheet("sh-res"); renderResumo(); });
+              } }
+            ]);
+          } })
+        ])
+      ]));
+    });
+    var frete = freteGrupo(ps);
+    if (primeira || document.activeElement !== $("gr-frete")) $("gr-frete").value = frete > 0 ? numN.format(frete) : "";
+    var t = $("gr-tot"); t.textContent = "";
+    t.appendChild(el("div", { class: "ln sub" }, [el("span", { text: "Soma das peças" }), el("span", { text: brl.format(soma) })]));
+    if (cheioT - soma > 0.005) t.appendChild(el("div", { class: "ln" }, [el("span", { text: "Desconto dado (cheio " + brl.format(cheioT) + ")" }), el("span", { text: "−" + brl.format(cheioT - soma) })]));
+    $("gr-total").textContent = brl.format(soma + frete);
+    $("gr-alvo").placeholder = "de " + brl.format(minT + frete) + " a " + brl.format(cheioT + frete);
+  }
+  // frete: fica uma vez só, na primeira peça
+  $("gr-frete").addEventListener("change", function () {
+    var ps = pecasGrupo(orcGrupo), v = parse(this.value);
+    ps.forEach(function (c, i) {
+      var quer = i === 0 && v > 0 ? numN.format(v) : "";
+      if (parse((c.entradas || {}).frete) === parse(quer)) return;
+      var e = Object.assign({}, c.entradas, { frete: quer });
+      gravar("cotacoes", c.id, Object.assign({}, c, { entradas: e, assinatura: assinatura(e), frete: parse(quer) }));
+      if (cotAtual === c.id) { $("frete").value = quer; calcular(); salvar(); }
+    });
+    renderResumo();
+  });
+  // Fechar em: o desconto se divide entre as peças pelo preço cheio de cada uma, sem passar do mínimo
+  $("gr-alvo-ok").addEventListener("click", function () {
+    var ps = pecasGrupo(orcGrupo), alvo = parse($("gr-alvo").value), info = $("gr-alvo-info");
+    if (!(alvo > 0)) { info.className = "hint warn"; info.textContent = "Digite o total combinado com o cliente."; return; }
+    var fixo = freteGrupo(ps) + ps.reduce(function (s, c) { return s + pjCot(c); }, 0);
+    var itens = ps.filter(function (c) { return !soProjCot(c); }).map(function (c) { return { c: c, C: precoTipo(c, "venda").total, M: precoTipo(c, "minimo").total }; });
+    var alvoP = alvo - fixo, somaC = itens.reduce(function (s, i) { return s + i.C; }, 0), somaM = itens.reduce(function (s, i) { return s + i.M; }, 0);
+    if (alvoP > somaC + 0.005) { info.className = "hint warn"; info.textContent = "Fica acima do preço cheio (" + brl.format(somaC + fixo) + "). Para cobrar mais, aumente a margem na peça."; return; }
+    if (alvoP < somaM - 0.005) { info.className = "hint warn"; info.textContent = "Fica abaixo do mínimo deste orçamento (" + brl.format(somaM + fixo) + "). Não dá para fechar nesse valor."; return; }
+    // divide pelo cheio; quem bater no mínimo fica no mínimo e o resto se divide entre os outros
+    var livres = itens.slice(), resto = alvoP, mudou = true;
+    itens.forEach(function (i) { i.T = null; });
+    while (mudou && livres.length) {
+      mudou = false;
+      var base = livres.reduce(function (s, i) { return s + i.C; }, 0), k = base > 0 ? resto / base : 1;
+      livres.forEach(function (i) { i.T = i.C * k; });
+      var presos = livres.filter(function (i) { return i.T < i.M - 0.0001; });
+      if (presos.length) { mudou = true; presos.forEach(function (i) { i.T = i.M; i.min = true; resto -= i.M; }); livres = livres.filter(function (i) { return presos.indexOf(i) < 0; }); }
+    }
+    // centavos: cada peça fecha em centavos e a sobra vai para a maior
+    var soma = 0; itens.forEach(function (i) { i.T = centavos(i.T); soma += i.T; });
+    var dif = centavos(alvoP - soma), maior = livres.slice().sort(function (a, b) { return b.T - a.T; })[0];
+    if (maior && Math.abs(dif) >= 0.005) maior.T = centavos(maior.T + dif);
+    Promise.all(itens.map(function (i) {
+      if (i.min) return setNegPeca(i.c, "minimo");
+      var d = i.C > 0 ? (1 - i.T / i.C) * 100 : 0;
+      return d < 0.00001 ? setNegPeca(i.c, "venda") : setNegPeca(i.c, "desconto", d);
+    })).then(function () {
+      var nMin = itens.filter(function (i) { return i.min; }).length;
+      info.className = "hint ok";
+      info.textContent = "✓ Fechado em " + brl.format(alvo) + ": desconto de " + brl.format(somaC + fixo - alvo) + " dividido entre as peças." + (nMin ? " " + nMin + (nMin === 1 ? " peça ficou" : " peças ficaram") + " no mínimo." : " Todas acima do mínimo.");
+      renderResumo();
+    });
+  });
+  $("gr-pdf").addEventListener("click", function () {
+    var ps = pecasGrupo(orcGrupo); if (!ps.length) return;
+    fecharSheet("sh-res"); abrirOrc(ps[0].id);
+  });
+  $("gr-fechar").addEventListener("click", function () { fecharSheet("sh-res"); });
+  $("gr-outra").addEventListener("click", function () {
+    // a peça da tela já está guardada no orçamento: a tela fica livre para a próxima
+    var g = orcGrupo; fecharSheet("sh-res");
+    limparPeca(); setGrupo(g); abrirAba("custo", true); irPasso(1);
+  });
+  // vindo de Cotações: abre o resumo deste orçamento
+  function resumoDe(c) {
+    if (cotAtual !== c.id) carregarCotacao(c);
+    setGrupo(c.grupo); abrirAba("custo", true); irPasso(2);
+    $("gr-alvo").value = ""; $("gr-alvo-info").textContent = ""; $("gr-alvo-info").className = "hint";
+    renderResumo(true); abrirSheet("sh-res");
+  }
+
   irPasso(passo);
 
-  function renderTudo() { if (!$("tab-mais").hidden) renderMais(); renderPainelSt(); renderCatalogo(); sugNome(); if (!$("sh-pag").hidden) renderPag(false); renderSelect(); renderEstoque(); renderCotacoes(); renderPedidos(); renderAlerta(); renderVendas(); renderImpFila(); renderSugestoes(); renderFeitos(); renderClientes(); renderTagsPeca(); if (passo === 0 && !$("wz-0").hidden) renderQuem(); pontosNav(); }
+  function renderTudo() { if (!$("tab-mais").hidden) renderMais(); renderPainelSt(); renderCatalogo(); sugNome(); if (!$("sh-pag").hidden) renderPag(false); renderSelect(); renderEstoque(); renderCotacoes(); renderPedidos(); renderAlerta(); renderVendas(); renderImpFila(); renderSugestoes(); renderFeitos(); renderClientes(); renderTagsPeca(); renderFaixa(); if (!$("sh-res").hidden) renderResumo(); if (passo === 0 && !$("wz-0").hidden) renderQuem(); pontosNav(); }
   renderTudo();
   iniciarDados();
 })();
