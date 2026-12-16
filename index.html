@@ -365,6 +365,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; ma
 .gr-it .gr-acts button.del { color: var(--warn); }
 .gr-alvo { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
 .gr-alvo .big-btn { width: auto; padding: 10px 16px; }
+.or-pg { font-size: calc(13px * var(--fz)); color: var(--muted); margin-top: 4px; }
 #gr-alvo-info.ok { color: #2e8b46; font-weight: 600; }
 #gr-alvo-info.warn { color: var(--warn); font-weight: 600; }
 .big-btn.danger { background: var(--warn); border-color: var(--warn); color: #fff; }
@@ -558,7 +559,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
 
 <div class="wrap">
   <header>
-    <div class="brand" aria-label="G3P: peças, pedidos e produção"><span class="g3p-tx"><span class="g3p-wm">G<b>3</b><em>P</em></span></span><span class="g3p-dir"><span class="g3p-by">by <img src="b3d.png" alt=""><b>Baksa 3D</b></span><span class="ver">Versão 75</span></span></div>
+    <div class="brand" aria-label="G3P: peças, pedidos e produção"><span class="g3p-tx"><span class="g3p-wm">G<b>3</b><em>P</em></span></span><span class="g3p-dir"><span class="g3p-by">by <img src="b3d.png" alt=""><b>Baksa 3D</b></span><span class="ver">Versão 76</span></span></div>
   </header>
 
   <button type="button" class="alerta info" id="alerta-cot" hidden><span class="ic" aria-hidden="true">?</span><span id="alerta-cot-txt"></span></button>
@@ -1315,13 +1316,16 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     <div id="or-itens" class="lista"></div>
     <div class="row2">
       <div class="field"><label for="or-envio">Modo de envio</label><div class="inp"><input id="or-envio" class="txt" autocomplete="off"></div></div>
-      <div class="field"><label for="or-frete">Frete</label><div class="inp"><span class="pre">R$</span><input id="or-frete" inputmode="decimal"></div></div>
+      <div class="field"><label for="or-frete">Frete</label><div class="inp"><span class="pre">R$</span><input id="or-frete" inputmode="decimal"></div>
+        <label class="check or-pg"><input type="checkbox" id="or-frete-pago"> frete já pago</label></div>
     </div>
     <div class="field"><label for="or-prazo">Prazo de entrega</label><div class="inp"><input id="or-prazo" class="txt" type="date"></div>
       <p class="hint" id="or-prazo-info"></p></div>
     <div class="field"><label for="or-cond">Condição de pagamento (nós definimos)</label><div class="selwrap"><select id="or-cond"><option value="pf">PF: 50% de entrada + saldo na entrega</option><option value="avista">À vista antecipado</option><option value="pj">PJ: 3x (entrada / 21 DD / 42 DD)</option></select></div></div>
     <div class="field"><label for="or-pag">Forma de pagamento</label><textarea id="or-pag" rows="3"></textarea></div>
-    <div class="lines"><div class="ln total"><span>Total do orçamento</span><span id="or-total"></span></div></div>
+    <div class="lines"><div class="ln total"><span>Total do orçamento</span><span id="or-total"></span></div>
+      <div class="ln" id="or-pago-ln" hidden><span>Já pago</span><span id="or-pago-v"></span></div>
+      <div class="ln total" id="or-saldo-ln" hidden><span>Saldo a pagar</span><span id="or-saldo"></span></div></div>
     <div class="field"><label for="or-msg">Mensagem do WhatsApp (vai junto com o PDF)</label><textarea id="or-msg" rows="9"></textarea>
       <p class="hint">Pode mexer à vontade antes de enviar.</p></div>
     <p class="hint err" id="or-erro" aria-live="polite"></p>
@@ -3534,8 +3538,13 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     // esperando: as que já passaram da hora do alô primeiro
     if (cotFiltro === "aberta") lista.sort(function (a, b) { return etapaCot(b) - etapaCot(a) || (b.criado || 0) - (a.criado || 0); });
     renderDupCot(todas);
-    var box = $("q-lista"); box.textContent = "";
+    var box = $("q-lista"), vistosGr = {}; box.textContent = "";
     lista.forEach(function (c) {
+      // peças do mesmo orçamento aparecem juntas, num cartão só
+      if ((c.status || "aberta") === "aberta" && c.grupo && pecasGrupo(c.grupo).length > 1) {
+        if (!vistosGr[c.grupo]) { vistosGr[c.grupo] = 1; box.appendChild(cartaoGrupo(pecasGrupo(c.grupo))); }
+        return;
+      }
       var virou = c.status === "pedido", perdida = c.status === "perdida", aberta = !virou && !perdida;
       var r = !virou && precoCot(c);
       var vTotal = r ? r.total : c.valorTotal || 0, vUnit = r ? r.final : c.valorUnit || 0;
@@ -3783,6 +3792,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       var v = valoresCot(x), desc = (o.desc && o.desc[x.id]) || descricaoPadrao(x);
       box.appendChild(el("div", { class: "item", "data-id": x.id }, [
         el("label", { class: "check" }, [el("input", { type: "checkbox", class: "or-sel" }), " " + x.nome + " × " + x.qtd + " · " + brl.format(v.total) + (v.projeto > 0 ? " + projeto " + brl.format(v.projeto) : "")]),
+        el("label", { class: "check or-pg" }, [el("input", { type: "checkbox", class: "or-pago" }), " já paga"]),
         el("textarea", { class: "or-desc", rows: "2", "aria-label": "Descrição de " + x.nome })
       ]));
       var it = box.lastChild;
@@ -3790,8 +3800,11 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
       it.querySelector(".or-sel").disabled = x.id === c.id;
       it.querySelector(".or-desc").value = desc;
       it.querySelector(".or-sel").addEventListener("change", function () { totalOrc(); prazoOrc(); });
+      it.querySelector(".or-pago").checked = (o.pagos || []).indexOf(x.id) > -1;
+      it.querySelector(".or-pago").addEventListener("change", function () { $("or-pag").value = ""; totalOrc(); });
     });
     $("or-frete").value = numN.format(grp.length > 1 ? freteGrupo(grp) : o.frete != null ? o.frete : valoresCot(c).frete);
+    $("or-frete-pago").checked = !!o.fretePago;
     var docNum = (o.doc || "").replace(/\D/g, "");
     $("or-cond").value = CONDICOES[o.cond] ? o.cond : docNum.length === 14 ? "pj" : "pf";
     $("or-pag").value = o.pagamento || "";
@@ -3814,10 +3827,10 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   function itensOrc() {
     return [].map.call($("or-itens").children, function (it) {
       var x = cache.cotacoes[it.getAttribute("data-id")];
-      return x && it.querySelector(".or-sel").checked ? { c: x, v: valoresCot(x), desc: it.querySelector(".or-desc").value.trim() } : null;
+      return x && it.querySelector(".or-sel").checked ? { c: x, v: valoresCot(x), desc: it.querySelector(".or-desc").value.trim(), pago: it.querySelector(".or-pago").checked } : null;
     }).filter(Boolean).reduce(function (l, i) {
       if (!soProjCot(i.c)) l.push(i);
-      if (i.v.projeto > 0) l.push({ pj: true, c: { nome: "Projeto de " + i.c.nome, qtd: 1, tempoTotal: 0 }, v: { unit: i.v.projeto, total: i.v.projeto }, desc: "Projeto e modelagem 3D: " + i.c.nome });
+      if (i.v.projeto > 0) l.push({ pj: true, pago: i.pago, c: { nome: "Projeto de " + i.c.nome, qtd: 1, tempoTotal: 0 }, v: { unit: i.v.projeto, total: i.v.projeto }, desc: "Projeto e modelagem 3D: " + i.c.nome });
       return l;
     }, []);
   }
@@ -3835,6 +3848,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     return (nome ? "Oi " + nome + "! Tudo bem?" : "Olá! Tudo bem?") + " Segue o orçamento " + ($("or-num").value.trim() || "") + " da Baksa 3D:\n" +
       itens.map(function (i) { return "• " + i.c.nome + " × " + i.c.qtd; }).join("\n") +
       "\n• Total: " + brl.format(total) + (frete > 0 ? " (frete " + brl.format(frete) + " incluso)" : "") +
+      (jaPagoOrc() > 0 ? "\n• Já pago: " + brl.format(jaPagoOrc()) + " · saldo a pagar: " + brl.format(total - jaPagoOrc()) : "") +
       (pz ? "\n• Entrega: até " + pz.slice(8, 10) + "/" + pz.slice(5, 7) : "") +
       "\n• Pagamento: " + (COND_MSG[$("or-cond").value] || "") +
       "\nO PDF com os detalhes vai junto. Qualquer dúvida, estou à disposição!";
@@ -3844,13 +3858,19 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
   var pagAuto = "";
   function totalOrc() {
     var sub = itensOrc().reduce(function (s, i) { return s + i.v.total; }, 0), total = sub + parse($("or-frete").value);
+    var pago = jaPagoOrc(), saldo = total - pago;
     $("or-total").textContent = brl.format(total);
-    // o texto de pagamento acompanha o total enquanto ninguém mexer nele
-    if (!$("or-pag").value || $("or-pag").value === pagAuto) { pagAuto = textoPagamento(total, $("or-cond").value); $("or-pag").value = pagAuto; }
+    $("or-pago-ln").hidden = $("or-saldo-ln").hidden = !(pago > 0);
+    $("or-pago-v").textContent = "−" + brl.format(pago); $("or-saldo").textContent = brl.format(saldo);
+    // o texto de pagamento acompanha o total (ou o saldo, se algo já foi pago) enquanto ninguém mexer nele
+    if (!$("or-pag").value || $("or-pag").value === pagAuto) { pagAuto = textoPagamento(saldo, $("or-cond").value); $("or-pag").value = pagAuto; }
     atualizarMsg();
     return total;
   }
   $("or-frete").addEventListener("input", totalOrc);
+  // Já pago (Giba, 16/12/2026): peça ou frete que o cliente já pagou saem do saldo
+  function jaPagoOrc() { return itensOrc().reduce(function (s, i) { return s + (i.pago ? i.v.total : 0); }, 0) + ($("or-frete-pago").checked ? parse($("or-frete").value) : 0); }
+  $("or-frete-pago").addEventListener("change", function () { $("or-pag").value = ""; totalOrc(); });
   // trocar a condição reescreve o texto de pagamento
   $("or-cond").addEventListener("change", function () { $("or-pag").value = ""; totalOrc(); });
   $("or-doc").addEventListener("change", function () {
@@ -3899,7 +3919,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var linhas = d.itens.slice(); while (linhas.length < 3) linhas.push(null);
     doc.setFontSize(9);
     linhas.forEach(function (it, n) {
-      var desc = it ? doc.splitTextToSize(it.desc, cols[1][1] - 6) : [];
+      var desc = it ? doc.splitTextToSize(it.desc + (it.pago ? "\n(já pago)" : ""), cols[1][1] - 6) : [];
       var h = Math.max(14, desc.length * 4.2 + 6), meio = y + h / 2 + 1.2;
       cx = X; cols.forEach(function (c) { doc.rect(cx, y, c[1], h); cx += c[1]; });
       if (it) {
@@ -3913,18 +3933,21 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     });
     y += 6;
     var tot = [["SUBTOTAL", d.subtotal], ["Imposto", null], ["Frete", d.frete], ["TOTAL", d.total]];
+    if (d.pago > 0) tot.push(["Já pago", -d.pago], ["SALDO A PAGAR", d.total - d.pago]);
     tot.forEach(function (t, n) {
-      doc.setFont("helvetica", t[0] === "TOTAL" ? "bold" : "normal"); doc.setFontSize(t[0] === "TOTAL" ? 11 : 9.5);
+      var forte = t[0] === "TOTAL" || t[0] === "SALDO A PAGAR";
+      doc.setFont("helvetica", forte ? "bold" : "normal"); doc.setFontSize(t[0] === "SALDO A PAGAR" ? 10 : forte ? 11 : 9.5);
       doc.text(t[0], X + 128, y + 4 + n * 6.5);
-      doc.text(t[1] == null ? "incluso" : brl.format(t[1]), X + W - 2, y + 4 + n * 6.5, { align: "right" });
+      doc.text(t[1] == null ? "incluso" : t[1] < 0 ? "- " + brl.format(-t[1]) : brl.format(t[1]), X + W - 2, y + 4 + n * 6.5, { align: "right" });
     });
     doc.setDrawColor(120); doc.line(X + 126, y + 19.3, X + W, y + 19.3);
+    if (d.pago > 0) doc.line(X + 126, y + 32.3, X + W, y + 32.3);
     doc.setFont("helvetica", "normal");
     barra(X, y, 110, "Comentários ou Instruções Especiais", [200, 200, 200]);
     var pag = doc.splitTextToSize((d.prazo ? "Prazo de entrega: " + prazoBR(d.prazo) + "\n\n" : "") + "Forma de Pagamento:\n" + d.pagamento, 106);
     doc.setFontSize(9); doc.text(pag, X + 2, y + 10.5);
     doc.rect(X, y + 6, 110, Math.max(22, pag.length * 4.2 + 6));
-    y += Math.max(32, pag.length * 4.2 + 14) + 10;
+    y += Math.max(d.pago > 0 ? 44 : 32, pag.length * 4.2 + 14) + 10;
     doc.setFontSize(9); doc.text("Se você tiver alguma dúvida sobre este orçamento, entre em contato: (11) 99196-2311 · gilberto.baksa@gmail.com", X + W / 2, y, { align: "center" });
     doc.setFillColor(244, 229, 220); doc.rect(X, y + 5, W, 4, "F");
     return doc;
@@ -3946,7 +3969,7 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var d = { marca: $("or-marca").value, numero: $("or-num").value.trim() || proximoOrc(new Date().getFullYear()), data: $("or-data").value || hojeISO(),
       empresa: $("or-emp").value.trim(), contato: $("or-contato").value.trim(), doc: $("or-doc").value.trim(),
       cidade: $("or-cidade").value.trim(), telefone: $("or-tel").value.trim(), envio: $("or-envio").value.trim(),
-      cond: $("or-cond").value, pagamento: $("or-pag").value.trim(), prazo: $("or-prazo").value, itens: itens, subtotal: sub, frete: frete, total: sub + frete };
+      cond: $("or-cond").value, pagamento: $("or-pag").value.trim(), prazo: $("or-prazo").value, itens: itens, subtotal: sub, frete: frete, total: sub + frete, pago: jaPagoOrc() };
     var pdf = montarPDF(d), nomeArq = "Orcamento_" + d.numero + (d.empresa ? " - " + d.empresa.replace(/[\\/:*?"<>|]/g, "") : "") + ".pdf";
     var blob = pdf.output("blob"), arq = null;
     try { arq = new File([blob], nomeArq, { type: "application/pdf" }); } catch (x) {}
@@ -3964,7 +3987,8 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     }
     var desc = {}; itens = itens.filter(function (i) { return !i.pj; }); itens.forEach(function (i) { desc[i.c.id] = i.desc; });
     var orc = { marca: d.marca, data: d.data, empresa: d.empresa, contato: d.contato, doc: d.doc, cidade: d.cidade, telefone: d.telefone, envio: d.envio,
-      frete: frete, prazo: d.prazo, cond: d.cond, pagamento: d.pagamento === textoPagamento(d.total, d.cond) ? "" : d.pagamento, itens: itens.map(function (i) { return i.c.id; }), desc: desc };
+      frete: frete, prazo: d.prazo, cond: d.cond, pagamento: d.pagamento === textoPagamento(d.total - d.pago, d.cond) ? "" : d.pagamento,
+      pagos: itens.filter(function (i) { return i.pago; }).map(function (i) { return i.c.id; }), fretePago: $("or-frete-pago").checked, itens: itens.map(function (i) { return i.c.id; }), desc: desc };
     gravar("cotacoes", c.id, Object.assign({}, c, { orcNumero: d.numero, orcHist: (c.orcHist || []).concat([d.numero]), orc: orc, retorno: Date.now() }, envia ? { enviado: Date.now(), alos: 0 } : {}));
     itens.forEach(function (i) { if (i.c.id !== c.id) gravar("cotacoes", i.c.id, Object.assign({}, i.c, { orcNumero: d.numero })); });
     fecharSheet("sh-orc"); toast(envia ? "Orçamento " + d.numero + " pronto para enviar. O texto também foi copiado." : "Orçamento " + d.numero + " gerado.");
@@ -5090,6 +5114,43 @@ button, a, summary, label, input, select, textarea, .seg, .chips, .tabs, .nav-ba
     var g = orcGrupo; fecharSheet("sh-res");
     limparPeca(); setGrupo(g); abrirAba("custo", true); irPasso(1);
   });
+  // Cotações: um cartão para o orçamento inteiro
+  function cartaoGrupo(ps) {
+    var c = ps[0], quem = c.cliente || c.empresa || c.whatsapp || c.telefone || "Sem cliente";
+    var total = ps.reduce(function (s, x) { return s + valorPeca(x); }, 0) + freteGrupo(ps);
+    var temCli = !!(c.cliente || c.empresa || c.telefone || c.whatsapp), et = temCli ? etapaCot(c) : 0, wa = temCli ? linkWhats(c, total) : "";
+    var orcN = ps.map(function (x) { return x.orcNumero; }).filter(Boolean)[0];
+    return el("div", { class: "item st " + ST[stCot(c)].c }, [
+      stPill(stCot(c)),
+      el("div", { class: "top" }, [
+        el("div", null, [
+          el("h4", { text: quem }),
+          el("div", { class: "meta", text: "Orçamento com " + ps.length + " peças" + (orcN ? " · " + orcN : "") }),
+          el("div", { class: "meta", text: ps.map(function (x) { return (soProjCot(x) ? "Projeto: " : "") + x.nome + (soProjCot(x) ? "" : " × " + x.qtd); }).join(" · ") })
+        ]),
+        el("div", { class: "val" }, [brl.format(total), freteGrupo(ps) > 0 ? el("div", { class: "meta", text: "com frete" }) : null])
+      ]),
+      el("div", { class: "acts" }, [el("span", { class: "pill" + (et ? " warn" : ""), text: temCli ? textoEtapa(c) : "Cotado em " + dataBR(c.criado) + " · sem cliente" })]),
+      el("div", { class: "acts acts-grandes" }, [
+        wa ? el("a", { href: wa, target: "_blank", rel: "noopener", class: "go", text: alosCot(c) >= 1 ? "Mandar 2º alô" : "Mandar alô", onclick: function () { ps.forEach(function (x) { deuAlo(x); }); } }) : null,
+        el("button", { type: "button", class: wa ? "" : "go", text: "Ver orçamento", onclick: function () { resumoDe(c); } }),
+        el("button", { type: "button", class: "del", text: "Perdeu", onclick: function () {
+          confirmar("O cliente não fechou?", quem + " · " + ps.length + " peças. O orçamento vai para Perdidas.", [
+            { texto: "Não fechou", classe: "primary", acao: function () { ps.forEach(function (x) { naoFechou(x); }); } }
+          ]);
+        } })
+      ]),
+      el("div", { class: "acts" }, [
+        el("button", { type: "button", text: orcN ? "PDF de novo (nova versão)" : "Orçamento PDF", onclick: function () { abrirOrc(c.id); } }),
+        el("button", { type: "button", text: "Fechou", onclick: function () {
+          // até o pedido único ficar pronto, a venda é registrada peça por peça
+          confirmar("Registrar a venda de qual peça?", "Por enquanto cada peça vira um pedido. Depois de registrar uma, volte aqui para a próxima.", ps.map(function (x) {
+            return { texto: x.nome + (soProjCot(x) ? "" : " × " + x.qtd), classe: "primary", acao: function () { fechouCot(x); } };
+          }));
+        } })
+      ])
+    ]);
+  }
   // vindo de Cotações: abre o resumo deste orçamento
   function resumoDe(c) {
     if (cotAtual !== c.id) carregarCotacao(c);
